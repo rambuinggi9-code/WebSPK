@@ -182,24 +182,6 @@
             }
         }
 
-        @keyframes orbitSlow {
-            from {
-                transform: rotate(0deg);
-            }
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        @keyframes orbitReverse {
-            from {
-                transform: rotate(360deg);
-            }
-            to {
-                transform: rotate(0deg);
-            }
-        }
-
         @keyframes gradientFlow {
             0% {
                 background-position: 0% 50%;
@@ -248,14 +230,6 @@
 
         .animate-orb-b {
             animation: floatOrbB 16s ease-in-out infinite;
-        }
-
-        .animate-orbit-slow {
-            animation: orbitSlow 14s linear infinite;
-        }
-
-        .animate-orbit-reverse {
-            animation: orbitReverse 10s linear infinite;
         }
 
         .animate-gradient-flow {
@@ -844,6 +818,25 @@
             }
         };
 
+        const getCleanOrigin = () => {
+            try {
+                return window.location.origin.replace(/\/+$/, '');
+            } catch (e) {
+                return 'https://web-spk-swart.vercel.app';
+            }
+        };
+
+        const getCleanRedirectUri = () => {
+            try {
+                const origin = window.location.origin.replace(/\/+$/, '');
+                const path = window.location.pathname || '';
+                if (!path || path === '/') return origin;
+                return `${origin}${path}`;
+            } catch (e) {
+                return 'https://web-spk-swart.vercel.app';
+            }
+        };
+
         const ensureGoogleIdentityLoaded = () => {
             return new Promise((resolve, reject) => {
                 if (window.google && window.google.accounts && window.google.accounts.oauth2) {
@@ -1018,6 +1011,31 @@
             const [confirmModal, setConfirmModal] = useState(null);
             const previewRef = useRef(null);
             const backupFileInputRef = useRef(null);
+            const toastTimerRef = useRef(null);
+
+            const showToast = (msg, type = 'info') => {
+                setNotification({ msg, type });
+                if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+                toastTimerRef.current = window.setTimeout(() => setNotification(null), 4200);
+            };
+
+            const refreshStorageSize = () => {
+                setStorageMB(calculateStorageSizeMB());
+            };
+
+            useEffect(() => {
+                document.documentElement.classList.toggle('dark', theme === 'dark');
+                try {
+                    localStorage.setItem('BCA_THEME', theme);
+                } catch (e) {}
+            }, [theme]);
+
+            useEffect(() => {
+                const onScroll = () => setIsScrolled(window.scrollY > 14);
+                onScroll();
+                window.addEventListener('scroll', onScroll, { passive: true });
+                return () => window.removeEventListener('scroll', onScroll);
+            }, []);
 
             // ================= EXTERNAL LINKS STATE (2 TAUTAN WEB) =================
             const [externalLinks, setExternalLinks] = useState(() => {
@@ -1103,12 +1121,12 @@
             const [t30JamGudangSiangMulai, setT30JamGudangSiangMulai] = useState("12.30");
             const [t30JamGudangSiangSelesai, setT30JamGudangSiangSelesai] = useState("13.30");
             const [t30TempatDitetapkan, setT30TempatDitetapkan] = useState("Malang");
-            const [t30TanggalDitetapkan, setT30TanggalDitetapkan] = useState(getLocalDateString());
+            const [t30TanggalDitetapkan, setT30TanggalDitetapkan] = useState(() => getLocalDateString());
             const [t30LampiranImage, setT30LampiranImage] = useState(null);
             const [t30PjSignatureImage, setT30PjSignatureImage] = useState(null);
+            const [t30MultiLokasi, setT30MultiLokasi] = useState([]);
             const [t30BlokHuruf, setT30BlokHuruf] = useState("F");
             const [t30BlokNomor, setT30BlokNomor] = useState("2");
-            const [t30MultiLokasi, setT30MultiLokasi] = useState([]);
             const [t30InstansiName, setT30InstansiName] = useState("PT. BANGUN CINTA ALAM");
             const [t30InstansiAddress, setT30InstansiAddress] = useState("Jl. Langsep No. 78 Perum.Puri Firdaus Blok J1 Pendem - Kota Batu\nTelp. 0856-9529-7970 | Email: pt.banguncintaalam@gmail.com");
             const [t30LogoKiri, setT30LogoKiri] = useState(null);
@@ -1123,18 +1141,18 @@
                 const d = new Date();
                 return `${d.getDate().toString().padStart(2, '0')}${(d.getMonth() + 1).toString().padStart(2, '0')}${d.getFullYear()}`;
             });
-            const [poProyekPilihan, setPoProyekPilihan] = useState("Lembah Bunder Regency");
-            const [poTerimaDari, setPoTerimaDari] = useState("Lembah Bunder Regency");
-            const [poAlamat, setPoAlamat] = useState("Sidorahayu, Wagir");
+            const [poProyekPilihan, setPoProyekPilihan] = useState(DAFTAR_PROYEK_PO[0]?.nama || "Cinta Alam Residence");
+            const [poTerimaDari, setPoTerimaDari] = useState(DAFTAR_PROYEK_PO[0]?.nama || "Cinta Alam Residence");
+            const [poAlamat, setPoAlamat] = useState(DAFTAR_PROYEK_PO[0]?.alamat || "Ngenep, Karangploso");
             const [poUntukPembayaran, setPoUntukPembayaran] = useState("Blesscon");
             const [poTableLeft, setPoTableLeft] = useState(() => Array.from({ length: 6 }, () => ({ noCek: "", bank: "", tanggal: "", jumlah: "" })));
             const [poTotalLeft, setPoTotalLeft] = useState("");
             const [poTableRight, setPoTableRight] = useState(() => Array.from({ length: 6 }, () => ({ noFaktur: "", tanggal: "", jumlah: "" })));
             const [poTotalRight, setPoTotalRight] = useState("");
             const [poCatatan, setPoCatatan] = useState("tempo 30 hari");
-            const [poTempatTanggal, setPoTempatTanggal] = useState(() => `Malang, ${new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}`);
-            const [poPenerima1Nama, setPoPenerima1Nama] = useState("Busro Khufidon");
-            const [poPenerima1Hp, setPoPenerima1Hp] = useState("0821-4224-2120");
+            const [poTempatTanggal, setPoTempatTanggal] = useState(() => `Malang, ${formatDateIndo(getLocalDateString())}`);
+            const [poPenerima1Nama, setPoPenerima1Nama] = useState(DAFTAR_PROYEK_PO[0]?.penerima || "Achmadi");
+            const [poPenerima1Hp, setPoPenerima1Hp] = useState(DAFTAR_PROYEK_PO[0]?.hp || "0851-0011-5074");
             const [poPenerima2Nama, setPoPenerima2Nama] = useState("");
             const [poPenerima1Signature, setPoPenerima1Signature] = useState(null);
 
@@ -1147,105 +1165,140 @@
             const [popTanggal, setPopTanggal] = useState(() => formatDateIndo(getLocalDateString()));
             const [popKepada, setPopKepada] = useState("PT Duta Bangsa Mandiri");
             const [popUp, setPopUp] = useState("Bp. Yuda");
-            const [popAlamatPerusahaan, setPopAlamatPerusahaan] = useState("Jl. Krebet Timur RT 23 RW 05, Krebet, Bululawang");
-            const [popAlamatPengiriman, setPopAlamatPengiriman] = useState("Wagir, Lembah Bunder");
+            const [popAlamatPerusahaan, setPopAlamatPerusahaan] = useState("Jl. Raya Gondanglegi - Malang");
+            const [popAlamatPengiriman, setPopAlamatPengiriman] = useState("Proyek Lembah Bunder Regency - Sidorahayu, Wagir");
             const [popItems, setPopItems] = useState([
                 { id: "1", deskripsi: "Paving Block (Spesifikasi: K300, Uk. 21 x 11 x 6)", volumeStr: "1.000", satuan: "MTR", harga: "53500" }
             ]);
             const [popTermOfPayment, setPopTermOfPayment] = useState("1 Bulan");
-            const [popSistemPembayaran, setPopSistemPembayaran] = useState("Terdapat dana masuk per minggu");
-            const [popCatatanLain, setPopCatatanLain] = useState("Spesifikasi dan harga disesuaikan dengan kesepakatan.");
+            const [popSistemPembayaran, setPopSistemPembayaran] = useState("Transfer Bank setelah barang diterima lengkap dengan surat jalan");
+            const [popCatatanLain, setPopCatatanLain] = useState("Harga sudah termasuk ongkos kirim dan bongkar di lokasi proyek.");
             const [popDibuatOleh, setPopDibuatOleh] = useState("Agus Sutanto");
             const [popDisetujuiOleh, setPopDisetujuiOleh] = useState("Sita Dita Cahyani");
             const [popDibuatSignature, setPopDibuatSignature] = useState(null);
             const [popDisetujuiSignature, setPopDisetujuiSignature] = useState(null);
 
-            // ================= EFEK TEMA, SCROLL & HEADER =================
-            useEffect(() => {
-                if (theme === 'dark') document.documentElement.classList.add('dark');
-                else document.documentElement.classList.remove('dark');
-                try { localStorage.setItem('BCA_THEME', theme); } catch (e) {}
-            }, [theme]);
+            // ================= MASTER PAYLOAD & MULTI-FORMAT BACKUP PARSER =================
+            const buildMasterPayload = (overrides = {}) => ({
+                version: 'v16',
+                exportedAt: new Date().toISOString(),
+                spkUmum: overrides.spkUmum !== undefined ? overrides.spkUmum : daftarSpk,
+                spkTipe30: overrides.spkTipe30 !== undefined ? overrides.spkTipe30 : t30DaftarSpk,
+                poBata: overrides.poBata !== undefined ? overrides.poBata : poDaftar,
+                poPaving: overrides.poPaving !== undefined ? overrides.poPaving : popDaftar,
+                externalLinks: overrides.externalLinks !== undefined ? overrides.externalLinks : externalLinks
+            });
 
-            useEffect(() => {
-                const handleScroll = () => {
-                    setIsScrolled(window.scrollY > 12);
-                };
-                handleScroll();
-                window.addEventListener('scroll', handleScroll, { passive: true });
-                return () => window.removeEventListener('scroll', handleScroll);
-            }, []);
-
-            useEffect(() => {
-                const root = document.documentElement;
-                const menu = document.querySelector('.app-menu-bar');
-                if (!menu) {
-                    root.style.removeProperty('--app-menu-height');
-                    return undefined;
+            const extractBackupCollections = (rawParsed) => {
+                if (!rawParsed || typeof rawParsed !== 'object') {
+                    return { spkUmum: [], spkTipe30: [], poBata: [], poPaving: [], externalLinks: null };
                 }
-                const syncMenuHeight = () => root.style.setProperty('--app-menu-height', `${menu.getBoundingClientRect().height}px`);
-                syncMenuHeight();
-                const observer = window.ResizeObserver ? new window.ResizeObserver(syncMenuHeight) : null;
-                if (observer) observer.observe(menu);
-                window.addEventListener('resize', syncMenuHeight);
-                return () => {
-                    if (observer) observer.disconnect();
-                    window.removeEventListener('resize', syncMenuHeight);
+
+                // Jika file JSON berupa array tunggal langsung dari salah satu modul
+                if (Array.isArray(rawParsed)) {
+                    const first = rawParsed.find(x => x && typeof x === 'object') || {};
+                    if ('poTableLeft' in first || 'poTableRight' in first || 'poUntukPembayaran' in first) {
+                        return { spkUmum: [], spkTipe30: [], poBata: ensureItemIds(rawParsed, 'po'), poPaving: [], externalLinks: null };
+                    }
+                    if ('popItems' in first || 'popKepada' in first || 'popAlamatPengiriman' in first) {
+                        return { spkUmum: [], spkTipe30: [], poBata: [], poPaving: ensureItemIds(rawParsed, 'pop'), externalLinks: null };
+                    }
+                    if ('namaPemborong' in first || 'nilaiBorongan' in first || 'lokasiPekerjaanDetail' in first) {
+                        return { spkUmum: [], spkTipe30: ensureItemIds(rawParsed, 't30'), poBata: [], poPaving: [], externalLinks: null };
+                    }
+                    return { spkUmum: ensureItemIds(rawParsed, 'spk'), spkTipe30: [], poBata: [], poPaving: [], externalLinks: null };
+                }
+
+                // Kumpulkan kandidat kontainer (root maupun nested .data / .database / .backup / .storage)
+                const containers = [
+                    rawParsed,
+                    rawParsed.data,
+                    rawParsed.database,
+                    rawParsed.backup,
+                    rawParsed.payload,
+                    rawParsed.storage
+                ].filter(c => c && typeof c === 'object' && !Array.isArray(c));
+
+                const resolveArrayByKeys = (keys) => {
+                    for (const container of containers) {
+                        for (const key of keys) {
+                            if (!(key in container) || container[key] == null) continue;
+                            const val = container[key];
+                            if (Array.isArray(val)) return val;
+                            if (typeof val === 'string') {
+                                try {
+                                    const parsedStr = JSON.parse(val);
+                                    if (Array.isArray(parsedStr)) return parsedStr;
+                                } catch (e) {}
+                            }
+                            if (typeof val === 'object') {
+                                const vals = Object.values(val).filter(v => v && typeof v === 'object');
+                                if (vals.length > 0) return vals;
+                            }
+                        }
+                    }
+                    return [];
                 };
-            }, [activeView]);
 
-            const showToast = (msg, type = "info") => {
-                setNotification({ msg, type });
-                setTimeout(() => setNotification(null), 4000);
-            };
+                const rawUmum = resolveArrayByKeys(['spkUmum', 'BCA_DAFTAR_SPK', 'daftarSpk', 'spk_umum', 'spk', 'listSpk']);
+                const rawT30 = resolveArrayByKeys(['spkTipe30', 'BCA_DAFTAR_SPK_TIPE30', 't30DaftarSpk', 'spk_tipe30', 'tipe30', 'daftarSpkTipe30']);
+                const rawBata = resolveArrayByKeys(['poBata', 'BCA_DAFTAR_PO', 'poDaftar', 'po_bata', 'poBataRingan', 'daftarPo']);
+                const rawPaving = resolveArrayByKeys(['poPaving', 'BCA_DAFTAR_PO_PAVING', 'popDaftar', 'po_paving', 'poPavingDutaBangsa', 'daftarPoPaving']);
+                const rawLinks = resolveArrayByKeys(['externalLinks', 'BCA_EXTERNAL_LINKS', 'links']);
 
-            const refreshStorageSize = () => {
-                setStorageMB(calculateStorageSizeMB());
-            };
+                const normalizedUmum = ensureItemIds(rawUmum, 'spk').map(doc => ({
+                    ...doc,
+                    spkNumber: toSafeStr(doc.spkNumber || doc.nomorSpk || doc.noSpk),
+                    proyekNama: toSafeStr(doc.proyekNama || doc.namaProyek, 'Proyek Umum'),
+                    pjNama: toSafeStr(doc.pjNama || doc.penanggungJawab, '-'),
+                    grandTotal: doc.grandTotal ?? doc.totalAnggaran ?? 0
+                }));
 
-            // ================= GOOGLE DRIVE SYNC ENGINE =================
-            const getCleanOrigin = () => {
-                return window.location.origin;
-            };
-
-            const getCleanRedirectUri = () => {
-                return `${window.location.origin}${window.location.pathname}`;
-            };
-
-            const buildMasterPayload = (overrides = {}) => {
                 return {
-                    version: "v16",
-                    updatedAt: new Date().toISOString(),
-                    spkUmum: overrides.spkUmum !== undefined ? overrides.spkUmum : daftarSpk,
-                    spkTipe30: overrides.spkTipe30 !== undefined ? overrides.spkTipe30 : t30DaftarSpk,
-                    poBata: overrides.poBata !== undefined ? overrides.poBata : poDaftar,
-                    poPaving: overrides.poPaving !== undefined ? overrides.poPaving : popDaftar,
-                    externalLinks: overrides.externalLinks !== undefined ? overrides.externalLinks : externalLinks
+                    spkUmum: normalizedUmum,
+                    spkTipe30: ensureItemIds(rawT30, 't30'),
+                    poBata: ensureItemIds(rawBata, 'po'),
+                    poPaving: ensureItemIds(rawPaving, 'pop'),
+                    externalLinks: rawLinks.length >= 2 ? rawLinks : null
                 };
             };
 
-            const applyMasterPayload = (payload, saveLocal = true) => {
-                if (!payload || typeof payload !== 'object') return;
-                const nextUmum = ensureItemIds(payload.spkUmum || [], 'spk');
-                const nextT30 = ensureItemIds(payload.spkTipe30 || [], 't30');
-                const nextBata = ensureItemIds(payload.poBata || [], 'po');
-                const nextPaving = ensureItemIds(payload.poPaving || [], 'pop');
+            const applyMasterPayload = (payload, saveLocal = true, mergeWithExisting = false) => {
+                if (!payload || typeof payload !== 'object') return { total: 0, umum: 0, t30: 0, bata: 0, paving: 0 };
+
+                const extracted = extractBackupCollections(payload);
+                const mergeById = (existingList, incomingList) => {
+                    if (!mergeWithExisting) return incomingList;
+                    const map = new Map();
+                    existingList.forEach(item => {
+                        if (item && item.id) map.set(String(item.id), item);
+                    });
+                    incomingList.forEach(item => {
+                        if (item && item.id) map.set(String(item.id), item);
+                    });
+                    return Array.from(map.values());
+                };
+
+                const nextUmum = mergeById(daftarSpk, extracted.spkUmum);
+                const nextT30 = mergeById(t30DaftarSpk, extracted.spkTipe30);
+                const nextBata = mergeById(poDaftar, extracted.poBata);
+                const nextPaving = mergeById(popDaftar, extracted.poPaving);
 
                 setDaftarSpk(nextUmum);
                 setT30DaftarSpk(nextT30);
                 setPoDaftar(nextBata);
                 setPopDaftar(nextPaving);
 
-                if (Array.isArray(payload.externalLinks) && payload.externalLinks.length >= 2) {
+                if (Array.isArray(extracted.externalLinks) && extracted.externalLinks.length >= 2) {
                     const nextLinks = [
-                        { id: 'link-1', label: toSafeStr(payload.externalLinks[0].label, 'Tautan Web 1'), url: toSafeStr(payload.externalLinks[0].url) },
-                        { id: 'link-2', label: toSafeStr(payload.externalLinks[1].label, 'Tautan Web 2'), url: toSafeStr(payload.externalLinks[1].url) }
+                        { id: 'link-1', label: toSafeStr(extracted.externalLinks[0].label, 'Tautan Web 1'), url: toSafeStr(extracted.externalLinks[0].url) },
+                        { id: 'link-2', label: toSafeStr(extracted.externalLinks[1].label, 'Tautan Web 2'), url: toSafeStr(extracted.externalLinks[1].url) }
                     ];
                     setExternalLinks(nextLinks);
                     try { localStorage.setItem('BCA_EXTERNAL_LINKS', JSON.stringify(nextLinks)); } catch (e) {}
                 }
 
-                if (saveLocal && !gdriveCloudOnly) {
+                if (saveLocal && (!gdriveCloudOnly || !gdriveAccessToken)) {
                     try {
                         localStorage.setItem('BCA_DAFTAR_SPK', JSON.stringify(nextUmum));
                         localStorage.setItem('BCA_DAFTAR_SPK_TIPE30', JSON.stringify(nextT30));
@@ -1256,6 +1309,21 @@
                     }
                 }
                 refreshStorageSize();
+
+                return {
+                    total: extracted.spkUmum.length + extracted.spkTipe30.length + extracted.poBata.length + extracted.poPaving.length,
+                    umum: extracted.spkUmum.length,
+                    t30: extracted.spkTipe30.length,
+                    bata: extracted.poBata.length,
+                    paving: extracted.poPaving.length,
+                    mergedPayload: {
+                        spkUmum: nextUmum,
+                        spkTipe30: nextT30,
+                        poBata: nextBata,
+                        poPaving: nextPaving,
+                        externalLinks: extracted.externalLinks || externalLinks
+                    }
+                };
             };
 
             const findOrCreateDriveDbFile = async (token) => {
@@ -1277,7 +1345,6 @@
                     return existingId;
                 }
 
-                // Buat file baru di Google Drive jika belum ada
                 const initialPayload = buildMasterPayload();
                 const metadata = {
                     name: 'BCA_Portal_Database.json',
@@ -1387,11 +1454,10 @@
                     const localTotal = daftarSpk.length + t30DaftarSpk.length + poDaftar.length + popDaftar.length;
 
                     if (cloudTotal === 0 && localTotal > 0) {
-                        // Unggah data lokal pertama kali ke file Drive kosong
                         await pushToGoogleDrive(token, targetFileId, buildMasterPayload());
                         if (notify) showToast(`${localTotal} dokumen lokal berhasil dipindahkan ke Google Drive!`, "success");
                     } else {
-                        applyMasterPayload(cloudData, !gdriveCloudOnly);
+                        applyMasterPayload(cloudData, !gdriveCloudOnly, false);
                         const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                         setGdriveStatus('synced');
                         setGdriveLastSync(nowTime);
@@ -1407,25 +1473,25 @@
             const syncDatabases = async (overrides = {}) => {
                 if (overrides.spkUmum !== undefined) {
                     setDaftarSpk(overrides.spkUmum);
-                    if (!gdriveCloudOnly) {
+                    if (!gdriveCloudOnly || !gdriveAccessToken) {
                         try { localStorage.setItem('BCA_DAFTAR_SPK', JSON.stringify(overrides.spkUmum)); } catch (e) {}
                     }
                 }
                 if (overrides.spkTipe30 !== undefined) {
                     setT30DaftarSpk(overrides.spkTipe30);
-                    if (!gdriveCloudOnly) {
+                    if (!gdriveCloudOnly || !gdriveAccessToken) {
                         try { localStorage.setItem('BCA_DAFTAR_SPK_TIPE30', JSON.stringify(overrides.spkTipe30)); } catch (e) {}
                     }
                 }
                 if (overrides.poBata !== undefined) {
                     setPoDaftar(overrides.poBata);
-                    if (!gdriveCloudOnly) {
+                    if (!gdriveCloudOnly || !gdriveAccessToken) {
                         try { localStorage.setItem('BCA_DAFTAR_PO', JSON.stringify(overrides.poBata)); } catch (e) {}
                     }
                 }
                 if (overrides.poPaving !== undefined) {
                     setPopDaftar(overrides.poPaving);
-                    if (!gdriveCloudOnly) {
+                    if (!gdriveCloudOnly || !gdriveAccessToken) {
                         try { localStorage.setItem('BCA_DAFTAR_PO_PAVING', JSON.stringify(overrides.poPaving)); } catch (e) {}
                     }
                 }
@@ -1651,18 +1717,38 @@
                 reader.onload = async (ev) => {
                     try {
                         const parsed = JSON.parse(ev.target.result);
-                        applyMasterPayload(parsed, true);
-                        if (gdriveAccessToken) {
-                            await pushToGoogleDrive(gdriveAccessToken, gdriveFileId, buildMasterPayload({
-                                spkUmum: ensureItemIds(parsed.spkUmum || [], 'spk'),
-                                spkTipe30: ensureItemIds(parsed.spkTipe30 || [], 't30'),
-                                poBata: ensureItemIds(parsed.poBata || [], 'po'),
-                                poPaving: ensureItemIds(parsed.poPaving || [], 'pop')
-                            }));
+                        const previewExtract = extractBackupCollections(parsed);
+                        const totalFound =
+                            previewExtract.spkUmum.length +
+                            previewExtract.spkTipe30.length +
+                            previewExtract.poBata.length +
+                            previewExtract.poPaving.length;
+
+                        if (totalFound === 0 && !previewExtract.externalLinks) {
+                            showToast("File JSON terbaca, namun tidak ditemukan data dokumen (0 arsip) di dalamnya.", "error");
+                            return;
                         }
-                        showToast("Database cadangan JSON berhasil dipulihkan!", "success");
+
+                        const result = applyMasterPayload(parsed, true, true);
+                        const detailText = `SPK: ${result.umum}, Tipe 30: ${result.t30}, PO Bata: ${result.bata}, PO Paving: ${result.paving}`;
+
+                        if (gdriveAccessToken) {
+                            const synced = await pushToGoogleDrive(
+                                gdriveAccessToken,
+                                gdriveFileId,
+                                buildMasterPayload(result.mergedPayload)
+                            );
+                            if (synced) {
+                                showToast(`Berhasil memulihkan ${result.total} dokumen (${detailText}) & tersimpan ke Google Drive!`, "success");
+                            } else {
+                                showToast(`Berhasil memulihkan ${result.total} dokumen (${detailText}) ke sesi lokal.`, "info");
+                            }
+                        } else {
+                            showToast(`Berhasil memulihkan ${result.total} dokumen (${detailText})! Hubungkan Google Drive agar ikut tersimpan ke Cloud.`, "success");
+                        }
                     } catch (err) {
-                        showToast("Format file JSON cadangan tidak valid.", "error");
+                        console.error("Import JSON error:", err);
+                        showToast("Format file JSON cadangan tidak valid atau rusak.", "error");
                     }
                 };
                 reader.readAsText(file);
@@ -1699,7 +1785,7 @@
             const workingDays = calculateWorkingDays(startDate, endDate);
 
             useEffect(() => {
-                if (isManualSpk) return;
+                if (isManualSpk || activeSpkId) return;
                 const d = startDate ? new Date(startDate) : new Date();
                 const validDate = isNaN(d.getTime()) ? new Date() : d;
                 const romanMonth = getRomanMonth(validDate.getMonth());
@@ -1716,7 +1802,7 @@
                 });
                 const nextSeq = String(maxSeq + 1).padStart(4, '0');
                 setSpkNumber(`${nextSeq}/SPK/BCA-${kodeProyek}/${romanMonth}/${year}`);
-            }, [selectedProyekIdx, startDate, daftarSpk, isManualSpk]);
+            }, [selectedProyekIdx, startDate, daftarSpk, isManualSpk, activeSpkId]);
 
             const subtotalMaterial = materials.reduce((sum, m) => sum + ((parseFloat(m.qty) || 0) * (parseFloat(m.harga) || 0)), 0);
             const activeLaborList = laborType === 'harian' ? laborHarian : laborBorongan;
@@ -1766,29 +1852,41 @@
             const handleLoadSpkUmum = (doc) => {
                 if (!doc) return;
                 setActiveSpkId(doc.id);
-                setSpkNumber(toSafeStr(doc.spkNumber));
-                setSelectedProyekIdx(toSafeStr(doc.selectedProyekIdx));
-                setLegacyProyekNama(toSafeStr(doc.proyekNama));
+                setSpkNumber(toSafeStr(doc.spkNumber || doc.nomorSpk || doc.noSpk));
+                let resolvedProyekIdx = toSafeStr(doc.selectedProyekIdx);
+                const docProyekNama = toSafeStr(doc.proyekNama || doc.namaProyek);
+                if (resolvedProyekIdx === "" && docProyekNama) {
+                    const foundIdx = DAFTAR_PROYEK.findIndex(p => p.nama.toLowerCase() === docProyekNama.toLowerCase());
+                    if (foundIdx !== -1) resolvedProyekIdx = String(foundIdx);
+                }
+                setSelectedProyekIdx(resolvedProyekIdx);
+                setLegacyProyekNama(docProyekNama);
                 setPemberiTugas(toSafeStr(doc.pemberiTugas, DEFAULT_STATE.pemberiTugas));
-                setSelectedPjIdx(toSafeStr(doc.selectedPjIdx));
-                setLegacyPjNama(toSafeStr(doc.pjNama));
+                let resolvedPjIdx = toSafeStr(doc.selectedPjIdx);
+                const docPjNama = toSafeStr(doc.pjNama || doc.penanggungJawab);
+                if (resolvedPjIdx === "" && docPjNama) {
+                    const foundPjIdx = DAFTAR_PENANGGUNGJAWAB.findIndex(pj => pj.nama.toLowerCase() === docPjNama.toLowerCase());
+                    if (foundPjIdx !== -1) resolvedPjIdx = String(foundPjIdx);
+                }
+                setSelectedPjIdx(resolvedPjIdx);
+                setLegacyPjNama(docPjNama);
                 setStartDate(toSafeStr(doc.startDate));
                 setEndDate(toSafeStr(doc.endDate));
                 setIsManualSpk(Boolean(doc.isManualSpk));
                 setInstansiName(toSafeStr(doc.instansiName, "PT. BANGUN CINTA ALAM"));
-                setInstansiAddress(toSafeStr(doc.instansiAddress));
+                setInstansiAddress(toSafeStr(doc.instansiAddress, "Jl. Langsep No. 78 Perum.Puri Firdaus Blok J1 Pendem - Kota Batu\nTelp. 0856-9529-7970 | Email: pt.banguncintaalam@gmail.com"));
                 setLogoKiri(doc.logoKiri || null);
                 setLogoKanan(doc.logoKanan || null);
                 setRuangLingkup(Array.isArray(doc.ruangLingkup) ? doc.ruangLingkup : []);
                 setMaterials(Array.isArray(doc.materials) ? doc.materials : []);
-                setLaborType(doc.laborType || "harian");
-                setLaborHarian(Array.isArray(doc.laborHarian) ? doc.laborHarian : DEFAULT_STATE.laborHarian);
+                setLaborType(doc.laborType === 'borongan' ? 'borongan' : 'harian');
+                setLaborHarian(Array.isArray(doc.laborHarian) && doc.laborHarian.length > 0 ? doc.laborHarian : DEFAULT_STATE.laborHarian);
                 setLaborBorongan(Array.isArray(doc.laborBorongan) ? doc.laborBorongan : []);
                 setKeuanganName(toSafeStr(doc.keuanganName, DEFAULT_STATE.keuanganName));
                 setKepalaKantorName(toSafeStr(doc.kepalaKantorName, DEFAULT_STATE.kepalaKantorName));
                 setPjSignatureImage(doc.pjSignatureImage || null);
                 setActiveView('spk_umum');
-                showToast(`Memuat SPK ${doc.spkNumber}`, "info");
+                showToast(`Memuat SPK ${doc.spkNumber || ''}`, "info");
             };
 
             const handleResetSpkUmum = () => {
@@ -1911,7 +2009,7 @@
                 setT30PjSignatureImage(doc.pjSignatureImage || null);
                 setT30MultiLokasi(Array.isArray(doc.multiLokasi) ? doc.multiLokasi : []);
                 setT30InstansiName(toSafeStr(doc.instansiName, "PT. BANGUN CINTA ALAM"));
-                setT30InstansiAddress(toSafeStr(doc.instansiAddress));
+                setT30InstansiAddress(toSafeStr(doc.instansiAddress, "Jl. Langsep No. 78 Perum.Puri Firdaus Blok J1 Pendem - Kota Batu\nTelp. 0856-9529-7970 | Email: pt.banguncintaalam@gmail.com"));
                 setT30LogoKiri(doc.logoKiri || null);
                 setT30LogoKanan(doc.logoKanan || null);
                 setActiveView('spk_tipe30');
@@ -2217,7 +2315,7 @@
                                                         copy[idx] = { ...copy[idx], label: e.target.value };
                                                         setDraftLinks(copy);
                                                     }}
-                                                    placeholder={`Contoh: Siteplan Generator`}
+                                                    placeholder="Contoh: Siteplan Generator"
                                                     className="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-cyan-500"
                                                 />
                                             </div>
@@ -2964,7 +3062,7 @@
                                     <div className="grid grid-cols-2 gap-3">
                                         <div className="p-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1.5">
                                             <p className="text-[10px] font-bold text-slate-500">Logo Kiri</p>
-                                            {logoKiri && <img src={logoKiri} alt="Logo Kiri" className="w-20 h-20 object-contain mx-auto" />}
+                                            {logoKiri && <img src={logoKiri} alt="Logo Kiri" className="w-24 h-24 object-contain mx-auto" />}
                                             <label className="inline-block px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold cursor-pointer">
                                                 Pilih Gambar
                                                 <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
@@ -2974,7 +3072,7 @@
                                         </div>
                                         <div className="p-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1.5">
                                             <p className="text-[10px] font-bold text-slate-500">Logo Kanan (Proyek)</p>
-                                            {logoKanan && <img src={logoKanan} alt="Logo Kanan" className="w-20 h-20 object-contain mx-auto" />}
+                                            {logoKanan && <img src={logoKanan} alt="Logo Kanan" className="w-24 h-24 object-contain mx-auto" />}
                                             <label className="inline-block px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold cursor-pointer">
                                                 Pilih Gambar
                                                 <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
@@ -3146,14 +3244,14 @@
                                 <div className="paper-preview p-6 sm:p-8 text-slate-900">
                                     {/* Kop Surat */}
                                     <div className="flex items-center justify-between gap-4 pb-3 border-b-[3px] border-double border-slate-900">
-                                        <div className="w-24 h-24 flex items-center justify-center shrink-0">
+                                        <div className="w-28 h-28 flex items-center justify-center shrink-0">
                                             {logoKiri && <img src={logoKiri} alt="Logo Kiri" className="max-w-full max-h-full object-contain" />}
                                         </div>
                                         <div className="text-center flex-1">
                                             <h2 className="text-lg font-black tracking-wide uppercase text-slate-900">{instansiName}</h2>
                                             <p className="text-[8.5pt] text-slate-700 whitespace-pre-line leading-snug mt-0.5">{instansiAddress}</p>
                                         </div>
-                                        <div className="w-24 h-24 flex items-center justify-center shrink-0">
+                                        <div className="w-28 h-28 flex items-center justify-center shrink-0">
                                             {logoKanan && <img src={logoKanan} alt="Logo Kanan" className="max-w-full max-h-full object-contain" />}
                                         </div>
                                     </div>
@@ -3302,24 +3400,24 @@
                                         <div className="grid grid-cols-4 print-cols-4 gap-2 text-center text-[8.5pt]">
                                             <div className="flex flex-col justify-between">
                                                 <p className="font-semibold">Pemberi Tugas,</p>
-                                                <div className="h-20"></div>
+                                                <div className="h-24"></div>
                                                 <p className="font-bold underline">{pemberiTugas}</p>
                                             </div>
                                             <div className="flex flex-col justify-between">
                                                 <p className="font-semibold">Penanggung Jawab,</p>
-                                                <div className="h-20 flex items-center justify-center">
-                                                    {pjSignatureImage && <img src={pjSignatureImage} alt="TTD PJ" className="max-h-20 object-contain signature-img" />}
+                                                <div className="h-24 flex items-center justify-center">
+                                                    {pjSignatureImage && <img src={pjSignatureImage} alt="TTD PJ" className="max-h-24 object-contain signature-img" />}
                                                 </div>
                                                 <p className="font-bold underline">{selectedPj ? selectedPj.nama : (legacyPjNama || "....................")}</p>
                                             </div>
                                             <div className="flex flex-col justify-between">
                                                 <p className="font-semibold">Bagian Keuangan,</p>
-                                                <div className="h-20"></div>
+                                                <div className="h-24"></div>
                                                 <p className="font-bold underline">{keuanganName}</p>
                                             </div>
                                             <div className="flex flex-col justify-between">
                                                 <p className="font-semibold">Mengetahui, Kepala Kantor</p>
-                                                <div className="h-20"></div>
+                                                <div className="h-24"></div>
                                                 <p className="font-bold underline">{kepalaKantorName}</p>
                                             </div>
                                         </div>
@@ -3741,8 +3839,8 @@
                                         <div>
                                             <p className="font-semibold">{poTempatTanggal}</p>
                                             <p className="font-semibold">Yang Menerima,</p>
-                                            <div className="h-20 flex items-center justify-center">
-                                                {poPenerima1Signature && <img src={poPenerima1Signature} alt="TTD Penerima" className="max-h-20 object-contain signature-img" />}
+                                            <div className="h-24 flex items-center justify-center">
+                                                {poPenerima1Signature && <img src={poPenerima1Signature} alt="TTD Penerima" className="max-h-24 object-contain signature-img" />}
                                             </div>
                                             <p className="font-bold underline">{poPenerima1Nama}</p>
                                             <p className="text-[8pt] text-slate-600">HP: {poPenerima1Hp}</p>
