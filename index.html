@@ -1259,7 +1259,6 @@
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (!searchRes.ok) {
-                    const errText = await searchRes.text();
                     throw new Error(`Gagal mengakses Google Drive (${searchRes.status}). Pastikan Google Drive API sudah diaktifkan.`);
                 }
                 const searchJson = await searchRes.json();
@@ -1461,6 +1460,12 @@
                 }
             };
 
+            const getCleanRedirectUri = () => {
+                const origin = window.location.origin || 'http://localhost';
+                const path = (!window.location.pathname || window.location.pathname === '/') ? '' : window.location.pathname;
+                return `${origin}${path}`;
+            };
+
             const handleConnectGoogleDrive = async (customClientId = null) => {
                 const rawId = customClientId !== null ? customClientId : gdriveClientId;
                 const activeClientId = toSafeStr(rawId).trim().replace(/^["']|["']$/g, '');
@@ -1531,9 +1536,9 @@
 
                             if (errType === 'popup_closed') {
                                 if (elapsedMs < 1800 || isInIframe) {
-                                    const msg = 'Popup login Google tertutup otomatis. Jika aplikasi sedang dibuka di dalam iframe preview, buka langsung di tab browser penuh atau gunakan tombol "Login Redirect".';
+                                    const msg = 'Popup login Google tertutup otomatis. Pastikan Authorized JavaScript Origins & Authorized Redirect URIs sudah diisi di Google Cloud Console, lalu coba gunakan tombol "Login Redirect".';
                                     setGdriveModalFeedback({ type: 'error', text: msg });
-                                    showNotification('Popup tertutup otomatis. Coba buka di tab penuh atau gunakan Login Redirect.', "info");
+                                    showNotification('Popup tertutup otomatis. Gunakan Login Redirect setelah mendaftarkan Redirect URI.', "info");
                                 } else {
                                     const msg = 'Jendela login Google ditutup sebelum proses masuk selesai. Klik "Simpan & Hubungkan Drive" jika ingin mencoba lagi.';
                                     setGdriveModalFeedback({ type: 'info', text: msg });
@@ -1554,7 +1559,6 @@
                 };
 
                 try {
-                    // Jalankan secara sinkron jika Google Identity script sudah siap agar browser tidak memblokir/menutup popup
                     if (window.google && window.google.accounts && window.google.accounts.oauth2) {
                         launchTokenPopup();
                     } else {
@@ -1584,7 +1588,7 @@
                     localStorage.setItem('BCA_GDRIVE_CLOUD_ONLY', String(gdriveCloudOnly));
                 } catch (e) {}
 
-                const redirectUri = `${window.location.origin}${window.location.pathname}`;
+                const redirectUri = getCleanRedirectUri();
                 const scope = encodeURIComponent('https://www.googleapis.com/auth/drive.file https://www.googleapis.com/userinfo.profile https://www.googleapis.com/userinfo.email');
                 const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(cleanId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=token&scope=${scope}&include_granted_scopes=true&prompt=select_account`;
                 window.location.assign(authUrl);
@@ -1607,7 +1611,6 @@
                 setGdriveClientIdDraft(cleanId);
                 setGdriveClientId(cleanId);
 
-                // Simpan ke localStorage dalam try/catch agar QuotaExceededError (saat memori 5MB penuh) TIDAK menghentikan login Google Drive!
                 try {
                     localStorage.setItem('BCA_GDRIVE_CLIENT_ID', cleanId);
                     localStorage.setItem('BCA_GDRIVE_CLOUD_ONLY', String(gdriveCloudOnly));
@@ -1623,19 +1626,18 @@
                 }
             };
 
-            const handleCopyOriginUrl = () => {
-                const originStr = window.location.origin || 'http://localhost';
+            const handleCopyText = (textToCopy, label = "URL") => {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(originStr).catch(() => {});
+                    navigator.clipboard.writeText(textToCopy).catch(() => {});
                 } else {
                     const tempInput = document.createElement('input');
-                    tempInput.value = originStr;
+                    tempInput.value = textToCopy;
                     document.body.appendChild(tempInput);
                     tempInput.select();
                     document.execCommand('copy');
                     document.body.removeChild(tempInput);
                 }
-                showNotification(`Origin URL disalin: ${originStr}`);
+                showNotification(`${label} disalin: ${textToCopy}`);
             };
 
             // ================= OTOMATISASI SPK UMUM =================
@@ -2909,18 +2911,22 @@
                                     </div>
                                 )}
 
-                                <div className="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800 space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                                    <p className="font-bold text-slate-800 dark:text-white">Panduan Singkat Aktivasi (Gratis):</p>
+                                <div className="p-3.5 rounded-2xl bg-slate-50/90 dark:bg-slate-950/75 border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+                                    <p className="font-bold text-slate-800 dark:text-white">Panduan Konfigurasi OAuth Client ID (Google Cloud Console):</p>
                                     <ol className="list-decimal list-inside space-y-1 text-[11px] leading-relaxed">
-                                        <li>Buka <strong>console.cloud.google.com</strong> &rarr; buat project baru &rarr; aktifkan <strong>Google Drive API</strong>.</li>
-                                        <li>Masuk ke <strong>Credentials &rarr; Create OAuth Client ID (Web Application)</strong>.</li>
-                                        <li>Tambahkan alamat origin web ini ke <em>Authorized JavaScript Origins</em>:</li>
+                                        <li>Buka <strong>console.cloud.google.com</strong> &rarr; aktifkan <strong>Google Drive API</strong> &rarr; buka <strong>Credentials &rarr; OAuth Client ID (Web Application)</strong>.</li>
+                                        <li>Daftarkan URL berikut pada <strong>Authorized JavaScript Origins</strong> DAN <strong>Authorized Redirect URIs</strong>:</li>
                                     </ol>
-                                    <div className="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 mt-1">
-                                        <code className="font-mono text-[11px] font-bold text-cyan-700 dark:text-cyan-300 truncate">{window.location.origin || 'http://localhost'}</code>
-                                        <button type="button" onClick={handleCopyOriginUrl} className="px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold border border-cyan-200 dark:border-cyan-800 shrink-0">
-                                            Salin URL
-                                        </button>
+                                    <div className="space-y-1.5 pt-0.5">
+                                        <div className="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5">
+                                            <div className="min-w-0">
+                                                <span className="block text-[9px] font-bold uppercase text-slate-400">Authorized JavaScript Origins &amp; Redirect URI</span>
+                                                <code className="font-mono text-[11px] font-bold text-cyan-700 dark:text-cyan-300 truncate block">{getCleanRedirectUri()}</code>
+                                            </div>
+                                            <button type="button" onClick={() => handleCopyText(getCleanRedirectUri(), "URI")} className="px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold border border-cyan-200 dark:border-cyan-800 shrink-0">
+                                                Salin URI
+                                            </button>
+                                        </div>
                                     </div>
                                     {window.location.protocol === 'file:' && (
                                         <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 rounded-xl p-2.5 mt-1">
