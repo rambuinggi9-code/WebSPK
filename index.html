@@ -68,7 +68,7 @@
                 background: #ffffff !important;
                 color: #000000 !important;
                 font-size: 9pt !important;
-                line-height: 1.35 !important;
+                line-height: 1.38 !important;
             }
             .paper-preview::before,
             .paper-preview::after {
@@ -81,6 +81,10 @@
             .print-keep-with-next {
                 break-after: avoid !important;
                 page-break-after: avoid !important;
+            }
+            .print-page-break-before {
+                break-before: page !important;
+                page-break-before: always !important;
             }
             .print-cols-2 {
                 display: grid !important;
@@ -402,8 +406,8 @@
                 background: #ffffff;
                 color: #0f172a;
                 font-family: "Calibri", "Carlito", "Montserrat", sans-serif;
-                font-size: 9pt;
-                line-height: 1.38;
+                font-size: 9.5pt;
+                line-height: 1.42;
                 border: 1px solid rgba(14, 165, 233, 0.35);
                 border-radius: 1.5rem;
                 box-shadow: 0 30px 70px -20px rgba(14, 116, 144, 0.22), 0 0 0 6px rgba(255, 255, 255, 0.65);
@@ -695,6 +699,8 @@
             { nama: "Villa Royale Orchid", alamat: "Kepuharjo, Karangploso", penerima: "Achmadi", hp: "0851-0011-5074" }
         ].sort((a, b) => a.nama.localeCompare(b.nama));
 
+        const SATUAN_OPTIONS = ["sak", "lnjr", "m3", "m2", "m'", "kg", "pcs", "btg", "unit", "set", "roll", "dus", "truk", "rit", "ls"];
+
         const getRomanMonth = (monthNumber) => {
             const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
             return roman[monthNumber] || "I";
@@ -714,13 +720,42 @@
             }
             return count;
         };
+
+        const parseSafeNumber = (val) => {
+            if (typeof val === 'number') return isNaN(val) ? 0 : val;
+            if (typeof val !== 'string') return 0;
+            const cleaned = val.replace(/[^0-9.,-]/g, '');
+            if (!cleaned) return 0;
+            const dotCount = (cleaned.match(/\./g) || []).length;
+            const commaCount = (cleaned.match(/,/g) || []).length;
+            let normalized = cleaned;
+            if (dotCount > 1 && commaCount === 0) {
+                normalized = cleaned.replace(/\./g, '');
+            } else if (dotCount >= 1 && commaCount === 1) {
+                normalized = cleaned.replace(/\./g, '').replace(',', '.');
+            } else if (commaCount > 1 && dotCount === 0) {
+                normalized = cleaned.replace(/,/g, '');
+            } else if (commaCount === 1 && dotCount === 0) {
+                const parts = cleaned.split(',');
+                normalized = parts[1].length === 3 ? cleaned.replace(',', '') : cleaned.replace(',', '.');
+            } else if (dotCount === 1 && commaCount === 0) {
+                const parts = cleaned.split('.');
+                if (parts[1].length === 3 && parts[0].length >= 1 && parts[0] !== '0') {
+                    normalized = cleaned.replace('.', '');
+                }
+            }
+            const parsed = parseFloat(normalized);
+            return isNaN(parsed) ? 0 : parsed;
+        };
         
         const formatRupiah = (angka) => {
-            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka || 0);
+            const num = parseSafeNumber(angka);
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num || 0);
         };
 
         const formatAngkaSaja = (angka) => {
-            return new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 }).format(angka || 0);
+            const num = parseSafeNumber(angka);
+            return new Intl.NumberFormat('id-ID', { minimumFractionDigits: 0 }).format(num || 0);
         };
 
         const terbilang = (angka) => {
@@ -739,15 +774,16 @@
         };
 
         const formatTerbilangRupiah = (angka) => {
-            if (!angka || isNaN(angka)) return "";
-            if (parseInt(angka) === 0) return "nol rupiah";
-            return terbilang(parseInt(angka)).trim().replace(/\s+/g, ' ') + " rupiah";
+            const num = Math.round(parseSafeNumber(angka));
+            if (!num || isNaN(num)) return "";
+            if (num === 0) return "nol rupiah";
+            return terbilang(num).trim().replace(/\s+/g, ' ') + " rupiah";
         };
 
         const formatDateIndo = (dateStr) => {
             if (!dateStr) return "";
             const date = new Date(dateStr);
-            if (isNaN(date.getTime())) return dateStr;
+            if (isNaN(date.getTime())) return String(dateStr);
             const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
             return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
         };
@@ -766,19 +802,21 @@
         };
 
         const terbilangAngka = (angka) => {
-            const num = parseInt(angka);
+            const num = parseInt(angka, 10);
             if (isNaN(num)) return "";
-            const words = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"];
-            if (num < 12) return words[num];
-            if (num < 20) return words[num - 10] + " belas";
-            if (num < 100) return words[Math.floor(num / 10)] + " puluh " + (words[num % 10] || "").trim();
-            return "";
+            if (num === 0) return "nol";
+            if (num < 1000) return terbilang(num).trim().replace(/\s+/g, ' ');
+            return String(num);
         };
 
         const toSafeStr = (val, fallback = "") => {
             if (val === null || val === undefined) return fallback;
             if (typeof val === 'string') return val;
             if (typeof val === 'number' || typeof val === 'boolean') return String(val);
+            if (typeof val === 'object') {
+                const candidate = val.nama || val.label || val.title || val.uraian || val.text || val.deskripsi || val.value;
+                if (typeof candidate === 'string' || typeof candidate === 'number') return String(candidate);
+            }
             return fallback;
         };
 
@@ -792,11 +830,283 @@
                 }));
         };
 
+        // ==============================================================================
+        // NORMALISASI DATA KOMPATIBILITAS LINTAS VERSI (ANTI-CRASH BACKUP LAMA)
+        // ==============================================================================
+        const normalizeRuangLingkupList = (raw) => {
+            if (!raw) return [];
+            if (typeof raw === 'string') {
+                return raw.split('\n').map(s => s.trim()).filter(Boolean);
+            }
+            if (!Array.isArray(raw)) return [];
+            return raw.map(item => {
+                if (typeof item === 'string') return item;
+                if (typeof item === 'number') return String(item);
+                if (item && typeof item === 'object') {
+                    return toSafeStr(item.uraian || item.text || item.deskripsi || item.pekerjaan || item.nama || item.item || "");
+                }
+                return "";
+            });
+        };
+
+        const normalizeMaterialsList = (raw) => {
+            if (!Array.isArray(raw)) return [];
+            return raw
+                .filter(m => m && typeof m === 'object')
+                .map((m, idx) => ({
+                    id: m.id ? String(m.id) : `mat-${idx}-${Date.now()}`,
+                    nama: toSafeStr(m.nama || m.material || m.namaMaterial || m.uraian),
+                    qty: toSafeStr(m.qty ?? m.volume ?? m.jumlah ?? ""),
+                    satuan: toSafeStr(m.satuan || m.unit, "sak"),
+                    harga: toSafeStr(m.harga ?? m.hargaSatuan ?? "")
+                }));
+        };
+
+        const normalizeLaborList = (raw, fallbackDefault = []) => {
+            if (!Array.isArray(raw)) return fallbackDefault;
+            return raw
+                .filter(l => l && typeof l === 'object')
+                .map((l, idx) => ({
+                    id: l.id ? String(l.id) : `lab-${idx}-${Date.now()}`,
+                    tenaga: toSafeStr(l.tenaga || l.uraian || l.pekerjaan || l.nama),
+                    satuan: toSafeStr(l.satuan || l.unit, "Hari/Orang"),
+                    volume: toSafeStr(l.volume ?? l.qty ?? l.jumlah ?? ""),
+                    harga: toSafeStr(l.harga ?? l.upah ?? l.hargaSatuan ?? "")
+                }));
+        };
+
+        const DEFAULT_STATE = {
+            selectedProyekIdx: "",
+            pemberiTugas: "Farizal Zainur Rozikin",
+            selectedPjIdx: "",
+            startDate: "",
+            endDate: "",
+            isManualSpk: false,
+            ruangLingkup: [],
+            materials: [],
+            laborType: "harian",
+            laborHarian: [
+                { id: "1", tenaga: "Tukang", satuan: "Hari/Orang", volume: "", harga: "" },
+                { id: "2", tenaga: "Kuli", satuan: "Hari/Orang", volume: "", harga: "" }
+            ],
+            laborBorongan: [],
+            keuanganName: "Sita Dita Cahyani",
+            kepalaKantorName: "Fika Faradila Cahyanti",
+            pjSignatureImage: null
+        };
+
+        const sanitizeSpkUmumDoc = (doc, idx = 0) => {
+            if (!doc || typeof doc !== 'object') return null;
+            const proyekNama = toSafeStr(
+                doc.proyekNama || doc.namaProyek || (doc.proyek && doc.proyek.nama),
+                'Proyek Umum'
+            );
+            let resolvedProyekIdx = toSafeStr(doc.selectedProyekIdx);
+            if (resolvedProyekIdx === "" && proyekNama) {
+                const foundIdx = DAFTAR_PROYEK.findIndex(p => p.nama.toLowerCase() === proyekNama.toLowerCase());
+                if (foundIdx !== -1) resolvedProyekIdx = String(foundIdx);
+            }
+
+            const pjNama = toSafeStr(
+                doc.pjNama || doc.penanggungJawab || (doc.pj && doc.pj.nama),
+                '-'
+            );
+            let resolvedPjIdx = toSafeStr(doc.selectedPjIdx);
+            if (resolvedPjIdx === "" && pjNama) {
+                const foundPjIdx = DAFTAR_PENANGGUNGJAWAB.findIndex(pj => pj.nama.toLowerCase() === pjNama.toLowerCase());
+                if (foundPjIdx !== -1) resolvedPjIdx = String(foundPjIdx);
+            }
+
+            const cleanMaterials = normalizeMaterialsList(doc.materials || doc.materialList);
+            const cleanLaborHarian = normalizeLaborList(
+                doc.laborHarian || (doc.laborType !== 'borongan' ? doc.labor : null),
+                DEFAULT_STATE.laborHarian
+            );
+            const cleanLaborBorongan = normalizeLaborList(
+                doc.laborBorongan || (doc.laborType === 'borongan' ? doc.labor : null),
+                []
+            );
+
+            return {
+                ...doc,
+                id: doc.id ? String(doc.id) : `spk-${Date.now()}-${idx}`,
+                updatedAt: toSafeStr(doc.updatedAt || doc.createdAt || new Date().toISOString()),
+                spkNumber: toSafeStr(doc.spkNumber || doc.nomorSpk || doc.noSpk),
+                selectedProyekIdx: resolvedProyekIdx,
+                proyekNama,
+                proyekLokasi: toSafeStr(doc.proyekLokasi || doc.lokasiProyek || (doc.proyek && doc.proyek.lokasi)),
+                pemberiTugas: toSafeStr(doc.pemberiTugas, DEFAULT_STATE.pemberiTugas),
+                selectedPjIdx: resolvedPjIdx,
+                pjNama,
+                startDate: toSafeStr(doc.startDate || doc.tanggalMulai),
+                endDate: toSafeStr(doc.endDate || doc.tanggalSelesai),
+                isManualSpk: Boolean(doc.isManualSpk),
+                instansiName: toSafeStr(doc.instansiName, "PT. BANGUN CINTA ALAM"),
+                instansiAddress: toSafeStr(doc.instansiAddress, "Jl. Langsep No. 78 Perum.Puri Firdaus Blok J1 Pendem - Kota Batu\nTelp. 0856-9529-7970 | Email: pt.banguncintaalam@gmail.com"),
+                logoKiri: typeof doc.logoKiri === 'string' ? doc.logoKiri : null,
+                logoKanan: typeof doc.logoKanan === 'string' ? doc.logoKanan : null,
+                ruangLingkup: normalizeRuangLingkupList(doc.ruangLingkup || doc.lingkupPekerjaan),
+                materials: cleanMaterials,
+                laborType: doc.laborType === 'borongan' ? 'borongan' : 'harian',
+                laborHarian: cleanLaborHarian,
+                laborBorongan: cleanLaborBorongan,
+                keuanganName: toSafeStr(doc.keuanganName, DEFAULT_STATE.keuanganName),
+                kepalaKantorName: toSafeStr(doc.kepalaKantorName, DEFAULT_STATE.kepalaKantorName),
+                pjSignatureImage: typeof doc.pjSignatureImage === 'string' ? doc.pjSignatureImage : null,
+                grandTotal: parseSafeNumber(doc.grandTotal ?? doc.totalAnggaran ?? 0)
+            };
+        };
+
+        const inferT30ProyekName = (lokasiStr) => {
+            const s = toSafeStr(lokasiStr);
+            const match = s.match(/^(Proyek\s+[^B]+?)(?:\s+Blok|\s*\(|$)/i);
+            if (match && match[1]) return match[1].trim();
+            return "Proyek Lembah Bunder Regency";
+        };
+
+        const sanitizeSpkT30Doc = (doc, idx = 0) => {
+            if (!doc || typeof doc !== 'object') return null;
+            const rawMulti = Array.isArray(doc.multiLokasi) ? doc.multiLokasi : [];
+            const cleanMulti = rawMulti.map(item => {
+                if (typeof item === 'string') return item;
+                if (item && typeof item === 'object') {
+                    if (item.blok) return `Blok ${item.blok}-${item.nomor || ''}`;
+                    return toSafeStr(item);
+                }
+                return "";
+            }).filter(Boolean);
+
+            const lokDetail = toSafeStr(doc.lokasiPekerjaanDetail, "Proyek Lembah Bunder Regency Blok F-2 (Tipe 30)");
+
+            return {
+                ...doc,
+                id: doc.id ? String(doc.id) : `t30-${Date.now()}-${idx}`,
+                updatedAt: toSafeStr(doc.updatedAt || doc.createdAt || new Date().toISOString()),
+                hariPembuatan: toSafeStr(doc.hariPembuatan),
+                tanggalPembuatan: toSafeStr(doc.tanggalPembuatan),
+                namaProyek: toSafeStr(doc.namaProyek, inferT30ProyekName(lokDetail)),
+                namaPemborong: toSafeStr(doc.namaPemborong),
+                hpPemborong: toSafeStr(doc.hpPemborong),
+                alamatPemborong: toSafeStr(doc.alamatPemborong),
+                detailPekerjaanOpsional: toSafeStr(doc.detailPekerjaanOpsional),
+                lokasiPekerjaanDetail: lokDetail,
+                nilaiBorongan: toSafeStr(doc.nilaiBorongan),
+                nilaiBoronganTerbilang: toSafeStr(doc.nilaiBoronganTerbilang),
+                waktuPelaksanaan: toSafeStr(doc.waktuPelaksanaan, "30"),
+                waktuToleransi: toSafeStr(doc.waktuToleransi, "10"),
+                totalWaktuPelaksanaan: toSafeStr(doc.totalWaktuPelaksanaan, "40"),
+                dendaKeterlambatan: toSafeStr(doc.dendaKeterlambatan),
+                dendaKeterlambatanTerbilang: toSafeStr(doc.dendaKeterlambatanTerbilang),
+                jamGudangPagiMulai: toSafeStr(doc.jamGudangPagiMulai, "07.30"),
+                jamGudangPagiSelesai: toSafeStr(doc.jamGudangPagiSelesai, "08.30"),
+                jamGudangSiangMulai: toSafeStr(doc.jamGudangSiangMulai, "12.30"),
+                jamGudangSiangSelesai: toSafeStr(doc.jamGudangSiangSelesai, "13.30"),
+                tempatDitetapkan: toSafeStr(doc.tempatDitetapkan, "Malang"),
+                tanggalDitetapkan: toSafeStr(doc.tanggalDitetapkan, getLocalDateString()),
+                lampiranImage: typeof doc.lampiranImage === 'string' ? doc.lampiranImage : null,
+                pjSignatureImage: typeof doc.pjSignatureImage === 'string' ? doc.pjSignatureImage : null,
+                multiLokasi: cleanMulti,
+                instansiName: toSafeStr(doc.instansiName, "PT. BANGUN CINTA ALAM"),
+                instansiAddress: toSafeStr(doc.instansiAddress, "Jl. Langsep No. 78 Perum.Puri Firdaus Blok J1 Pendem - Kota Batu\nTelp. 0856-9529-7970 | Email: pt.banguncintaalam@gmail.com"),
+                logoKiri: typeof doc.logoKiri === 'string' ? doc.logoKiri : null,
+                logoKanan: typeof doc.logoKanan === 'string' ? doc.logoKanan : null
+            };
+        };
+
+        const sanitizePoBataDoc = (doc, idx = 0) => {
+            if (!doc || typeof doc !== 'object') return null;
+            const rawLeft = Array.isArray(doc.poTableLeft) ? doc.poTableLeft : [];
+            const cleanLeft = Array.from({ length: 6 }, (_, i) => {
+                const r = (rawLeft[i] && typeof rawLeft[i] === 'object') ? rawLeft[i] : {};
+                return {
+                    noCek: toSafeStr(r.noCek),
+                    bank: toSafeStr(r.bank),
+                    tanggal: toSafeStr(r.tanggal),
+                    jumlah: toSafeStr(r.jumlah)
+                };
+            });
+
+            const rawRight = Array.isArray(doc.poTableRight) ? doc.poTableRight : [];
+            const cleanRight = Array.from({ length: 6 }, (_, i) => {
+                const r = (rawRight[i] && typeof rawRight[i] === 'object') ? rawRight[i] : {};
+                return {
+                    noFaktur: toSafeStr(r.noFaktur),
+                    tanggal: toSafeStr(r.tanggal),
+                    jumlah: toSafeStr(r.jumlah)
+                };
+            });
+
+            return {
+                ...doc,
+                id: doc.id ? String(doc.id) : `po-${Date.now()}-${idx}`,
+                updatedAt: toSafeStr(doc.updatedAt || doc.createdAt || new Date().toISOString()),
+                poLogo: typeof doc.poLogo === 'string' ? doc.poLogo : null,
+                poCompanyName: toSafeStr(doc.poCompanyName, "PT WALI BAROKAH LAND"),
+                poNo: toSafeStr(doc.poNo),
+                poProyekPilihan: toSafeStr(doc.poProyekPilihan),
+                poTerimaDari: toSafeStr(doc.poTerimaDari),
+                poAlamat: toSafeStr(doc.poAlamat),
+                poUntukPembayaran: toSafeStr(doc.poUntukPembayaran, "Blesscon"),
+                poTableLeft: cleanLeft,
+                poTotalLeft: toSafeStr(doc.poTotalLeft),
+                poTableRight: cleanRight,
+                poTotalRight: toSafeStr(doc.poTotalRight),
+                poCatatan: toSafeStr(doc.poCatatan, "tempo 30 hari"),
+                poTempatTanggal: toSafeStr(doc.poTempatTanggal),
+                poPenerima1Nama: toSafeStr(doc.poPenerima1Nama),
+                poPenerima1Hp: toSafeStr(doc.poPenerima1Hp),
+                poPenerima2Nama: toSafeStr(doc.poPenerima2Nama),
+                poPenerima1Signature: typeof doc.poPenerima1Signature === 'string' ? doc.poPenerima1Signature : null
+            };
+        };
+
+        const sanitizePoPavingDoc = (doc, idx = 0) => {
+            if (!doc || typeof doc !== 'object') return null;
+            const rawItems = Array.isArray(doc.popItems || doc.items) ? (doc.popItems || doc.items) : [];
+            const cleanItems = rawItems
+                .filter(it => it && typeof it === 'object')
+                .map((it, i) => ({
+                    id: it.id ? String(it.id) : `pop-it-${idx}-${i}`,
+                    deskripsi: toSafeStr(it.deskripsi || it.nama || it.uraian),
+                    volumeStr: toSafeStr(it.volumeStr ?? it.volume ?? "0"),
+                    satuan: toSafeStr(it.satuan, "MTR"),
+                    harga: toSafeStr(it.harga ?? it.hargaSatuan ?? "0")
+                }));
+
+            return {
+                ...doc,
+                id: doc.id ? String(doc.id) : `pop-${Date.now()}-${idx}`,
+                updatedAt: toSafeStr(doc.updatedAt || doc.createdAt || new Date().toISOString()),
+                popLogo: typeof doc.popLogo === 'string' ? doc.popLogo : null,
+                popJudulDokumen: toSafeStr(doc.popJudulDokumen, "PURCHASE ORDER"),
+                popNo: toSafeStr(doc.popNo),
+                popTanggal: toSafeStr(doc.popTanggal),
+                popKepada: toSafeStr(doc.popKepada, "PT Duta Bangsa Mandiri"),
+                popUp: toSafeStr(doc.popUp, "Bp. Yuda"),
+                popAlamatPerusahaan: toSafeStr(doc.popAlamatPerusahaan),
+                popAlamatPengiriman: toSafeStr(doc.popAlamatPengiriman),
+                popItems: cleanItems,
+                popTermOfPayment: toSafeStr(doc.popTermOfPayment, "1 Bulan"),
+                popSistemPembayaran: toSafeStr(doc.popSistemPembayaran),
+                popCatatanLain: toSafeStr(doc.popCatatanLain),
+                popDibuatOleh: toSafeStr(doc.popDibuatOleh, "Agus Sutanto"),
+                popDisetujuiOleh: toSafeStr(doc.popDisetujuiOleh, "Sita Dita Cahyani"),
+                popDibuatSignature: typeof doc.popDibuatSignature === 'string' ? doc.popDibuatSignature : null,
+                popDisetujuiSignature: typeof doc.popDisetujuiSignature === 'string' ? doc.popDisetujuiSignature : null,
+                grandTotal: parseSafeNumber(doc.grandTotal ?? 0)
+            };
+        };
+
         const safeLoadArray = (key) => {
             try {
                 const saved = localStorage.getItem(key);
                 if (!saved) return [];
                 const parsed = JSON.parse(saved);
+                if (!Array.isArray(parsed)) return [];
+                if (key === 'BCA_DAFTAR_SPK') return parsed.map(sanitizeSpkUmumDoc).filter(Boolean);
+                if (key === 'BCA_DAFTAR_SPK_TIPE30') return parsed.map(sanitizeSpkT30Doc).filter(Boolean);
+                if (key === 'BCA_DAFTAR_PO') return parsed.map(sanitizePoBataDoc).filter(Boolean);
+                if (key === 'BCA_DAFTAR_PO_PAVING') return parsed.map(sanitizePoPavingDoc).filter(Boolean);
                 return ensureItemIds(parsed, key.toLowerCase());
             } catch (e) {
                 console.error(`Gagal membaca ${key}:`, e);
@@ -899,26 +1209,6 @@
             });
         };
 
-        const DEFAULT_STATE = {
-            selectedProyekIdx: "",
-            pemberiTugas: "Farizal Zainur Rozikin",
-            selectedPjIdx: "",
-            startDate: "",
-            endDate: "",
-            isManualSpk: false,
-            ruangLingkup: [],
-            materials: [],
-            laborType: "harian",
-            laborHarian: [
-                { id: "1", tenaga: "Tukang", satuan: "Hari/Orang", volume: "", harga: "" },
-                { id: "2", tenaga: "Kuli", satuan: "Hari/Orang", volume: "", harga: "" }
-            ],
-            laborBorongan: [],
-            keuanganName: "Sita Dita Cahyani",
-            kepalaKantorName: "Fika Faradila Cahyanti",
-            pjSignatureImage: null
-        };
-
         const BLOK_MAPPING = { A: 33, B: 12, C: 23, D: 7, E: 17, F: 20, G: 19, H: 26, I: 54, J: 55, K: 32, L: 55, M: 72, N: 16, O: 18, P: 17, Q: 20, R: 18, S: 10 };
         const generateNomorOptions = (huruf) => {
             const max = BLOK_MAPPING[huruf] || 0;
@@ -1016,7 +1306,7 @@
             const showToast = (msg, type = 'info') => {
                 setNotification({ msg, type });
                 if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-                toastTimerRef.current = window.setTimeout(() => setNotification(null), 4200);
+                toastTimerRef.current = window.setTimeout(() => setNotification(null), 4500);
             };
 
             const refreshStorageSize = () => {
@@ -1067,18 +1357,19 @@
             const [gdriveAccessToken, setGdriveAccessToken] = useState(null);
             const [gdriveUser, setGdriveUser] = useState(null);
             const [gdriveFileId, setGdriveFileId] = useState(() => localStorage.getItem('BCA_GDRIVE_FILE_ID') || '');
-            const [gdriveStatus, setGdriveStatus] = useState('disconnected'); // disconnected | connecting | syncing | synced | error
+            const [gdriveStatus, setGdriveStatus] = useState('disconnected');
             const [gdriveLastSync, setGdriveLastSync] = useState('');
             const [gdriveCloudOnly, setGdriveCloudOnly] = useState(() => localStorage.getItem('BCA_GDRIVE_CLOUD_ONLY') === 'true');
             const [isGdriveModalOpen, setIsGdriveModalOpen] = useState(false);
             const [gdriveModalFeedback, setGdriveModalFeedback] = useState(null);
             const gdriveTokenClientRef = useRef(null);
 
-            // ================= SPK UMUM STATE =================
+            // ================= MODUL 01: SPK UMUM STATE =================
             const [daftarSpk, setDaftarSpk] = useState(() => safeLoadArray('BCA_DAFTAR_SPK'));
             const [activeSpkId, setActiveSpkId] = useState(null);
             const [selectedProyekIdx, setSelectedProyekIdx] = useState(DEFAULT_STATE.selectedProyekIdx);
             const [legacyProyekNama, setLegacyProyekNama] = useState("");
+            const [legacyProyekLokasi, setLegacyProyekLokasi] = useState("");
             const [pemberiTugas, setPemberiTugas] = useState(DEFAULT_STATE.pemberiTugas);
             const [selectedPjIdx, setSelectedPjIdx] = useState(DEFAULT_STATE.selectedPjIdx);
             const [legacyPjNama, setLegacyPjNama] = useState("");
@@ -1099,11 +1390,12 @@
             const [kepalaKantorName, setKepalaKantorName] = useState(DEFAULT_STATE.kepalaKantorName);
             const [pjSignatureImage, setPjSignatureImage] = useState(DEFAULT_STATE.pjSignatureImage); 
 
-            // ================= SPK TIPE 30 STATE =================
+            // ================= MODUL 02: SPK BORONGAN TIPE 30 STATE =================
             const [t30DaftarSpk, setT30DaftarSpk] = useState(() => safeLoadArray('BCA_DAFTAR_SPK_TIPE30'));
             const [t30ActiveSpkId, setT30ActiveSpkId] = useState(null);
             const [t30HariPembuatan, setT30HariPembuatan] = useState("");
             const [t30TanggalPembuatan, setT30TanggalPembuatan] = useState("");
+            const [t30NamaProyek, setT30NamaProyek] = useState("Proyek Lembah Bunder Regency");
             const [t30NamaPemborong, setT30NamaPemborong] = useState("");
             const [t30HpPemborong, setT30HpPemborong] = useState("");
             const [t30AlamatPemborong, setT30AlamatPemborong] = useState("");
@@ -1132,7 +1424,7 @@
             const [t30LogoKiri, setT30LogoKiri] = useState(null);
             const [t30LogoKanan, setT30LogoKanan] = useState(null);
 
-            // ================= PO BATA RINGAN STATE =================
+            // ================= MODUL 03: PO BATA RINGAN STATE =================
             const [poDaftar, setPoDaftar] = useState(() => safeLoadArray('BCA_DAFTAR_PO'));
             const [poActiveId, setPoActiveId] = useState(null);
             const [poLogo, setPoLogo] = useState(null);
@@ -1156,7 +1448,7 @@
             const [poPenerima2Nama, setPoPenerima2Nama] = useState("");
             const [poPenerima1Signature, setPoPenerima1Signature] = useState(null);
 
-            // ================= PO PAVING DUTA BANGSA STATE =================
+            // ================= MODUL 04: PO PAVING DUTA BANGSA STATE =================
             const [popDaftar, setPopDaftar] = useState(() => safeLoadArray('BCA_DAFTAR_PO_PAVING'));
             const [popActiveId, setPopActiveId] = useState(null);
             const [popLogo, setPopLogo] = useState(null);
@@ -1189,27 +1481,34 @@
                 externalLinks: overrides.externalLinks !== undefined ? overrides.externalLinks : externalLinks
             });
 
-            const extractBackupCollections = (rawParsed) => {
+            const extractBackupCollections = (rawInput) => {
+                let rawParsed = rawInput;
+                if (typeof rawParsed === 'string') {
+                    try {
+                        rawParsed = JSON.parse(rawParsed.replace(/^\uFEFF/, '').trim());
+                    } catch (e) {
+                        return { spkUmum: [], spkTipe30: [], poBata: [], poPaving: [], externalLinks: null };
+                    }
+                }
+
                 if (!rawParsed || typeof rawParsed !== 'object') {
                     return { spkUmum: [], spkTipe30: [], poBata: [], poPaving: [], externalLinks: null };
                 }
 
-                // Jika file JSON berupa array tunggal langsung dari salah satu modul
                 if (Array.isArray(rawParsed)) {
                     const first = rawParsed.find(x => x && typeof x === 'object') || {};
                     if ('poTableLeft' in first || 'poTableRight' in first || 'poUntukPembayaran' in first) {
-                        return { spkUmum: [], spkTipe30: [], poBata: ensureItemIds(rawParsed, 'po'), poPaving: [], externalLinks: null };
+                        return { spkUmum: [], spkTipe30: [], poBata: rawParsed.map(sanitizePoBataDoc).filter(Boolean), poPaving: [], externalLinks: null };
                     }
                     if ('popItems' in first || 'popKepada' in first || 'popAlamatPengiriman' in first) {
-                        return { spkUmum: [], spkTipe30: [], poBata: [], poPaving: ensureItemIds(rawParsed, 'pop'), externalLinks: null };
+                        return { spkUmum: [], spkTipe30: [], poBata: [], poPaving: rawParsed.map(sanitizePoPavingDoc).filter(Boolean), externalLinks: null };
                     }
                     if ('namaPemborong' in first || 'nilaiBorongan' in first || 'lokasiPekerjaanDetail' in first) {
-                        return { spkUmum: [], spkTipe30: ensureItemIds(rawParsed, 't30'), poBata: [], poPaving: [], externalLinks: null };
+                        return { spkUmum: [], spkTipe30: rawParsed.map(sanitizeSpkT30Doc).filter(Boolean), poBata: [], poPaving: [], externalLinks: null };
                     }
-                    return { spkUmum: ensureItemIds(rawParsed, 'spk'), spkTipe30: [], poBata: [], poPaving: [], externalLinks: null };
+                    return { spkUmum: rawParsed.map(sanitizeSpkUmumDoc).filter(Boolean), spkTipe30: [], poBata: [], poPaving: [], externalLinks: null };
                 }
 
-                // Kumpulkan kandidat kontainer (root maupun nested .data / .database / .backup / .storage)
                 const containers = [
                     rawParsed,
                     rawParsed.data,
@@ -1240,25 +1539,17 @@
                     return [];
                 };
 
-                const rawUmum = resolveArrayByKeys(['spkUmum', 'BCA_DAFTAR_SPK', 'daftarSpk', 'spk_umum', 'spk', 'listSpk']);
+                const rawUmum = resolveArrayByKeys(['spkUmum', 'BCA_DAFTAR_SPK', 'daftarSpk', 'spk_umum', 'spk', 'listSpk', 'dataSpk']);
                 const rawT30 = resolveArrayByKeys(['spkTipe30', 'BCA_DAFTAR_SPK_TIPE30', 't30DaftarSpk', 'spk_tipe30', 'tipe30', 'daftarSpkTipe30']);
                 const rawBata = resolveArrayByKeys(['poBata', 'BCA_DAFTAR_PO', 'poDaftar', 'po_bata', 'poBataRingan', 'daftarPo']);
                 const rawPaving = resolveArrayByKeys(['poPaving', 'BCA_DAFTAR_PO_PAVING', 'popDaftar', 'po_paving', 'poPavingDutaBangsa', 'daftarPoPaving']);
                 const rawLinks = resolveArrayByKeys(['externalLinks', 'BCA_EXTERNAL_LINKS', 'links']);
 
-                const normalizedUmum = ensureItemIds(rawUmum, 'spk').map(doc => ({
-                    ...doc,
-                    spkNumber: toSafeStr(doc.spkNumber || doc.nomorSpk || doc.noSpk),
-                    proyekNama: toSafeStr(doc.proyekNama || doc.namaProyek, 'Proyek Umum'),
-                    pjNama: toSafeStr(doc.pjNama || doc.penanggungJawab, '-'),
-                    grandTotal: doc.grandTotal ?? doc.totalAnggaran ?? 0
-                }));
-
                 return {
-                    spkUmum: normalizedUmum,
-                    spkTipe30: ensureItemIds(rawT30, 't30'),
-                    poBata: ensureItemIds(rawBata, 'po'),
-                    poPaving: ensureItemIds(rawPaving, 'pop'),
+                    spkUmum: rawUmum.map(sanitizeSpkUmumDoc).filter(Boolean),
+                    spkTipe30: rawT30.map(sanitizeSpkT30Doc).filter(Boolean),
+                    poBata: rawBata.map(sanitizePoBataDoc).filter(Boolean),
+                    poPaving: rawPaving.map(sanitizePoPavingDoc).filter(Boolean),
                     externalLinks: rawLinks.length >= 2 ? rawLinks : null
                 };
             };
@@ -1503,7 +1794,6 @@
                 }
             };
 
-            // Tangkap token Google Drive jika menggunakan mode Redirect OAuth fallback
             useEffect(() => {
                 if (window.location.hash && window.location.hash.includes('access_token=')) {
                     const hashParams = new URLSearchParams(window.location.hash.substring(1));
@@ -1716,7 +2006,8 @@
                 const reader = new FileReader();
                 reader.onload = async (ev) => {
                     try {
-                        const parsed = JSON.parse(ev.target.result);
+                        const rawText = String(ev.target.result || '').replace(/^\uFEFF/, '').trim();
+                        const parsed = JSON.parse(rawText);
                         const previewExtract = extractBackupCollections(parsed);
                         const totalFound =
                             previewExtract.spkUmum.length +
@@ -1748,7 +2039,7 @@
                         }
                     } catch (err) {
                         console.error("Import JSON error:", err);
-                        showToast("Format file JSON cadangan tidak valid atau rusak.", "error");
+                        showToast(`Gagal memuat file JSON: ${err?.message || 'Format tidak valid'}.`, "error");
                     }
                 };
                 reader.readAsText(file);
@@ -1804,21 +2095,22 @@
                 setSpkNumber(`${nextSeq}/SPK/BCA-${kodeProyek}/${romanMonth}/${year}`);
             }, [selectedProyekIdx, startDate, daftarSpk, isManualSpk, activeSpkId]);
 
-            const subtotalMaterial = materials.reduce((sum, m) => sum + ((parseFloat(m.qty) || 0) * (parseFloat(m.harga) || 0)), 0);
+            const subtotalMaterial = materials.reduce((sum, m) => sum + (parseSafeNumber(m.qty) * parseSafeNumber(m.harga)), 0);
             const activeLaborList = laborType === 'harian' ? laborHarian : laborBorongan;
-            const subtotalLabor = activeLaborList.reduce((sum, l) => sum + ((parseFloat(l.volume) || 0) * (parseFloat(l.harga) || 0)), 0);
+            const subtotalLabor = activeLaborList.reduce((sum, l) => sum + (parseSafeNumber(l.volume) * parseSafeNumber(l.harga)), 0);
             const grandTotalSpk = subtotalMaterial + subtotalLabor;
 
             const handleSaveSpkUmum = async () => {
                 const proyekLabel = selectedProyek ? selectedProyek.nama : (legacyProyekNama || "Proyek Umum");
+                const proyekLok = selectedProyek ? selectedProyek.lokasi : (legacyProyekLokasi || "");
                 const pjLabel = selectedPj ? selectedPj.nama : (legacyPjNama || "-");
-                const docObj = {
+                const docObj = sanitizeSpkUmumDoc({
                     id: activeSpkId || `spk-${Date.now()}`,
                     updatedAt: new Date().toISOString(),
                     spkNumber,
                     selectedProyekIdx,
                     proyekNama: proyekLabel,
-                    proyekLokasi: selectedProyek ? selectedProyek.lokasi : "",
+                    proyekLokasi: proyekLok,
                     pemberiTugas,
                     selectedPjIdx,
                     pjNama: pjLabel,
@@ -1838,7 +2130,7 @@
                     kepalaKantorName,
                     pjSignatureImage,
                     grandTotal: grandTotalSpk
-                };
+                });
 
                 const nextList = activeSpkId
                     ? daftarSpk.map(item => item.id === activeSpkId ? docObj : item)
@@ -1849,50 +2141,46 @@
                 showToast(activeSpkId ? "Draf SPK Umum berhasil diperbarui!" : "SPK Umum baru berhasil disimpan!", "success");
             };
 
-            const handleLoadSpkUmum = (doc) => {
-                if (!doc) return;
-                setActiveSpkId(doc.id);
-                setSpkNumber(toSafeStr(doc.spkNumber || doc.nomorSpk || doc.noSpk));
-                let resolvedProyekIdx = toSafeStr(doc.selectedProyekIdx);
-                const docProyekNama = toSafeStr(doc.proyekNama || doc.namaProyek);
-                if (resolvedProyekIdx === "" && docProyekNama) {
-                    const foundIdx = DAFTAR_PROYEK.findIndex(p => p.nama.toLowerCase() === docProyekNama.toLowerCase());
-                    if (foundIdx !== -1) resolvedProyekIdx = String(foundIdx);
+            const handleLoadSpkUmum = (rawDoc) => {
+                try {
+                    const doc = sanitizeSpkUmumDoc(rawDoc);
+                    if (!doc) return;
+                    setActiveSpkId(doc.id);
+                    setSpkNumber(doc.spkNumber);
+                    setSelectedProyekIdx(doc.selectedProyekIdx);
+                    setLegacyProyekNama(doc.proyekNama);
+                    setLegacyProyekLokasi(doc.proyekLokasi);
+                    setPemberiTugas(doc.pemberiTugas);
+                    setSelectedPjIdx(doc.selectedPjIdx);
+                    setLegacyPjNama(doc.pjNama);
+                    setStartDate(doc.startDate);
+                    setEndDate(doc.endDate);
+                    setIsManualSpk(doc.isManualSpk);
+                    setInstansiName(doc.instansiName);
+                    setInstansiAddress(doc.instansiAddress);
+                    setLogoKiri(doc.logoKiri);
+                    setLogoKanan(doc.logoKanan);
+                    setRuangLingkup(doc.ruangLingkup);
+                    setMaterials(doc.materials);
+                    setLaborType(doc.laborType);
+                    setLaborHarian(doc.laborHarian.length > 0 ? doc.laborHarian : DEFAULT_STATE.laborHarian);
+                    setLaborBorongan(doc.laborBorongan);
+                    setKeuanganName(doc.keuanganName);
+                    setKepalaKantorName(doc.kepalaKantorName);
+                    setPjSignatureImage(doc.pjSignatureImage);
+                    setActiveView('spk_umum');
+                    showToast(`Memuat SPK ${doc.spkNumber || ''}`, "info");
+                } catch (err) {
+                    console.error("Load SPK Umum error:", err);
+                    showToast("Gagal membuka draf SPK Umum.", "error");
                 }
-                setSelectedProyekIdx(resolvedProyekIdx);
-                setLegacyProyekNama(docProyekNama);
-                setPemberiTugas(toSafeStr(doc.pemberiTugas, DEFAULT_STATE.pemberiTugas));
-                let resolvedPjIdx = toSafeStr(doc.selectedPjIdx);
-                const docPjNama = toSafeStr(doc.pjNama || doc.penanggungJawab);
-                if (resolvedPjIdx === "" && docPjNama) {
-                    const foundPjIdx = DAFTAR_PENANGGUNGJAWAB.findIndex(pj => pj.nama.toLowerCase() === docPjNama.toLowerCase());
-                    if (foundPjIdx !== -1) resolvedPjIdx = String(foundPjIdx);
-                }
-                setSelectedPjIdx(resolvedPjIdx);
-                setLegacyPjNama(docPjNama);
-                setStartDate(toSafeStr(doc.startDate));
-                setEndDate(toSafeStr(doc.endDate));
-                setIsManualSpk(Boolean(doc.isManualSpk));
-                setInstansiName(toSafeStr(doc.instansiName, "PT. BANGUN CINTA ALAM"));
-                setInstansiAddress(toSafeStr(doc.instansiAddress, "Jl. Langsep No. 78 Perum.Puri Firdaus Blok J1 Pendem - Kota Batu\nTelp. 0856-9529-7970 | Email: pt.banguncintaalam@gmail.com"));
-                setLogoKiri(doc.logoKiri || null);
-                setLogoKanan(doc.logoKanan || null);
-                setRuangLingkup(Array.isArray(doc.ruangLingkup) ? doc.ruangLingkup : []);
-                setMaterials(Array.isArray(doc.materials) ? doc.materials : []);
-                setLaborType(doc.laborType === 'borongan' ? 'borongan' : 'harian');
-                setLaborHarian(Array.isArray(doc.laborHarian) && doc.laborHarian.length > 0 ? doc.laborHarian : DEFAULT_STATE.laborHarian);
-                setLaborBorongan(Array.isArray(doc.laborBorongan) ? doc.laborBorongan : []);
-                setKeuanganName(toSafeStr(doc.keuanganName, DEFAULT_STATE.keuanganName));
-                setKepalaKantorName(toSafeStr(doc.kepalaKantorName, DEFAULT_STATE.kepalaKantorName));
-                setPjSignatureImage(doc.pjSignatureImage || null);
-                setActiveView('spk_umum');
-                showToast(`Memuat SPK ${doc.spkNumber || ''}`, "info");
             };
 
             const handleResetSpkUmum = () => {
                 setActiveSpkId(null);
                 setSelectedProyekIdx("");
                 setLegacyProyekNama("");
+                setLegacyProyekLokasi("");
                 setPemberiTugas(DEFAULT_STATE.pemberiTugas);
                 setSelectedPjIdx("");
                 setLegacyPjNama("");
@@ -1930,7 +2218,8 @@
                 if (!t30MultiLokasi.includes(tag)) {
                     const updated = [...t30MultiLokasi, tag];
                     setT30MultiLokasi(updated);
-                    setT30LokasiPekerjaanDetail(`Proyek Lembah Bunder Regency ${updated.join(', ')} (Tipe 30)`);
+                    const baseProyek = t30NamaProyek.trim() || "Proyek Lembah Bunder Regency";
+                    setT30LokasiPekerjaanDetail(`${baseProyek} ${updated.join(', ')} (Tipe 30)`);
                 }
             };
 
@@ -1938,16 +2227,28 @@
                 const updated = t30MultiLokasi.filter(t => t !== tag);
                 setT30MultiLokasi(updated);
                 if (updated.length > 0) {
-                    setT30LokasiPekerjaanDetail(`Proyek Lembah Bunder Regency ${updated.join(', ')} (Tipe 30)`);
+                    const baseProyek = t30NamaProyek.trim() || "Proyek Lembah Bunder Regency";
+                    setT30LokasiPekerjaanDetail(`${baseProyek} ${updated.join(', ')} (Tipe 30)`);
                 }
             };
 
+            const formatT30LokasiLengkap = () => {
+                const baseLok = (t30LokasiPekerjaanDetail || "").trim();
+                const extra = (t30DetailPekerjaanOpsional || "").trim();
+                if (!extra) return baseLok;
+                if (/\(Tipe\s*30\)\s*$/i.test(baseLok)) {
+                    return baseLok.replace(/\s*\(Tipe\s*30\)\s*$/i, ` (${extra}) (Tipe 30)`);
+                }
+                return `${baseLok} (${extra})`;
+            };
+
             const handleSaveT30 = async () => {
-                const docObj = {
+                const docObj = sanitizeSpkT30Doc({
                     id: t30ActiveSpkId || `t30-${Date.now()}`,
                     updatedAt: new Date().toISOString(),
                     hariPembuatan: t30HariPembuatan,
                     tanggalPembuatan: t30TanggalPembuatan,
+                    namaProyek: t30NamaProyek,
                     namaPemborong: t30NamaPemborong,
                     hpPemborong: t30HpPemborong,
                     alamatPemborong: t30AlamatPemborong,
@@ -1973,7 +2274,7 @@
                     instansiAddress: t30InstansiAddress,
                     logoKiri: t30LogoKiri,
                     logoKanan: t30LogoKanan
-                };
+                });
                 const nextList = t30ActiveSpkId
                     ? t30DaftarSpk.map(item => item.id === t30ActiveSpkId ? docObj : item)
                     : [docObj, ...t30DaftarSpk];
@@ -1982,44 +2283,52 @@
                 showToast(t30ActiveSpkId ? "SPK Borongan Tipe 30 diperbarui!" : "SPK Borongan Tipe 30 disimpan!", "success");
             };
 
-            const handleLoadT30 = (doc) => {
-                if (!doc) return;
-                setT30ActiveSpkId(doc.id);
-                setT30HariPembuatan(toSafeStr(doc.hariPembuatan));
-                setT30TanggalPembuatan(toSafeStr(doc.tanggalPembuatan));
-                setT30NamaPemborong(toSafeStr(doc.namaPemborong));
-                setT30HpPemborong(toSafeStr(doc.hpPemborong));
-                setT30AlamatPemborong(toSafeStr(doc.alamatPemborong));
-                setT30DetailPekerjaanOpsional(toSafeStr(doc.detailPekerjaanOpsional));
-                setT30LokasiPekerjaanDetail(toSafeStr(doc.lokasiPekerjaanDetail));
-                setT30NilaiBorongan(toSafeStr(doc.nilaiBorongan));
-                setT30NilaiBoronganTerbilang(toSafeStr(doc.nilaiBoronganTerbilang));
-                setT30WaktuPelaksanaan(toSafeStr(doc.waktuPelaksanaan, "30"));
-                setT30WaktuToleransi(toSafeStr(doc.waktuToleransi, "10"));
-                setT30TotalWaktuPelaksanaan(toSafeStr(doc.totalWaktuPelaksanaan, "40"));
-                setT30DendaKeterlambatan(toSafeStr(doc.dendaKeterlambatan));
-                setT30DendaKeterlambatanTerbilang(toSafeStr(doc.dendaKeterlambatanTerbilang));
-                setT30JamGudangPagiMulai(toSafeStr(doc.jamGudangPagiMulai, "07.30"));
-                setT30JamGudangPagiSelesai(toSafeStr(doc.jamGudangPagiSelesai, "08.30"));
-                setT30JamGudangSiangMulai(toSafeStr(doc.jamGudangSiangMulai, "12.30"));
-                setT30JamGudangSiangSelesai(toSafeStr(doc.jamGudangSiangSelesai, "13.30"));
-                setT30TempatDitetapkan(toSafeStr(doc.tempatDitetapkan, "Malang"));
-                setT30TanggalDitetapkan(toSafeStr(doc.tanggalDitetapkan, getLocalDateString()));
-                setT30LampiranImage(doc.lampiranImage || null);
-                setT30PjSignatureImage(doc.pjSignatureImage || null);
-                setT30MultiLokasi(Array.isArray(doc.multiLokasi) ? doc.multiLokasi : []);
-                setT30InstansiName(toSafeStr(doc.instansiName, "PT. BANGUN CINTA ALAM"));
-                setT30InstansiAddress(toSafeStr(doc.instansiAddress, "Jl. Langsep No. 78 Perum.Puri Firdaus Blok J1 Pendem - Kota Batu\nTelp. 0856-9529-7970 | Email: pt.banguncintaalam@gmail.com"));
-                setT30LogoKiri(doc.logoKiri || null);
-                setT30LogoKanan(doc.logoKanan || null);
-                setActiveView('spk_tipe30');
-                showToast("Memuat SPK Borongan Tipe 30", "info");
+            const handleLoadT30 = (rawDoc) => {
+                try {
+                    const doc = sanitizeSpkT30Doc(rawDoc);
+                    if (!doc) return;
+                    setT30ActiveSpkId(doc.id);
+                    setT30HariPembuatan(doc.hariPembuatan);
+                    setT30TanggalPembuatan(doc.tanggalPembuatan);
+                    setT30NamaProyek(doc.namaProyek);
+                    setT30NamaPemborong(doc.namaPemborong);
+                    setT30HpPemborong(doc.hpPemborong);
+                    setT30AlamatPemborong(doc.alamatPemborong);
+                    setT30DetailPekerjaanOpsional(doc.detailPekerjaanOpsional);
+                    setT30LokasiPekerjaanDetail(doc.lokasiPekerjaanDetail);
+                    setT30NilaiBorongan(doc.nilaiBorongan);
+                    setT30NilaiBoronganTerbilang(doc.nilaiBoronganTerbilang);
+                    setT30WaktuPelaksanaan(doc.waktuPelaksanaan);
+                    setT30WaktuToleransi(doc.waktuToleransi);
+                    setT30TotalWaktuPelaksanaan(doc.totalWaktuPelaksanaan);
+                    setT30DendaKeterlambatan(doc.dendaKeterlambatan);
+                    setT30DendaKeterlambatanTerbilang(doc.dendaKeterlambatanTerbilang);
+                    setT30JamGudangPagiMulai(doc.jamGudangPagiMulai);
+                    setT30JamGudangPagiSelesai(doc.jamGudangPagiSelesai);
+                    setT30JamGudangSiangMulai(doc.jamGudangSiangMulai);
+                    setT30JamGudangSiangSelesai(doc.jamGudangSiangSelesai);
+                    setT30TempatDitetapkan(doc.tempatDitetapkan);
+                    setT30TanggalDitetapkan(doc.tanggalDitetapkan);
+                    setT30LampiranImage(doc.lampiranImage);
+                    setT30PjSignatureImage(doc.pjSignatureImage);
+                    setT30MultiLokasi(doc.multiLokasi);
+                    setT30InstansiName(doc.instansiName);
+                    setT30InstansiAddress(doc.instansiAddress);
+                    setT30LogoKiri(doc.logoKiri);
+                    setT30LogoKanan(doc.logoKanan);
+                    setActiveView('spk_tipe30');
+                    showToast("Memuat SPK Borongan Tipe 30", "info");
+                } catch (err) {
+                    console.error("Load T30 error:", err);
+                    showToast("Gagal membuka draf SPK Tipe 30.", "error");
+                }
             };
 
             const handleResetT30 = () => {
                 setT30ActiveSpkId(null);
                 setT30HariPembuatan("");
                 setT30TanggalPembuatan("");
+                setT30NamaProyek("Proyek Lembah Bunder Regency");
                 setT30NamaPemborong("");
                 setT30HpPemborong("");
                 setT30AlamatPemborong("");
@@ -2039,11 +2348,11 @@
             };
 
             // ================= LOGIKA MODUL 03: PO BATA RINGAN =================
-            const computedPoTotalLeft = poTableLeft.reduce((sum, r) => sum + (parseFloat(r.jumlah) || 0), 0);
-            const computedPoTotalRight = poTableRight.reduce((sum, r) => sum + (parseFloat(r.jumlah) || 0), 0);
+            const computedPoTotalLeft = poTableLeft.reduce((sum, r) => sum + parseSafeNumber(r.jumlah), 0);
+            const computedPoTotalRight = poTableRight.reduce((sum, r) => sum + parseSafeNumber(r.jumlah), 0);
 
             const handleSavePoBata = async () => {
-                const docObj = {
+                const docObj = sanitizePoBataDoc({
                     id: poActiveId || `po-${Date.now()}`,
                     updatedAt: new Date().toISOString(),
                     poLogo,
@@ -2063,7 +2372,7 @@
                     poPenerima1Hp,
                     poPenerima2Nama,
                     poPenerima1Signature
-                };
+                });
                 const nextList = poActiveId
                     ? poDaftar.map(item => item.id === poActiveId ? docObj : item)
                     : [docObj, ...poDaftar];
@@ -2072,28 +2381,34 @@
                 showToast(poActiveId ? "PO Bata Ringan diperbarui!" : "PO Bata Ringan disimpan!", "success");
             };
 
-            const handleLoadPoBata = (doc) => {
-                if (!doc) return;
-                setPoActiveId(doc.id);
-                setPoLogo(doc.poLogo || null);
-                setPoCompanyName(toSafeStr(doc.poCompanyName, "PT WALI BAROKAH LAND"));
-                setPoNo(toSafeStr(doc.poNo));
-                setPoProyekPilihan(toSafeStr(doc.poProyekPilihan));
-                setPoTerimaDari(toSafeStr(doc.poTerimaDari));
-                setPoAlamat(toSafeStr(doc.poAlamat));
-                setPoUntukPembayaran(toSafeStr(doc.poUntukPembayaran, "Blesscon"));
-                setPoTableLeft(Array.isArray(doc.poTableLeft) ? doc.poTableLeft : Array.from({ length: 6 }, () => ({ noCek: "", bank: "", tanggal: "", jumlah: "" })));
-                setPoTotalLeft(toSafeStr(doc.poTotalLeft));
-                setPoTableRight(Array.isArray(doc.poTableRight) ? doc.poTableRight : Array.from({ length: 6 }, () => ({ noFaktur: "", tanggal: "", jumlah: "" })));
-                setPoTotalRight(toSafeStr(doc.poTotalRight));
-                setPoCatatan(toSafeStr(doc.poCatatan, "tempo 30 hari"));
-                setPoTempatTanggal(toSafeStr(doc.poTempatTanggal));
-                setPoPenerima1Nama(toSafeStr(doc.poPenerima1Nama));
-                setPoPenerima1Hp(toSafeStr(doc.poPenerima1Hp));
-                setPoPenerima2Nama(toSafeStr(doc.poPenerima2Nama));
-                setPoPenerima1Signature(doc.poPenerima1Signature || null);
-                setActiveView('po_bata');
-                showToast(`Memuat PO Bata No. ${doc.poNo}`, "info");
+            const handleLoadPoBata = (rawDoc) => {
+                try {
+                    const doc = sanitizePoBataDoc(rawDoc);
+                    if (!doc) return;
+                    setPoActiveId(doc.id);
+                    setPoLogo(doc.poLogo);
+                    setPoCompanyName(doc.poCompanyName);
+                    setPoNo(doc.poNo);
+                    setPoProyekPilihan(doc.poProyekPilihan);
+                    setPoTerimaDari(doc.poTerimaDari);
+                    setPoAlamat(doc.poAlamat);
+                    setPoUntukPembayaran(doc.poUntukPembayaran);
+                    setPoTableLeft(doc.poTableLeft);
+                    setPoTotalLeft(doc.poTotalLeft);
+                    setPoTableRight(doc.poTableRight);
+                    setPoTotalRight(doc.poTotalRight);
+                    setPoCatatan(doc.poCatatan);
+                    setPoTempatTanggal(doc.poTempatTanggal);
+                    setPoPenerima1Nama(doc.poPenerima1Nama);
+                    setPoPenerima1Hp(doc.poPenerima1Hp);
+                    setPoPenerima2Nama(doc.poPenerima2Nama);
+                    setPoPenerima1Signature(doc.poPenerima1Signature);
+                    setActiveView('po_bata');
+                    showToast(`Memuat PO Bata No. ${doc.poNo}`, "info");
+                } catch (err) {
+                    console.error("Load PO Bata error:", err);
+                    showToast("Gagal membuka draf PO Bata Ringan.", "error");
+                }
             };
 
             const handleResetPoBata = () => {
@@ -2109,14 +2424,11 @@
             };
 
             // ================= LOGIKA MODUL 04: PO PAVING DUTA BANGSA =================
-            const parseVolNum = (str) => {
-                const cleaned = String(str || "0").replace(/\./g, '').replace(',', '.');
-                return parseFloat(cleaned) || 0;
-            };
-            const popGrandTotal = popItems.reduce((sum, item) => sum + (parseVolNum(item.volumeStr) * (parseFloat(item.harga) || 0)), 0);
+            const parseVolNum = (str) => parseSafeNumber(str);
+            const popGrandTotal = popItems.reduce((sum, item) => sum + (parseVolNum(item.volumeStr) * parseSafeNumber(item.harga)), 0);
 
             const handleSavePop = async () => {
-                const docObj = {
+                const docObj = sanitizePoPavingDoc({
                     id: popActiveId || `pop-${Date.now()}`,
                     updatedAt: new Date().toISOString(),
                     popLogo,
@@ -2136,7 +2448,7 @@
                     popDibuatSignature,
                     popDisetujuiSignature,
                     grandTotal: popGrandTotal
-                };
+                });
                 const nextList = popActiveId
                     ? popDaftar.map(item => item.id === popActiveId ? docObj : item)
                     : [docObj, ...popDaftar];
@@ -2145,27 +2457,33 @@
                 showToast(popActiveId ? "PO Paving diperbarui!" : "PO Paving berhasil disimpan!", "success");
             };
 
-            const handleLoadPop = (doc) => {
-                if (!doc) return;
-                setPopActiveId(doc.id);
-                setPopLogo(doc.popLogo || null);
-                setPopJudulDokumen(toSafeStr(doc.popJudulDokumen, "PURCHASE ORDER"));
-                setPopNo(toSafeStr(doc.popNo));
-                setPopTanggal(toSafeStr(doc.popTanggal));
-                setPopKepada(toSafeStr(doc.popKepada, "PT Duta Bangsa Mandiri"));
-                setPopUp(toSafeStr(doc.popUp, "Bp. Yuda"));
-                setPopAlamatPerusahaan(toSafeStr(doc.popAlamatPerusahaan));
-                setPopAlamatPengiriman(toSafeStr(doc.popAlamatPengiriman));
-                setPopItems(Array.isArray(doc.popItems) ? doc.popItems : []);
-                setPopTermOfPayment(toSafeStr(doc.popTermOfPayment, "1 Bulan"));
-                setPopSistemPembayaran(toSafeStr(doc.popSistemPembayaran));
-                setPopCatatanLain(toSafeStr(doc.popCatatanLain));
-                setPopDibuatOleh(toSafeStr(doc.popDibuatOleh, "Agus Sutanto"));
-                setPopDisetujuiOleh(toSafeStr(doc.popDisetujuiOleh, "Sita Dita Cahyani"));
-                setPopDibuatSignature(doc.popDibuatSignature || null);
-                setPopDisetujuiSignature(doc.popDisetujuiSignature || null);
-                setActiveView('po_paving');
-                showToast(`Memuat PO Paving No. ${doc.popNo}`, "info");
+            const handleLoadPop = (rawDoc) => {
+                try {
+                    const doc = sanitizePoPavingDoc(rawDoc);
+                    if (!doc) return;
+                    setPopActiveId(doc.id);
+                    setPopLogo(doc.popLogo);
+                    setPopJudulDokumen(doc.popJudulDokumen);
+                    setPopNo(doc.popNo);
+                    setPopTanggal(doc.popTanggal);
+                    setPopKepada(doc.popKepada);
+                    setPopUp(doc.popUp);
+                    setPopAlamatPerusahaan(doc.popAlamatPerusahaan);
+                    setPopAlamatPengiriman(doc.popAlamatPengiriman);
+                    setPopItems(doc.popItems);
+                    setPopTermOfPayment(doc.popTermOfPayment);
+                    setPopSistemPembayaran(doc.popSistemPembayaran);
+                    setPopCatatanLain(doc.popCatatanLain);
+                    setPopDibuatOleh(doc.popDibuatOleh);
+                    setPopDisetujuiOleh(doc.popDisetujuiOleh);
+                    setPopDibuatSignature(doc.popDibuatSignature);
+                    setPopDisetujuiSignature(doc.popDisetujuiSignature);
+                    setActiveView('po_paving');
+                    showToast(`Memuat PO Paving No. ${doc.popNo}`, "info");
+                } catch (err) {
+                    console.error("Load PO Paving error:", err);
+                    showToast("Gagal membuka draf PO Paving.", "error");
+                }
             };
 
             const handleResetPop = () => {
@@ -2184,43 +2502,43 @@
 
             const recentArchives = [
                 ...daftarSpk.map(d => ({
-                    id: d.id,
+                    id: String(d.id),
                     module: 'spk_umum',
                     badge: 'SPK UMUM',
                     badgeCls: 'bg-cyan-50 dark:bg-cyan-950/70 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-800/60',
-                    title: d.spkNumber || 'SPK Tanpa Nomor',
-                    subtitle: d.proyekNama || 'Proyek Umum',
-                    updatedAt: d.updatedAt || '',
+                    title: toSafeStr(d.spkNumber, 'SPK Tanpa Nomor'),
+                    subtitle: toSafeStr(d.proyekNama, 'Proyek Umum'),
+                    updatedAt: toSafeStr(d.updatedAt),
                     onOpen: () => handleLoadSpkUmum(d)
                 })),
                 ...t30DaftarSpk.map(d => ({
-                    id: d.id,
+                    id: String(d.id),
                     module: 'spk_tipe30',
                     badge: 'TIPE 30',
                     badgeCls: 'bg-teal-50 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800/60',
-                    title: d.namaPemborong ? `Pemborong: ${d.namaPemborong}` : 'SPK Borongan Tipe 30',
-                    subtitle: d.lokasiPekerjaanDetail || 'Unit Tipe 30',
-                    updatedAt: d.updatedAt || '',
+                    title: d.namaPemborong ? `Pemborong: ${toSafeStr(d.namaPemborong)}` : 'SPK Borongan Tipe 30',
+                    subtitle: toSafeStr(d.lokasiPekerjaanDetail, 'Unit Tipe 30'),
+                    updatedAt: toSafeStr(d.updatedAt),
                     onOpen: () => handleLoadT30(d)
                 })),
                 ...poDaftar.map(d => ({
-                    id: d.id,
+                    id: String(d.id),
                     module: 'po_bata',
                     badge: 'PO BATA',
                     badgeCls: 'bg-orange-50 dark:bg-orange-950/70 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-800/60',
-                    title: `PO Bata No. ${d.poNo || '-'}`,
-                    subtitle: `${d.poTerimaDari || '-'} (${d.poUntukPembayaran || 'Blesscon'})`,
-                    updatedAt: d.updatedAt || '',
+                    title: `PO Bata No. ${toSafeStr(d.poNo, '-')}`,
+                    subtitle: `${toSafeStr(d.poTerimaDari, '-')} (${toSafeStr(d.poUntukPembayaran, 'Blesscon')})`,
+                    updatedAt: toSafeStr(d.updatedAt),
                     onOpen: () => handleLoadPoBata(d)
                 })),
                 ...popDaftar.map(d => ({
-                    id: d.id,
+                    id: String(d.id),
                     module: 'po_paving',
                     badge: 'PO PAVING',
                     badgeCls: 'bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60',
-                    title: `PO Paving No. ${d.popNo || '-'}`,
-                    subtitle: `${d.popKepada || 'PT Duta Bangsa Mandiri'} — ${d.popAlamatPengiriman || ''}`,
-                    updatedAt: d.updatedAt || '',
+                    title: `PO Paving No. ${toSafeStr(d.popNo, '-')}`,
+                    subtitle: `${toSafeStr(d.popKepada, 'PT Duta Bangsa Mandiri')} — ${toSafeStr(d.popAlamatPengiriman)}`,
+                    updatedAt: toSafeStr(d.updatedAt),
                     onOpen: () => handleLoadPop(d)
                 }))
             ].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
@@ -2228,13 +2546,11 @@
             // ================= OVERLAY GLOBAL (TOAST, MODALS, AMBIENT ORBS) =================
             const renderGlobalOverlays = () => (
                 <>
-                    {/* Ambient Glowing Orbs */}
                     <div className="pointer-events-none fixed inset-0 overflow-hidden z-0 print:hidden" aria-hidden="true">
                         <div className="animate-orb-a absolute -top-28 -left-24 w-96 h-96 rounded-full bg-cyan-400/15 dark:bg-cyan-500/10 blur-3xl"></div>
                         <div className="animate-orb-b absolute bottom-0 -right-24 w-[28rem] h-[28rem] rounded-full bg-indigo-400/15 dark:bg-indigo-500/10 blur-3xl"></div>
                     </div>
 
-                    {/* Floating Notification Toast */}
                     {notification && (
                         <div className="fixed bottom-5 right-5 z-[110] animate-toast print:hidden max-w-sm">
                             <div className={`flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl border backdrop-blur-xl text-xs font-bold ${
@@ -2253,7 +2569,6 @@
                         </div>
                     )}
 
-                    {/* Modal Konfirmasi Aksi */}
                     {confirmModal && (
                         <div className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm print:hidden">
                             <div className="animate-modal hud-frame glass-card rounded-3xl max-w-md w-full p-6 border border-cyan-500/30 shadow-2xl space-y-4">
@@ -2282,7 +2597,6 @@
                         </div>
                     )}
 
-                    {/* Modal Pengaturan 2 Tombol Tautan Web */}
                     {isLinkModalOpen && (
                         <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm print:hidden">
                             <div className="animate-modal hud-frame glass-card rounded-3xl max-w-lg w-full p-6 border border-cyan-500/30 shadow-2xl space-y-5">
@@ -2356,7 +2670,6 @@
                         </div>
                     )}
 
-                    {/* Modal Penyimpanan Cloud Google Drive */}
                     {isGdriveModalOpen && (
                         <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm print:hidden">
                             <div className="animate-modal hud-frame glass-card rounded-[2rem] max-w-xl w-full p-6 sm:p-7 border border-cyan-500/30 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto custom-scrollbar">
@@ -2498,13 +2811,11 @@
                     <div className="min-h-screen flex flex-col justify-between relative overflow-x-clip">
                         {renderGlobalOverlays()}
 
-                        {/* Sticky 1-Bar HUD Header Sejajar Lebar Menu */}
                         <header className="app-menu-bar print:hidden">
                             <div className="max-w-[94rem] mx-auto px-4 sm:px-6">
                                 <div className={`hud-header-dock hud-frame rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 flex-nowrap ${isScrolled ? 'is-scrolled' : ''}`}>
                                     <div className="hud-header-beam"></div>
 
-                                    {/* Kiri: Brand Identity */}
                                     <div className="flex items-center gap-2.5 shrink-0">
                                         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-cyan-500/25 shrink-0">
                                             <LucideIcon name="building-2" className="w-5 h-5" />
@@ -2518,10 +2829,8 @@
                                         </div>
                                     </div>
 
-                                    {/* Tengah: Navigasi Modul Cepat */}
                                     <QuickModuleNav activeView={activeView} onNavigate={setActiveView} />
 
-                                    {/* Kanan: Status Drive, Arsip, Jam & Tema */}
                                     <div className="flex items-center gap-2 shrink-0 flex-nowrap">
                                         <button
                                             onClick={() => { setGdriveModalFeedback(null); setIsGdriveModalOpen(true); }}
@@ -2554,11 +2863,8 @@
                             </div>
                         </header>
 
-                        {/* Main Bento Container */}
                         <main className="app-page-shell max-w-[94rem] w-full mx-auto px-4 sm:px-6 pt-3 pb-4 relative z-10 space-y-4">
-                            {/* Baris Atas: Hero Command Banner (7 Col) + Storage & Cloud Vault (5 Col) */}
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-                                {/* Hero Command Banner */}
                                 <section className="lg:col-span-7 animate-stagger-1 hud-frame glass-card rounded-[2rem] p-5 sm:p-6 border border-cyan-500/20 flex flex-col justify-between gap-4">
                                     <div className="flex items-start justify-between gap-4">
                                         <div className="space-y-2">
@@ -2578,7 +2884,6 @@
                                         </div>
                                     </div>
 
-                                    {/* Baris Akses Cepat Modul & 2 Tombol Tautan Web Eksternal */}
                                     <div className="space-y-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-800/80">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
@@ -2626,7 +2931,6 @@
                                     </div>
                                 </section>
 
-                                {/* Storage & Cloud Vault */}
                                 <section className="lg:col-span-5 animate-stagger-2 hud-frame glass-card rounded-[2rem] p-5 sm:p-6 border border-cyan-500/20 flex flex-col justify-between gap-4">
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="flex items-center gap-3">
@@ -2703,14 +3007,12 @@
                                             <LucideIcon name="trash-2" className="w-3.5 h-3.5" />
                                             <span>Reset</span>
                                         </button>
-                                        <input ref={backupFileInputRef} type="file" accept=".json" onChange={handleImportBackup} className="hidden" />
+                                        <input ref={backupFileInputRef} type="file" accept=".json,application/json" onChange={handleImportBackup} className="hidden" />
                                     </div>
                                 </section>
                             </div>
 
-                            {/* Baris Utama: Matriks 4 Modul (8 Col) + Aktivitas & Arsip Terkini Sejajar Tinggi (4 Col) */}
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-                                {/* Kolom Kiri: 4 Modul Generator Dokumen */}
                                 <div className="lg:col-span-8 flex flex-col justify-between gap-3">
                                     <div className="flex items-center justify-between px-1">
                                         <div className="flex items-center gap-2">
@@ -2721,7 +3023,6 @@
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
-                                        {/* Modul 01 */}
                                         <FuturisticBentoCard
                                             onClick={() => setActiveView('spk_umum')}
                                             glowColor="rgba(6, 182, 212, 0.22)"
@@ -2749,7 +3050,6 @@
                                             </div>
                                         </FuturisticBentoCard>
 
-                                        {/* Modul 02 */}
                                         <FuturisticBentoCard
                                             onClick={() => setActiveView('spk_tipe30')}
                                             glowColor="rgba(20, 184, 166, 0.22)"
@@ -2772,12 +3072,11 @@
                                                 <p className="text-[10px] font-mono font-extrabold tracking-widest text-teal-600 dark:text-teal-400">MODUL // 02</p>
                                                 <h4 className="text-lg font-black text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors">2. SPK Borongan Tipe 30</h4>
                                                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                                                    Template khusus kontrak borongan unit rumah Tipe 30 dengan kalkulasi denda otomatis, terbilang, dan multi-blok.
+                                                    Surat Perintah Kerja borongan unit rumah Tipe 30 dengan 7 ketentuan kontrak, kalkulasi denda, terbilang, dan multi-blok.
                                                 </p>
                                             </div>
                                         </FuturisticBentoCard>
 
-                                        {/* Modul 03 */}
                                         <FuturisticBentoCard
                                             onClick={() => setActiveView('po_bata')}
                                             glowColor="rgba(249, 115, 22, 0.22)"
@@ -2805,7 +3104,6 @@
                                             </div>
                                         </FuturisticBentoCard>
 
-                                        {/* Modul 04 */}
                                         <FuturisticBentoCard
                                             onClick={() => setActiveView('po_paving')}
                                             glowColor="rgba(99, 102, 241, 0.22)"
@@ -2835,7 +3133,6 @@
                                     </div>
                                 </div>
 
-                                {/* Kolom Kanan: Aktivitas & Arsip Terkini (Tinggi Sejajar dengan 4 Modul, Scroll Internal Khusus Arsip) */}
                                 <div className="lg:col-span-4 flex flex-col gap-3">
                                     <div className="flex items-center justify-between px-1">
                                         <div className="flex items-center gap-2">
@@ -2846,7 +3143,6 @@
                                     </div>
 
                                     <div className="hud-frame glass-card rounded-3xl p-4 border border-cyan-500/20 flex flex-col justify-between h-[435px] lg:h-[448px]">
-                                        {/* Daftar Arsip dengan Scroll Internal */}
                                         <div className="flex-1 overflow-y-auto custom-scrollbar pr-1 space-y-2.5">
                                             {recentArchives.length === 0 ? (
                                                 <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400 dark:text-slate-500 space-y-2">
@@ -2874,7 +3170,6 @@
                                             )}
                                         </div>
 
-                                        {/* Distribusi Arsip Modul Menempel di Bawah */}
                                         <div className="pt-3 mt-2.5 border-t border-slate-200/80 dark:border-slate-800 shrink-0 space-y-2">
                                             <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                                                 <span>DISTRIBUSI ARSIP MODUL</span>
@@ -2926,7 +3221,6 @@
                         <div className={`hud-header-dock hud-frame rounded-2xl px-3 py-2 flex items-center justify-between gap-2 flex-nowrap ${isScrolled ? 'is-scrolled' : ''}`}>
                             <div className="hud-header-beam"></div>
 
-                            {/* Kiri: Tombol Beranda & Judul Modul Utuh */}
                             <div className="flex items-center gap-2.5 shrink-0 flex-nowrap">
                                 <button
                                     onClick={() => setActiveView('home')}
@@ -2950,10 +3244,8 @@
                                 </div>
                             </div>
 
-                            {/* Tengah: Navigasi Modul Cepat */}
                             <QuickModuleNav activeView={activeView} onNavigate={setActiveView} />
 
-                            {/* Kanan: Jam, Utilitas Kapsul & Tombol Simpan/Cetak */}
                             <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
                                 <RealtimeClock />
 
@@ -3005,7 +3297,7 @@
             );
 
             // ==========================================================================
-            // VIEW 1: MODUL SPK GENERATOR (UMUM)
+            // VIEW 1: MODUL 01 — SPK GENERATOR (UMUM)
             // ==========================================================================
             if (activeView === 'spk_umum') {
                 return (
@@ -3021,7 +3313,7 @@
                         })}
 
                         <main className="app-page-shell max-w-[90rem] mx-auto px-4 md:px-6 pt-3 pb-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                            {/* Kolom Kiri: Formulir & Arsip (5 Col) */}
+                            {/* Kolom Kiri: Formulir & Database (5 Col) */}
                             <div className="lg:col-span-5 space-y-4 print:hidden">
                                 {/* Database Draf SPK */}
                                 <div className="hud-frame glass-card rounded-3xl p-5 border border-cyan-500/20 space-y-3">
@@ -3041,10 +3333,10 @@
                                             daftarSpk.map(item => (
                                                 <div key={item.id} className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 transition ${activeSpkId === item.id ? 'bg-cyan-50/90 dark:bg-cyan-950/60 border-cyan-400' : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'}`}>
                                                     <div onClick={() => handleLoadSpkUmum(item)} className="cursor-pointer min-w-0 flex-1">
-                                                        <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">{item.spkNumber}</p>
-                                                        <p className="text-[10.5px] text-slate-500 truncate">{item.proyekNama} • {formatRupiah(item.grandTotal)}</p>
+                                                        <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">{toSafeStr(item.spkNumber)}</p>
+                                                        <p className="text-[10.5px] text-slate-500 truncate">{toSafeStr(item.proyekNama)} • {formatRupiah(item.grandTotal)}</p>
                                                     </div>
-                                                    <button onClick={() => handleDeleteSpkUmum(item.id)} className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 rounded-lg">
+                                                    <button onClick={() => handleDeleteSpkUmum(item.id)} className="p-1.5 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 rounded-lg" title="Hapus Draf">
                                                         <LucideIcon name="trash-2" className="w-3.5 h-3.5" />
                                                     </button>
                                                 </div>
@@ -3063,22 +3355,28 @@
                                         <div className="p-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1.5">
                                             <p className="text-[10px] font-bold text-slate-500">Logo Kiri</p>
                                             {logoKiri && <img src={logoKiri} alt="Logo Kiri" className="w-24 h-24 object-contain mx-auto" />}
-                                            <label className="inline-block px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold cursor-pointer">
-                                                Pilih Gambar
-                                                <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                                                    if (e.target.files?.[0]) setLogoKiri(await compressImageFile(e.target.files[0], 550, 550));
-                                                }} />
-                                            </label>
+                                            <div className="flex items-center justify-center gap-1.5">
+                                                <label className="inline-block px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold cursor-pointer">
+                                                    Upload
+                                                    <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                        if (e.target.files?.[0]) setLogoKiri(await compressImageFile(e.target.files[0], 550, 550));
+                                                    }} />
+                                                </label>
+                                                {logoKiri && <button onClick={() => setLogoKiri(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                            </div>
                                         </div>
                                         <div className="p-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1.5">
                                             <p className="text-[10px] font-bold text-slate-500">Logo Kanan (Proyek)</p>
                                             {logoKanan && <img src={logoKanan} alt="Logo Kanan" className="w-24 h-24 object-contain mx-auto" />}
-                                            <label className="inline-block px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold cursor-pointer">
-                                                Pilih Gambar
-                                                <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                                                    if (e.target.files?.[0]) setLogoKanan(await compressImageFile(e.target.files[0], 550, 550));
-                                                }} />
-                                            </label>
+                                            <div className="flex items-center justify-center gap-1.5">
+                                                <label className="inline-block px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold cursor-pointer">
+                                                    Upload
+                                                    <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                        if (e.target.files?.[0]) setLogoKanan(await compressImageFile(e.target.files[0], 550, 550));
+                                                    }} />
+                                                </label>
+                                                {logoKanan && <button onClick={() => setLogoKanan(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                            </div>
                                         </div>
                                     </div>
                                     <input type="text" value={instansiName} onChange={e => setInstansiName(e.target.value)} className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
@@ -3139,7 +3437,7 @@
                                     {ruangLingkup.map((item, idx) => (
                                         <div key={idx} className="flex items-center gap-2">
                                             <span className="text-xs font-bold text-slate-400 w-5">{idx + 1}.</span>
-                                            <input type="text" value={item} onChange={e => {
+                                            <input type="text" value={toSafeStr(item)} onChange={e => {
                                                 const copy = [...ruangLingkup];
                                                 copy[idx] = e.target.value;
                                                 setRuangLingkup(copy);
@@ -3160,7 +3458,7 @@
                                     {materials.map((m, idx) => (
                                         <div key={m.id || idx} className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 space-y-2">
                                             <div className="flex items-center gap-2">
-                                                <input type="text" value={m.nama} onChange={e => {
+                                                <input type="text" value={toSafeStr(m.nama)} onChange={e => {
                                                     const copy = [...materials];
                                                     copy[idx] = { ...copy[idx], nama: e.target.value };
                                                     setMaterials(copy);
@@ -3168,17 +3466,17 @@
                                                 <button onClick={() => setMaterials(materials.filter((_, i) => i !== idx))} className="p-1 text-rose-500"><LucideIcon name="trash-2" className="w-3.5 h-3.5" /></button>
                                             </div>
                                             <div className="grid grid-cols-3 gap-2">
-                                                <input type="number" value={m.qty} onChange={e => {
+                                                <input type="number" value={toSafeStr(m.qty)} onChange={e => {
                                                     const copy = [...materials];
                                                     copy[idx] = { ...copy[idx], qty: e.target.value };
                                                     setMaterials(copy);
                                                 }} placeholder="Qty" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                <input type="text" value={m.satuan} onChange={e => {
+                                                <input type="text" list="satuan-list" value={toSafeStr(m.satuan)} onChange={e => {
                                                     const copy = [...materials];
                                                     copy[idx] = { ...copy[idx], satuan: e.target.value };
                                                     setMaterials(copy);
                                                 }} placeholder="Satuan" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                <input type="number" value={m.harga} onChange={e => {
+                                                <input type="number" value={toSafeStr(m.harga)} onChange={e => {
                                                     const copy = [...materials];
                                                     copy[idx] = { ...copy[idx], harga: e.target.value };
                                                     setMaterials(copy);
@@ -3186,9 +3484,12 @@
                                             </div>
                                         </div>
                                     ))}
+                                    <datalist id="satuan-list">
+                                        {SATUAN_OPTIONS.map(s => <option key={s} value={s} />)}
+                                    </datalist>
                                 </div>
 
-                                {/* D. Tenaga Kerja & Tanda Tangan */}
+                                {/* D. Tenaga Kerja & Pengesahan */}
                                 <div className="hud-frame glass-card rounded-3xl p-5 border border-cyan-500/20 space-y-3">
                                     <div className="flex items-center justify-between">
                                         <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">D. Tenaga Kerja &amp; Pengesahan</h2>
@@ -3199,37 +3500,50 @@
                                     </div>
 
                                     {activeLaborList.map((l, idx) => (
-                                        <div key={l.id || idx} className="grid grid-cols-12 gap-2 items-center">
-                                            <input type="text" value={l.tenaga} onChange={e => {
+                                        <div key={l.id || idx} className="grid grid-cols-12 gap-1.5 items-center">
+                                            <input type="text" value={toSafeStr(l.tenaga)} onChange={e => {
                                                 const copy = [...activeLaborList];
                                                 copy[idx] = { ...copy[idx], tenaga: e.target.value };
                                                 laborType === 'harian' ? setLaborHarian(copy) : setLaborBorongan(copy);
-                                            }} placeholder="Jenis Tenaga" className="col-span-5 px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                            <input type="number" value={l.volume} onChange={e => {
+                                            }} placeholder="Jenis Tenaga" className="col-span-4 px-2 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            <input type="number" value={toSafeStr(l.volume)} onChange={e => {
                                                 const copy = [...activeLaborList];
                                                 copy[idx] = { ...copy[idx], volume: e.target.value };
                                                 laborType === 'harian' ? setLaborHarian(copy) : setLaborBorongan(copy);
-                                            }} placeholder="Vol" className="col-span-3 px-2 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                            <input type="number" value={l.harga} onChange={e => {
+                                            }} placeholder="Vol" className="col-span-2 px-2 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            <input type="text" value={toSafeStr(l.satuan)} onChange={e => {
+                                                const copy = [...activeLaborList];
+                                                copy[idx] = { ...copy[idx], satuan: e.target.value };
+                                                laborType === 'harian' ? setLaborHarian(copy) : setLaborBorongan(copy);
+                                            }} placeholder="Satuan" className="col-span-2 px-2 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            <input type="number" value={toSafeStr(l.harga)} onChange={e => {
                                                 const copy = [...activeLaborList];
                                                 copy[idx] = { ...copy[idx], harga: e.target.value };
                                                 laborType === 'harian' ? setLaborHarian(copy) : setLaborBorongan(copy);
-                                            }} placeholder="Upah Rp" className="col-span-4 px-2 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            }} placeholder="Upah Rp" className="col-span-3 px-2 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            <button onClick={() => {
+                                                const filtered = activeLaborList.filter((_, i) => i !== idx);
+                                                laborType === 'harian' ? setLaborHarian(filtered) : setLaborBorongan(filtered);
+                                            }} className="col-span-1 text-rose-500 flex justify-center"><LucideIcon name="x" className="w-3.5 h-3.5" /></button>
                                         </div>
                                     ))}
-                                    {laborType === 'borongan' && (
-                                        <button onClick={() => setLaborBorongan([...laborBorongan, { id: String(Date.now()), tenaga: "", satuan: "Ls", volume: "1", harga: "" }])} className="text-[11px] font-bold text-cyan-600">+ Tambah Item Borongan</button>
-                                    )}
+                                    <button onClick={() => {
+                                        const newRow = { id: String(Date.now()), tenaga: "", satuan: laborType === 'harian' ? "Hari/Orang" : "Ls", volume: "1", harga: "" };
+                                        laborType === 'harian' ? setLaborHarian([...laborHarian, newRow]) : setLaborBorongan([...laborBorongan, newRow]);
+                                    }} className="text-[11px] font-bold text-cyan-600">+ Tambah Baris Tenaga Kerja</button>
 
                                     <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                                         <div className="flex items-center justify-between">
                                             <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">Tanda Tangan PJ Lapangan:</span>
-                                            <label className="px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold cursor-pointer">
-                                                Upload TTD
-                                                <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                                                    if (e.target.files?.[0]) setPjSignatureImage(await compressImageFile(e.target.files[0], 600, 340));
-                                                }} />
-                                            </label>
+                                            <div className="flex items-center gap-1.5">
+                                                <label className="px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold cursor-pointer">
+                                                    Upload TTD
+                                                    <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                        if (e.target.files?.[0]) setPjSignatureImage(await compressImageFile(e.target.files[0], 600, 340));
+                                                    }} />
+                                                </label>
+                                                {pjSignatureImage && <button onClick={() => setPjSignatureImage(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                            </div>
                                         </div>
                                         <div className="grid grid-cols-2 gap-2">
                                             <input type="text" value={keuanganName} onChange={e => setKeuanganName(e.target.value)} placeholder="Bagian Keuangan" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
@@ -3239,10 +3553,9 @@
                                 </div>
                             </div>
 
-                            {/* Kolom Kanan: Pratinjau Kertas A4 Siap Cetak (7 Col) */}
+                            {/* Kolom Kanan: Pratinjau Kertas A4 SPK Umum (7 Col) */}
                             <div className="lg:col-span-7" ref={previewRef}>
                                 <div className="paper-preview p-6 sm:p-8 text-slate-900">
-                                    {/* Kop Surat */}
                                     <div className="flex items-center justify-between gap-4 pb-3 border-b-[3px] border-double border-slate-900">
                                         <div className="w-28 h-28 flex items-center justify-center shrink-0">
                                             {logoKiri && <img src={logoKiri} alt="Logo Kiri" className="max-w-full max-h-full object-contain" />}
@@ -3256,13 +3569,11 @@
                                         </div>
                                     </div>
 
-                                    {/* Judul SPK */}
                                     <div className="text-center my-3.5">
                                         <h3 className="text-[13pt] font-black underline tracking-wide uppercase">SURAT PERINTAH KERJA (SPK)</h3>
                                         <p className="text-[9.5pt] font-bold mt-0.5">Nomor: {spkNumber || "-"}</p>
                                     </div>
 
-                                    {/* A. Informasi Proyek */}
                                     <div className="print-avoid-break mb-3">
                                         <div className="bg-slate-100 border border-slate-300 px-2.5 py-1 font-bold text-[9pt] uppercase mb-1.5">A. INFORMASI PROYEK</div>
                                         <table className="w-full text-[9pt]">
@@ -3275,7 +3586,7 @@
                                                 <tr>
                                                     <td className="py-0.5 font-semibold">Lokasi Proyek</td>
                                                     <td className="py-0.5">:</td>
-                                                    <td className="py-0.5">{selectedProyek ? selectedProyek.lokasi : "-"}</td>
+                                                    <td className="py-0.5">{selectedProyek ? selectedProyek.lokasi : (legacyProyekLokasi || "-")}</td>
                                                 </tr>
                                                 <tr>
                                                     <td className="py-0.5 font-semibold">Pemberi Tugas</td>
@@ -3296,19 +3607,17 @@
                                         </table>
                                     </div>
 
-                                    {/* B. Ruang Lingkup Pekerjaan */}
                                     <div className="print-avoid-break mb-3">
                                         <div className="bg-slate-100 border border-slate-300 px-2.5 py-1 font-bold text-[9pt] uppercase mb-1.5">B. RUANG LINGKUP PEKERJAAN</div>
                                         {ruangLingkup.length === 0 ? (
                                             <p className="text-[8.5pt] italic text-slate-500 px-2">Sesuai gambar kerja dan arahan pengawas lapangan.</p>
                                         ) : (
                                             <ol className="list-decimal list-inside text-[9pt] space-y-0.5 px-1">
-                                                {ruangLingkup.map((r, i) => <li key={i}>{r || "-"}</li>)}
+                                                {ruangLingkup.map((r, i) => <li key={i}>{toSafeStr(r) || "-"}</li>)}
                                             </ol>
                                         )}
                                     </div>
 
-                                    {/* C. Kebutuhan Material */}
                                     <div className="print-avoid-break mb-3">
                                         <div className="bg-slate-100 border border-slate-300 px-2.5 py-1 font-bold text-[9pt] uppercase mb-1.5">C. KEBUTUHAN MATERIAL</div>
                                         <table className="w-full border-collapse border border-slate-400 text-[8.5pt]">
@@ -3329,13 +3638,13 @@
                                                     </tr>
                                                 ) : (
                                                     materials.map((m, idx) => {
-                                                        const sub = (parseFloat(m.qty) || 0) * (parseFloat(m.harga) || 0);
+                                                        const sub = parseSafeNumber(m.qty) * parseSafeNumber(m.harga);
                                                         return (
                                                             <tr key={m.id || idx}>
                                                                 <td className="border border-slate-400 px-2 py-1 text-center">{idx + 1}</td>
-                                                                <td className="border border-slate-400 px-2 py-1">{m.nama || "-"}</td>
-                                                                <td className="border border-slate-400 px-2 py-1 text-center">{m.qty || 0}</td>
-                                                                <td className="border border-slate-400 px-2 py-1 text-center">{m.satuan || "-"}</td>
+                                                                <td className="border border-slate-400 px-2 py-1">{toSafeStr(m.nama) || "-"}</td>
+                                                                <td className="border border-slate-400 px-2 py-1 text-center">{toSafeStr(m.qty) || 0}</td>
+                                                                <td className="border border-slate-400 px-2 py-1 text-center">{toSafeStr(m.satuan) || "-"}</td>
                                                                 <td className="border border-slate-400 px-2 py-1 text-right">{formatRupiah(m.harga)}</td>
                                                                 <td className="border border-slate-400 px-2 py-1 text-right font-semibold">{formatRupiah(sub)}</td>
                                                             </tr>
@@ -3352,7 +3661,6 @@
                                         </table>
                                     </div>
 
-                                    {/* D. Tenaga Kerja */}
                                     <div className="print-avoid-break mb-3">
                                         <div className="bg-slate-100 border border-slate-300 px-2.5 py-1 font-bold text-[9pt] uppercase mb-1.5">D. TENAGA KERJA ({laborType === 'harian' ? 'HARIAN' : 'BORONGAN'})</div>
                                         <table className="w-full border-collapse border border-slate-400 text-[8.5pt]">
@@ -3368,13 +3676,13 @@
                                             </thead>
                                             <tbody>
                                                 {activeLaborList.map((l, idx) => {
-                                                    const sub = (parseFloat(l.volume) || 0) * (parseFloat(l.harga) || 0);
+                                                    const sub = parseSafeNumber(l.volume) * parseSafeNumber(l.harga);
                                                     return (
                                                         <tr key={l.id || idx}>
                                                             <td className="border border-slate-400 px-2 py-1 text-center">{idx + 1}</td>
-                                                            <td className="border border-slate-400 px-2 py-1">{l.tenaga || "-"}</td>
-                                                            <td className="border border-slate-400 px-2 py-1 text-center">{l.volume || 0}</td>
-                                                            <td className="border border-slate-400 px-2 py-1 text-center">{l.satuan || "-"}</td>
+                                                            <td className="border border-slate-400 px-2 py-1">{toSafeStr(l.tenaga) || "-"}</td>
+                                                            <td className="border border-slate-400 px-2 py-1 text-center">{toSafeStr(l.volume) || 0}</td>
+                                                            <td className="border border-slate-400 px-2 py-1 text-center">{toSafeStr(l.satuan) || "-"}</td>
                                                             <td className="border border-slate-400 px-2 py-1 text-right">{formatRupiah(l.harga)}</td>
                                                             <td className="border border-slate-400 px-2 py-1 text-right font-semibold">{formatRupiah(sub)}</td>
                                                         </tr>
@@ -3395,7 +3703,6 @@
                                         <p className="text-[8.5pt] italic mt-1">Terbilang: <strong className="capitalize">{formatTerbilangRupiah(grandTotalSpk) || "nol rupiah"}</strong></p>
                                     </div>
 
-                                    {/* Pengesahan 4 Kolom */}
                                     <div className="print-avoid-break mt-4 pt-2">
                                         <div className="grid grid-cols-4 print-cols-4 gap-2 text-center text-[8.5pt]">
                                             <div className="flex flex-col justify-between">
@@ -3430,7 +3737,7 @@
             }
 
             // ==========================================================================
-            // VIEW 2: MODUL SPK BORONGAN TIPE 30
+            // VIEW 2: MODUL 02 — SPK BORONGAN TIPE 30 (SESUAI FORMAT FOTO DOKUMEN RESMI)
             // ==========================================================================
             if (activeView === 'spk_tipe30') {
                 return (
@@ -3450,19 +3757,24 @@
                             <div className="lg:col-span-5 space-y-4 print:hidden">
                                 {/* Arsip Tipe 30 */}
                                 <div className="hud-frame glass-card rounded-3xl p-5 border border-teal-500/20 space-y-3">
-                                    <h2 className="text-xs font-black uppercase tracking-wider text-teal-700 dark:text-teal-300 flex items-center gap-2">
-                                        <LucideIcon name="database" className="w-4 h-4" />
-                                        Arsip SPK Tipe 30 ({t30DaftarSpk.length})
-                                    </h2>
+                                    <div className="flex items-center justify-between">
+                                        <h2 className="text-xs font-black uppercase tracking-wider text-teal-700 dark:text-teal-300 flex items-center gap-2">
+                                            <LucideIcon name="database" className="w-4 h-4" />
+                                            Arsip SPK Tipe 30 ({t30DaftarSpk.length})
+                                        </h2>
+                                        {t30ActiveSpkId && (
+                                            <button onClick={handleResetT30} className="text-[11px] font-bold text-teal-600 hover:underline">+ Buat Baru</button>
+                                        )}
+                                    </div>
                                     <div className="max-h-40 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                                         {t30DaftarSpk.length === 0 ? (
                                             <p className="text-[11px] text-slate-400 italic">Belum ada arsip SPK Tipe 30.</p>
                                         ) : (
                                             t30DaftarSpk.map(item => (
-                                                <div key={item.id} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 flex items-center justify-between gap-2">
+                                                <div key={item.id} className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${t30ActiveSpkId === item.id ? 'bg-teal-50/90 dark:bg-teal-950/60 border-teal-400' : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'}`}>
                                                     <div onClick={() => handleLoadT30(item)} className="cursor-pointer min-w-0 flex-1">
-                                                        <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">{item.namaPemborong || 'Pemborong'}</p>
-                                                        <p className="text-[10.5px] text-slate-500 truncate">{item.lokasiPekerjaanDetail}</p>
+                                                        <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">{toSafeStr(item.namaPemborong, 'Pemborong')}</p>
+                                                        <p className="text-[10.5px] text-slate-500 truncate">{toSafeStr(item.lokasiPekerjaanDetail)}</p>
                                                     </div>
                                                     <button onClick={async () => {
                                                         const next = t30DaftarSpk.filter(x => x.id !== item.id);
@@ -3476,15 +3788,57 @@
                                     </div>
                                 </div>
 
+                                {/* Kop Surat & Logo Tipe 30 */}
+                                <div className="hud-frame glass-card rounded-3xl p-5 border border-teal-500/20 space-y-3">
+                                    <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                        <LucideIcon name="building" className="w-4 h-4 text-teal-600" />
+                                        Kop Surat &amp; Logo Perusahaan
+                                    </h2>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div className="p-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1.5">
+                                            <p className="text-[10px] font-bold text-slate-500">Logo Kiri</p>
+                                            {t30LogoKiri && <img src={t30LogoKiri} alt="Logo Kiri" className="w-24 h-24 object-contain mx-auto" />}
+                                            <div className="flex items-center justify-center gap-1.5">
+                                                <label className="inline-block px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-[10px] font-bold cursor-pointer">
+                                                    Upload
+                                                    <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                        if (e.target.files?.[0]) setT30LogoKiri(await compressImageFile(e.target.files[0], 550, 550));
+                                                    }} />
+                                                </label>
+                                                {t30LogoKiri && <button onClick={() => setT30LogoKiri(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                            </div>
+                                        </div>
+                                        <div className="p-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1.5">
+                                            <p className="text-[10px] font-bold text-slate-500">Logo Kanan (Proyek)</p>
+                                            {t30LogoKanan && <img src={t30LogoKanan} alt="Logo Kanan" className="w-24 h-24 object-contain mx-auto" />}
+                                            <div className="flex items-center justify-center gap-1.5">
+                                                <label className="inline-block px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-[10px] font-bold cursor-pointer">
+                                                    Upload
+                                                    <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                        if (e.target.files?.[0]) setT30LogoKanan(await compressImageFile(e.target.files[0], 550, 550));
+                                                    }} />
+                                                </label>
+                                                {t30LogoKanan && <button onClick={() => setT30LogoKanan(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input type="text" value={t30InstansiName} onChange={e => setT30InstansiName(e.target.value)} className="w-full px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                    <textarea rows="2" value={t30InstansiAddress} onChange={e => setT30InstansiAddress(e.target.value)} className="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                </div>
+
                                 {/* Data Pemborong & Blok */}
                                 <div className="hud-frame glass-card rounded-3xl p-5 border border-teal-500/20 space-y-3">
-                                    <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Data Pemborong &amp; Unit Blok</h2>
+                                    <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Data Pemborong &amp; Lokasi Unit Tipe 30</h2>
                                     <div className="grid grid-cols-2 gap-2.5">
-                                        <input type="text" value={t30HariPembuatan} onChange={e => setT30HariPembuatan(e.target.value)} placeholder="Hari (mis. Senin)" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                        <input type="text" value={t30TanggalPembuatan} onChange={e => setT30TanggalPembuatan(e.target.value)} placeholder="Tgl (mis. 30 November 2026)" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                        <input type="text" value={t30HariPembuatan} onChange={e => setT30HariPembuatan(e.target.value)} placeholder="Hari (mis. Jumat)" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                        <input type="text" value={t30TanggalPembuatan} onChange={e => setT30TanggalPembuatan(e.target.value)} placeholder="Tgl (mis. 23 Oktober 2026)" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10.5px] font-bold mb-1">Nama Proyek (Untuk Redaksi Pembuka)</label>
+                                        <input type="text" value={t30NamaProyek} onChange={e => setT30NamaProyek(e.target.value)} placeholder="Proyek Lembah Bunder Regency" className="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                     </div>
                                     <div className="grid grid-cols-2 gap-2.5">
-                                        <input type="text" value={t30NamaPemborong} onChange={e => setT30NamaPemborong(e.target.value)} placeholder="Nama Pemborong" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                        <input type="text" value={t30NamaPemborong} onChange={e => setT30NamaPemborong(e.target.value)} placeholder="Nama Pemborong (mis. SEGER)" className="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                         <input type="text" value={t30HpPemborong} onChange={e => setT30HpPemborong(e.target.value)} placeholder="No. HP Pemborong" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                     </div>
                                     <input type="text" value={t30AlamatPemborong} onChange={e => setT30AlamatPemborong(e.target.value)} placeholder="Alamat Pemborong" className="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
@@ -3502,15 +3856,16 @@
                                         </div>
                                         {t30MultiLokasi.length > 0 && (
                                             <div className="flex flex-wrap gap-1.5 pt-1">
-                                                {t30MultiLokasi.map(tag => (
-                                                    <span key={tag} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-teal-300 text-[10px] font-bold">
-                                                        {tag}
+                                                {t30MultiLokasi.map((tag, idx) => (
+                                                    <span key={`${toSafeStr(tag)}-${idx}`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-teal-300 text-[10px] font-bold">
+                                                        {toSafeStr(tag)}
                                                         <button onClick={() => handleRemoveT30Blok(tag)} className="text-rose-500 font-black">&times;</button>
                                                     </span>
                                                 ))}
                                             </div>
                                         )}
-                                        <input type="text" value={t30LokasiPekerjaanDetail} onChange={e => setT30LokasiPekerjaanDetail(e.target.value)} className="w-full px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700" />
+                                        <input type="text" value={t30LokasiPekerjaanDetail} onChange={e => setT30LokasiPekerjaanDetail(e.target.value)} placeholder="Detail Lokasi (mis. Proyek Lembah Bunder Regency Blok I-23 (Tipe 30))" className="w-full px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700" />
+                                        <input type="text" value={t30DetailPekerjaanOpsional} onChange={e => setT30DetailPekerjaanOpsional(e.target.value)} placeholder="Tahap / Keterangan Pekerjaan (mis. PONDASI SESI 1)" className="w-full px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700" />
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-2.5">
@@ -3522,7 +3877,20 @@
                                             }} className="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                         </div>
                                         <div>
-                                            <label className="block text-[10.5px] font-bold mb-1">Denda Terlambat / Hari (Rp)</label>
+                                            <div className="flex items-center justify-between mb-1">
+                                                <label className="text-[10.5px] font-bold">Denda Terlambat (Rp)</label>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        const tenPct = Math.round(parseSafeNumber(t30NilaiBorongan) * 0.1);
+                                                        setT30DendaKeterlambatan(String(tenPct));
+                                                        setT30DendaKeterlambatanTerbilang(formatTerbilangRupiah(tenPct));
+                                                    }}
+                                                    className="text-[9.5px] font-bold text-teal-600 hover:underline"
+                                                >
+                                                    Set 10%
+                                                </button>
+                                            </div>
                                             <input type="number" value={t30DendaKeterlambatan} onChange={e => {
                                                 setT30DendaKeterlambatan(e.target.value);
                                                 setT30DendaKeterlambatanTerbilang(formatTerbilangRupiah(e.target.value));
@@ -3548,83 +3916,181 @@
                                             }} className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                         </div>
                                         <div>
-                                            <label className="block text-[10px] font-bold mb-1">Total Hari</label>
+                                            <label className="block text-[10px] font-bold mb-1">Total Maks (Hari)</label>
                                             <input type="text" readOnly value={t30TotalWaktuPelaksanaan} className="w-full px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
-                                        <span className="text-[11px] font-bold">TTD Pihak Pertama (PT BCA):</span>
-                                        <label className="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-[10px] font-bold cursor-pointer">
-                                            Upload TTD
-                                            <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                                                if (e.target.files?.[0]) setT30PjSignatureImage(await compressImageFile(e.target.files[0], 600, 340));
-                                            }} />
-                                        </label>
+                                    {/* Jam Gudang & Penetapan */}
+                                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                                        <p className="text-[10.5px] font-bold text-slate-600 dark:text-slate-300">Jam Pengambilan Material di Gudang:</p>
+                                        <div className="grid grid-cols-4 gap-1.5">
+                                            <input type="text" value={t30JamGudangPagiMulai} onChange={e => setT30JamGudangPagiMulai(e.target.value)} placeholder="07.30" className="px-2 py-1 rounded-lg text-xs text-center bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            <input type="text" value={t30JamGudangPagiSelesai} onChange={e => setT30JamGudangPagiSelesai(e.target.value)} placeholder="08.30" className="px-2 py-1 rounded-lg text-xs text-center bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            <input type="text" value={t30JamGudangSiangMulai} onChange={e => setT30JamGudangSiangMulai(e.target.value)} placeholder="12.30" className="px-2 py-1 rounded-lg text-xs text-center bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            <input type="text" value={t30JamGudangSiangSelesai} onChange={e => setT30JamGudangSiangSelesai(e.target.value)} placeholder="13.30" className="px-2 py-1 rounded-lg text-xs text-center bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <input type="text" value={t30TempatDitetapkan} onChange={e => setT30TempatDitetapkan(e.target.value)} placeholder="Tempat Ditetapkan" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            <input type="date" value={t30TanggalDitetapkan} onChange={e => setT30TanggalDitetapkan(e.target.value)} className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                        </div>
+                                    </div>
+
+                                    {/* TTD & Lampiran Gambar */}
+                                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-[11px] font-bold">TTD Perusahaan ({t30InstansiName}):</span>
+                                            <div className="flex items-center gap-1.5">
+                                                <label className="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-[10px] font-bold cursor-pointer">
+                                                    Upload TTD
+                                                    <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                        if (e.target.files?.[0]) setT30PjSignatureImage(await compressImageFile(e.target.files[0], 600, 340));
+                                                    }} />
+                                                </label>
+                                                {t30PjSignatureImage && <button onClick={() => setT30PjSignatureImage(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <span className="text-[11px] font-bold">Lampiran Gambar / RAB (Opsional):</span>
+                                            <div className="flex items-center gap-1.5">
+                                                <label className="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-[10px] font-bold cursor-pointer">
+                                                    Upload Gambar
+                                                    <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                        if (e.target.files?.[0]) setT30LampiranImage(await compressImageFile(e.target.files[0], 900, 1200));
+                                                    }} />
+                                                </label>
+                                                {t30LampiranImage && <button onClick={() => setT30LampiranImage(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Pratinjau A4 SPK Tipe 30 (7 Col) */}
+                            {/* Pratinjau A4 SPK Tipe 30 (7 Col) — SESUAI FOTO DOKUMEN RESMI */}
                             <div className="lg:col-span-7" ref={previewRef}>
-                                <div className="paper-preview p-6 sm:p-8 text-slate-900">
-                                    <div className="text-center pb-3 border-b-2 border-slate-900">
-                                        <h2 className="text-base font-black uppercase tracking-wide">{t30InstansiName}</h2>
-                                        <p className="text-[8.5pt] whitespace-pre-line">{t30InstansiAddress}</p>
+                                <div className="paper-preview p-6 sm:p-9 text-slate-900">
+                                    {/* Kop Surat dengan Logo Kiri & Kanan */}
+                                    <div className="flex items-center justify-between gap-4 pb-3 border-b-[3px] border-double border-slate-900">
+                                        <div className="w-28 h-28 flex items-center justify-center shrink-0">
+                                            {t30LogoKiri && <img src={t30LogoKiri} alt="Logo Kiri" className="max-w-full max-h-full object-contain" />}
+                                        </div>
+                                        <div className="text-center flex-1">
+                                            <h2 className="text-lg font-black uppercase tracking-wide text-slate-900">{t30InstansiName}</h2>
+                                            <p className="text-[8.5pt] text-slate-700 whitespace-pre-line leading-snug mt-0.5">{t30InstansiAddress}</p>
+                                        </div>
+                                        <div className="w-28 h-28 flex items-center justify-center shrink-0">
+                                            {t30LogoKanan && <img src={t30LogoKanan} alt="Logo Kanan" className="max-w-full max-h-full object-contain" />}
+                                        </div>
                                     </div>
 
-                                    <div className="text-center my-3">
-                                        <h3 className="text-[12.5pt] font-black underline uppercase">SURAT PERJANJIAN KERJA BORONGAN (TIPE 30)</h3>
+                                    {/* Judul Dokumen */}
+                                    <div className="text-center my-5">
+                                        <h3 className="text-[13pt] font-black underline uppercase tracking-wide text-slate-900">SURAT PERINTAH KERJA</h3>
                                     </div>
 
-                                    <p className="text-[9pt] mb-2">
-                                        Pada hari ini <strong>{t30HariPembuatan || "........"}</strong> tanggal <strong>{t30TanggalPembuatan || "...................."}</strong>, kami yang bertanda tangan di bawah ini:
+                                    {/* Paragraf Pembuka */}
+                                    <p className="text-[9.5pt] text-justify leading-relaxed mb-3">
+                                        Pada hari <strong>{t30HariPembuatan || "........"}</strong>, tanggal <strong>{t30TanggalPembuatan || "...................."}</strong>, berdasarkan kebutuhan pelaksanaan pembangunan rumah pada {t30NamaProyek || "Proyek Lembah Bunder Regency"} serta untuk menjamin kelancaran dan ketertiban pelaksanaan pekerjaan sesuai dengan spesifikasi dan desain yang telah disepakati, maka Perusahaan dengan ini menunjuk dan memberikan tugas kepada:
                                     </p>
 
-                                    <div className="space-y-1.5 text-[9pt] mb-3 pl-2">
-                                        <p><strong>1. PIHAK PERTAMA:</strong> {t30InstansiName}, berkedudukan di Batu/Malang, dalam hal ini bertindak sebagai Pemberi Tugas.</p>
-                                        <p><strong>2. PIHAK KEDUA:</strong> <strong>{t30NamaPemborong || "...................."}</strong> (No. HP: {t30HpPemborong || "-"}), beralamat di {t30AlamatPemborong || "...................."}, bertindak sebagai Pemborong / Pelaksana Pekerjaan.</p>
-                                    </div>
+                                    {/* Identitas Pemborong */}
+                                    <table className="w-full text-[9.5pt] mb-3 ml-2">
+                                        <tbody>
+                                            <tr>
+                                                <td className="w-24 py-0.5">Nama</td>
+                                                <td className="w-4 py-0.5">:</td>
+                                                <td className="py-0.5 font-bold uppercase">{t30NamaPemborong || "...................."}</td>
+                                            </tr>
+                                            <tr>
+                                                <td className="py-0.5">No. HP</td>
+                                                <td className="py-0.5">:</td>
+                                                <td className="py-0.5 font-bold">{t30HpPemborong || "-"}</td>
+                                            </tr>
+                                            <tr>
+                                                <td className="py-0.5 align-top">Alamat</td>
+                                                <td className="py-0.5 align-top">:</td>
+                                                <td className="py-0.5 font-bold uppercase">{t30AlamatPemborong || "...................."}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
 
-                                    <div className="space-y-2.5 text-[8.8pt] leading-snug">
-                                        <div className="print-avoid-break">
-                                            <p className="font-bold text-center">PASAL 1 — LINGKUP &amp; LOKASI PEKERJAAN</p>
-                                            <p>PIHAK PERTAMA memberikan tugas kepada PIHAK KEDUA untuk melaksanakan pekerjaan pembangunan unit rumah Tipe 30 pada lokasi: <strong>{t30LokasiPekerjaanDetail}</strong> {t30DetailPekerjaanOpsional ? `(${t30DetailPekerjaanOpsional})` : ''} sesuai gambar kerja dan spesifikasi teknis.</p>
-                                        </div>
+                                    {/* Paragraf Penunjukan Pelaksanaan */}
+                                    <p className="text-[9.5pt] text-justify leading-relaxed mb-3">
+                                        Selanjutnya disebut sebagai <strong>Pemborong/Pelaksana Pekerjaan</strong>, untuk melaksanakan pembangunan rumah di <strong>{formatT30LokasiLengkap() || "Proyek Lembah Bunder Regency (Tipe 30)"}</strong> sesuai dengan gambar kerja dan desain yang disetujui bersama, dengan ketentuan sebagai berikut:
+                                    </p>
 
-                                        <div className="print-avoid-break">
-                                            <p className="font-bold text-center">PASAL 2 — NILAI BORONGAN</p>
-                                            <p>Biaya borongan upah kerja disepakati sebesar <strong>{formatRupiah(t30NilaiBorongan)}</strong> (<em className="capitalize">{t30NilaiBoronganTerbilang || "nol rupiah"}</em>) per unit / paket sesuai kesepakatan.</p>
-                                        </div>
+                                    {/* 7 Poin Ketentuan Sesuai Foto */}
+                                    <ol className="list-decimal pl-5 space-y-2 text-[9.5pt] text-justify leading-relaxed">
+                                        <li className="print-avoid-break">
+                                            Nilai borongan pekerjaan ditetapkan sebesar{" "}
+                                            <strong>
+                                                {formatRupiah(t30NilaiBorongan)} ({t30NilaiBoronganTerbilang || formatTerbilangRupiah(t30NilaiBorongan) || "nol rupiah"})
+                                            </strong>.
+                                        </li>
+                                        <li className="print-avoid-break">
+                                            Jangka waktu pelaksanaan pekerjaan adalah{" "}
+                                            <strong>
+                                                {t30WaktuPelaksanaan || "0"} ({terbilangAngka(t30WaktuPelaksanaan) || "nol"})
+                                            </strong>{" "}
+                                            hari kalender sejak diterbitkannya Surat Perintah Kerja (SPK), dengan masa toleransi keterlambatan selama{" "}
+                                            <strong>
+                                                {t30WaktuToleransi || "0"} ({terbilangAngka(t30WaktuToleransi) || "nol"})
+                                            </strong>{" "}
+                                            hari kalender, sehingga total waktu pelaksanaan maksimal adalah{" "}
+                                            <strong>
+                                                {t30TotalWaktuPelaksanaan || "0"} ({terbilangAngka(t30TotalWaktuPelaksanaan) || "nol"})
+                                            </strong>{" "}
+                                            hari kalender. Jangka waktu tersebut tidak dapat diubah, kecuali terdapat pekerjaan tambahan yang diperintahkan secara tertulis oleh Perusahaan dan dinyatakan secara tegas adanya penambahan waktu penyelesaian.
+                                        </li>
+                                        <li className="print-avoid-break">
+                                            Apabila Pemborong tidak dapat menyelesaikan pekerjaan sampai dengan berakhirnya batas waktu pelaksanaan sebagaimana dimaksud pada angka 2, maka Pemborong dikenakan denda keterlambatan sebesar{" "}
+                                            <strong>
+                                                {formatRupiah(t30DendaKeterlambatan)} ({t30DendaKeterlambatanTerbilang || formatTerbilangRupiah(t30DendaKeterlambatan) || "nol rupiah"})
+                                            </strong>.
+                                        </li>
+                                        <li className="print-avoid-break">
+                                            Dalam hal terjadi keterlambatan penyediaan material yang menjadi tanggung jawab Perusahaan, maka jangka waktu pelaksanaan pekerjaan akan diperpanjang sesuai dengan lamanya keterlambatan penyediaan material tersebut.
+                                        </li>
+                                        <li className="print-avoid-break">
+                                            Setelah Surat Perintah Kerja ini ditandatangani, tidak diperkenankan adanya penambahan bangunan atau perubahan pekerjaan, kecuali atas persetujuan tertulis dari Perusahaan.
+                                        </li>
+                                        <li className="print-avoid-break">
+                                            Pengambilan material di gudang hanya dapat dilakukan pada pukul{" "}
+                                            <strong>{t30JamGudangPagiMulai}–{t30JamGudangPagiSelesai} WIB</strong> dan{" "}
+                                            <strong>{t30JamGudangSiangMulai}–{t30JamGudangSiangSelesai} WIB</strong>.
+                                        </li>
+                                        <li className="print-avoid-break">
+                                            Apabila Pemborong melakukan penambahan, perubahan, atau pekerjaan di luar desain dan spesifikasi yang telah disetujui tanpa sepengetahuan dan persetujuan Perusahaan, maka Perusahaan berhak memutuskan hubungan kerja atau kontrak secara sepihak tanpa kewajiban memberikan kompensasi kepada Pemborong.
+                                        </li>
+                                    </ol>
 
-                                        <div className="print-avoid-break">
-                                            <p className="font-bold text-center">PASAL 3 — JANGKA WAKTU &amp; SANKSI KETERLAMBATAN</p>
-                                            <p>Waktu pelaksanaan pekerjaan adalah <strong>{t30WaktuPelaksanaan} ({terbilangAngka(t30WaktuPelaksanaan)})</strong> hari kalender dengan masa toleransi <strong>{t30WaktuToleransi} ({terbilangAngka(t30WaktuToleransi)})</strong> hari kalender (Total <strong>{t30TotalWaktuPelaksanaan} hari</strong>). Apabila melampaui batas waktu tersebut, PIHAK KEDUA dikenakan denda keterlambatan sebesar <strong>{formatRupiah(t30DendaKeterlambatan)}</strong> (<em className="capitalize">{t30DendaKeterlambatanTerbilang || "nol rupiah"}</em>) per hari.</p>
-                                        </div>
-
-                                        <div className="print-avoid-break">
-                                            <p className="font-bold text-center">PASAL 4 — PENGAMBILAN MATERIAL GUDANG</p>
-                                            <p>Pengambilan material di gudang proyek dilayani pada pukul <strong>{t30JamGudangPagiMulai} - {t30JamGudangPagiSelesai} WIB</strong> (Pagi) dan pukul <strong>{t30JamGudangSiangMulai} - {t30JamGudangSiangSelesai} WIB</strong> (Siang).</p>
-                                        </div>
-                                    </div>
-
-                                    <div className="print-avoid-break mt-5">
-                                        <p className="text-right text-[9pt] mb-2">Ditetapkan di {t30TempatDitetapkan}, {formatDateIndo(t30TanggalDitetapkan)}</p>
-                                        <div className="grid grid-cols-2 print-cols-2 gap-6 text-center text-[9pt]">
+                                    {/* Blok Penetapan & Tanda Tangan */}
+                                    <div className="print-avoid-break mt-6">
+                                        <p className="text-right text-[9.5pt] mb-3">
+                                            Ditetapkan di {t30TempatDitetapkan}, {formatDateIndo(t30TanggalDitetapkan)}
+                                        </p>
+                                        <div className="grid grid-cols-2 print-cols-2 gap-6 text-center text-[9.5pt]">
                                             <div>
-                                                <p className="font-bold">PIHAK PERTAMA,</p>
+                                                <p className="font-bold">PIHAK PERTAMA (PERUSAHAAN),</p>
                                                 <div className="h-24 flex items-center justify-center">
-                                                    {t30PjSignatureImage && <img src={t30PjSignatureImage} alt="TTD Pihak 1" className="max-h-24 object-contain signature-img" />}
+                                                    {t30PjSignatureImage && <img src={t30PjSignatureImage} alt="TTD Perusahaan" className="max-h-24 object-contain signature-img" />}
                                                 </div>
                                                 <p className="font-bold underline">{t30InstansiName}</p>
                                             </div>
                                             <div>
                                                 <p className="font-bold">PIHAK KEDUA (PEMBORONG),</p>
                                                 <div className="h-24"></div>
-                                                <p className="font-bold underline">{t30NamaPemborong || "...................."}</p>
+                                                <p className="font-bold underline uppercase">{t30NamaPemborong || "...................."}</p>
                                             </div>
                                         </div>
                                     </div>
+
+                                    {t30LampiranImage && (
+                                        <div className="print-page-break-before mt-6 pt-4 border-t border-slate-300 text-center">
+                                            <p className="font-bold text-[9.5pt] uppercase mb-2">LAMPIRAN GAMBAR KERJA / SPESIFIKASI TEKNIS</p>
+                                            <img src={t30LampiranImage} alt="Lampiran SPK" className="max-w-full max-h-[230mm] object-contain mx-auto border border-slate-300" />
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </main>
@@ -3633,7 +4099,7 @@
             }
 
             // ==========================================================================
-            // VIEW 3: MODUL PO BATA RINGAN (TANDA TERIMA PEMBAYARAN)
+            // VIEW 3: MODUL 03 — PO BATA RINGAN (TANDA TERIMA PEMBAYARAN LENGKAP)
             // ==========================================================================
             if (activeView === 'po_bata') {
                 return (
@@ -3653,19 +4119,24 @@
                             <div className="lg:col-span-5 space-y-4 print:hidden">
                                 {/* Arsip PO Bata */}
                                 <div className="hud-frame glass-card rounded-3xl p-5 border border-orange-500/20 space-y-3">
-                                    <h2 className="text-xs font-black uppercase tracking-wider text-orange-700 dark:text-orange-300 flex items-center gap-2">
-                                        <LucideIcon name="database" className="w-4 h-4" />
-                                        Arsip PO Bata Ringan ({poDaftar.length})
-                                    </h2>
+                                    <div className="flex items-center justify-between">
+                                        <h2 className="text-xs font-black uppercase tracking-wider text-orange-700 dark:text-orange-300 flex items-center gap-2">
+                                            <LucideIcon name="database" className="w-4 h-4" />
+                                            Arsip PO Bata Ringan ({poDaftar.length})
+                                        </h2>
+                                        {poActiveId && (
+                                            <button onClick={handleResetPoBata} className="text-[11px] font-bold text-orange-600 hover:underline">+ Buat Baru</button>
+                                        )}
+                                    </div>
                                     <div className="max-h-40 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                                         {poDaftar.length === 0 ? (
                                             <p className="text-[11px] text-slate-400 italic">Belum ada arsip PO Bata Ringan.</p>
                                         ) : (
                                             poDaftar.map(item => (
-                                                <div key={item.id} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 flex items-center justify-between gap-2">
+                                                <div key={item.id} className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${poActiveId === item.id ? 'bg-orange-50/90 dark:bg-orange-950/60 border-orange-400' : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'}`}>
                                                     <div onClick={() => handleLoadPoBata(item)} className="cursor-pointer min-w-0 flex-1">
-                                                        <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">No. {item.poNo} — {item.poTerimaDari}</p>
-                                                        <p className="text-[10.5px] text-slate-500 truncate">{item.poUntukPembayaran} • {formatRupiah(item.poTotalRight)}</p>
+                                                        <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">No. {toSafeStr(item.poNo)} — {toSafeStr(item.poTerimaDari)}</p>
+                                                        <p className="text-[10.5px] text-slate-500 truncate">{toSafeStr(item.poUntukPembayaran)} • {formatRupiah(item.poTotalRight)}</p>
                                                     </div>
                                                     <button onClick={async () => {
                                                         const next = poDaftar.filter(x => x.id !== item.id);
@@ -3679,9 +4150,24 @@
                                     </div>
                                 </div>
 
-                                {/* Data Utama PO Bata */}
+                                {/* Data Utama & Logo PO Bata */}
                                 <div className="hud-frame glass-card rounded-3xl p-5 border border-orange-500/20 space-y-3">
                                     <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Informasi Tanda Terima &amp; Proyek</h2>
+                                    <div className="flex items-center justify-between p-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
+                                        <div className="flex items-center gap-2.5">
+                                            {poLogo ? <img src={poLogo} alt="Logo PO" className="w-14 h-14 object-contain" /> : <span className="text-[10px] font-bold text-slate-400">Logo Perusahaan</span>}
+                                        </div>
+                                        <div className="flex items-center gap-1.5">
+                                            <label className="px-2.5 py-1 rounded-lg bg-orange-50 dark:bg-orange-950 text-orange-700 dark:text-orange-300 text-[10px] font-bold cursor-pointer">
+                                                Upload Logo
+                                                <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                    if (e.target.files?.[0]) setPoLogo(await compressImageFile(e.target.files[0], 550, 550));
+                                                }} />
+                                            </label>
+                                            {poLogo && <button onClick={() => setPoLogo(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                        </div>
+                                    </div>
+
                                     <div className="grid grid-cols-2 gap-2.5">
                                         <input type="text" value={poCompanyName} onChange={e => setPoCompanyName(e.target.value)} placeholder="Nama Perusahaan" className="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                         <input type="text" value={poNo} onChange={e => setPoNo(e.target.value)} placeholder="Nomor Dokumen" className="px-3 py-2 rounded-xl text-xs font-mono font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
@@ -3703,26 +4189,65 @@
                                         </select>
                                     </div>
                                     <div className="grid grid-cols-2 gap-2.5">
+                                        <input type="text" value={poTerimaDari} onChange={e => setPoTerimaDari(e.target.value)} placeholder="Sudah Terima Dari" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                        <input type="text" value={poAlamat} onChange={e => setPoAlamat(e.target.value)} placeholder="Alamat Proyek" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2.5">
                                         <input type="text" value={poUntukPembayaran} onChange={e => setPoUntukPembayaran(e.target.value)} placeholder="Merk / Pembayaran (Blesscon)" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                         <input type="text" value={poCatatan} onChange={e => setPoCatatan(e.target.value)} placeholder="Catatan (tempo 30 hari)" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                     </div>
 
-                                    {/* Rincian Faktur (Tabel Kanan) */}
+                                    {/* Tabel Kiri: Rincian Cek / Giro (6 Baris) */}
                                     <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
-                                        <p className="text-[11px] font-extrabold text-orange-700 dark:text-orange-300">Rincian Faktur Bata Ringan (Maks 6 Baris)</p>
+                                        <div className="flex items-center justify-between">
+                                            <p className="text-[11px] font-extrabold text-orange-700 dark:text-orange-300">Tabel Kiri: Cek / Giro (Maks 6 Baris)</p>
+                                            <span className="text-[10px] font-mono font-bold text-slate-500">Total: {formatRupiah(computedPoTotalLeft)}</span>
+                                        </div>
+                                        {poTableLeft.map((row, idx) => (
+                                            <div key={idx} className="grid grid-cols-4 gap-1">
+                                                <input type="text" value={toSafeStr(row.noCek)} onChange={e => {
+                                                    const copy = [...poTableLeft];
+                                                    copy[idx] = { ...copy[idx], noCek: e.target.value };
+                                                    setPoTableLeft(copy);
+                                                }} placeholder={`No.Cek ${idx + 1}`} className="px-2 py-1 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                <input type="text" value={toSafeStr(row.bank)} onChange={e => {
+                                                    const copy = [...poTableLeft];
+                                                    copy[idx] = { ...copy[idx], bank: e.target.value };
+                                                    setPoTableLeft(copy);
+                                                }} placeholder="Bank" className="px-2 py-1 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                <input type="text" value={toSafeStr(row.tanggal)} onChange={e => {
+                                                    const copy = [...poTableLeft];
+                                                    copy[idx] = { ...copy[idx], tanggal: e.target.value };
+                                                    setPoTableLeft(copy);
+                                                }} placeholder="Tgl" className="px-2 py-1 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                <input type="number" value={toSafeStr(row.jumlah)} onChange={e => {
+                                                    const copy = [...poTableLeft];
+                                                    copy[idx] = { ...copy[idx], jumlah: e.target.value };
+                                                    setPoTableLeft(copy);
+                                                }} placeholder="Rp" className="px-2 py-1 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {/* Tabel Kanan: Rincian Faktur Bata Ringan (6 Baris) */}
+                                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                                        <div className="flex items-center justify-between">
+                                            <p className="text-[11px] font-extrabold text-orange-700 dark:text-orange-300">Tabel Kanan: Rincian Faktur (Maks 6 Baris)</p>
+                                            <span className="text-[10px] font-mono font-bold text-slate-500">Total: {formatRupiah(computedPoTotalRight)}</span>
+                                        </div>
                                         {poTableRight.map((row, idx) => (
                                             <div key={idx} className="grid grid-cols-3 gap-1.5">
-                                                <input type="text" value={row.noFaktur} onChange={e => {
+                                                <input type="text" value={toSafeStr(row.noFaktur)} onChange={e => {
                                                     const copy = [...poTableRight];
                                                     copy[idx] = { ...copy[idx], noFaktur: e.target.value };
                                                     setPoTableRight(copy);
                                                 }} placeholder={`No. Faktur ${idx + 1}`} className="px-2 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                <input type="text" value={row.tanggal} onChange={e => {
+                                                <input type="text" value={toSafeStr(row.tanggal)} onChange={e => {
                                                     const copy = [...poTableRight];
                                                     copy[idx] = { ...copy[idx], tanggal: e.target.value };
                                                     setPoTableRight(copy);
                                                 }} placeholder="Tgl Faktur" className="px-2 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                <input type="number" value={row.jumlah} onChange={e => {
+                                                <input type="number" value={toSafeStr(row.jumlah)} onChange={e => {
                                                     const copy = [...poTableRight];
                                                     copy[idx] = { ...copy[idx], jumlah: e.target.value };
                                                     setPoTableRight(copy);
@@ -3731,14 +4256,26 @@
                                         ))}
                                     </div>
 
-                                    <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
-                                        <span className="text-[11px] font-bold">TTD Penerima ({poPenerima1Nama}):</span>
-                                        <label className="px-2.5 py-1 rounded-lg bg-orange-50 dark:bg-orange-950 text-orange-700 dark:text-orange-300 text-[10px] font-bold cursor-pointer">
-                                            Upload TTD
-                                            <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                                                if (e.target.files?.[0]) setPoPenerima1Signature(await compressImageFile(e.target.files[0], 600, 340));
-                                            }} />
-                                        </label>
+                                    {/* Penerima & TTD */}
+                                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                                        <input type="text" value={poTempatTanggal} onChange={e => setPoTempatTanggal(e.target.value)} placeholder="Tempat, Tanggal" className="w-full px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <input type="text" value={poPenerima1Nama} onChange={e => setPoPenerima1Nama(e.target.value)} placeholder="Nama Penerima Proyek" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            <input type="text" value={poPenerima1Hp} onChange={e => setPoPenerima1Hp(e.target.value)} placeholder="No. HP Penerima" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                        </div>
+                                        <input type="text" value={poPenerima2Nama} onChange={e => setPoPenerima2Nama(e.target.value)} placeholder="Nama Yang Menyerahkan (Opsional)" className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                        <div className="flex items-center justify-between pt-1">
+                                            <span className="text-[11px] font-bold">TTD Penerima ({poPenerima1Nama}):</span>
+                                            <div className="flex items-center gap-1.5">
+                                                <label className="px-2.5 py-1 rounded-lg bg-orange-50 dark:bg-orange-950 text-orange-700 dark:text-orange-300 text-[10px] font-bold cursor-pointer">
+                                                    Upload TTD
+                                                    <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                        if (e.target.files?.[0]) setPoPenerima1Signature(await compressImageFile(e.target.files[0], 600, 340));
+                                                    }} />
+                                                </label>
+                                                {poPenerima1Signature && <button onClick={() => setPoPenerima1Signature(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -3747,9 +4284,12 @@
                             <div className="lg:col-span-7" ref={previewRef}>
                                 <div className="paper-preview p-6 sm:p-8 text-slate-900">
                                     <div className="flex items-center justify-between border-b-2 border-slate-900 pb-2.5 mb-3">
-                                        <div>
-                                            <h2 className="text-base font-black uppercase">{poCompanyName}</h2>
-                                            <p className="text-[8.5pt] font-semibold text-slate-600">TANDA TERIMA PEMBAYARAN / FAKTUR MATERIAL</p>
+                                        <div className="flex items-center gap-3">
+                                            {poLogo && <img src={poLogo} alt="Logo" className="w-24 h-24 object-contain" />}
+                                            <div>
+                                                <h2 className="text-base font-black uppercase">{poCompanyName}</h2>
+                                                <p className="text-[8.5pt] font-semibold text-slate-600">TANDA TERIMA PEMBAYARAN / FAKTUR MATERIAL</p>
+                                            </div>
                                         </div>
                                         <div className="text-right">
                                             <span className="px-2.5 py-1 border border-slate-900 font-mono font-black text-[9.5pt]">NO: {poNo}</span>
@@ -3777,7 +4317,6 @@
                                     </table>
 
                                     <div className="grid grid-cols-2 print-cols-2 gap-3 mb-3">
-                                        {/* Tabel Kiri: Cek/Giro */}
                                         <table className="w-full border-collapse border border-slate-500 text-[8pt]">
                                             <thead>
                                                 <tr className="bg-slate-200">
@@ -3790,20 +4329,19 @@
                                             <tbody>
                                                 {poTableLeft.map((r, i) => (
                                                     <tr key={i}>
-                                                        <td className="border border-slate-500 px-1.5 py-1 h-6">{r.noCek}</td>
-                                                        <td className="border border-slate-500 px-1.5 py-1">{r.bank}</td>
-                                                        <td className="border border-slate-500 px-1.5 py-1">{r.tanggal}</td>
+                                                        <td className="border border-slate-500 px-1.5 py-1 h-6">{toSafeStr(r.noCek)}</td>
+                                                        <td className="border border-slate-500 px-1.5 py-1">{toSafeStr(r.bank)}</td>
+                                                        <td className="border border-slate-500 px-1.5 py-1">{toSafeStr(r.tanggal)}</td>
                                                         <td className="border border-slate-500 px-1.5 py-1 text-right">{r.jumlah ? formatAngkaSaja(r.jumlah) : ""}</td>
                                                     </tr>
                                                 ))}
                                                 <tr className="bg-slate-100 font-bold">
                                                     <td colSpan="3" className="border border-slate-500 px-1.5 py-1 text-right">TOTAL</td>
-                                                    <td className="border border-slate-500 px-1.5 py-1 text-right">{formatAngkaSaja(poTotalLeft || computedPoTotalLeft)}</td>
+                                                    <td className="border border-slate-500 px-1.5 py-1 text-right">{formatAngkaSaja(computedPoTotalLeft || poTotalLeft)}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
 
-                                        {/* Tabel Kanan: Faktur */}
                                         <table className="w-full border-collapse border border-slate-500 text-[8pt]">
                                             <thead>
                                                 <tr className="bg-slate-200">
@@ -3815,14 +4353,14 @@
                                             <tbody>
                                                 {poTableRight.map((r, i) => (
                                                     <tr key={i}>
-                                                        <td className="border border-slate-500 px-1.5 py-1 h-6">{r.noFaktur}</td>
-                                                        <td className="border border-slate-500 px-1.5 py-1">{r.tanggal}</td>
+                                                        <td className="border border-slate-500 px-1.5 py-1 h-6">{toSafeStr(r.noFaktur)}</td>
+                                                        <td className="border border-slate-500 px-1.5 py-1">{toSafeStr(r.tanggal)}</td>
                                                         <td className="border border-slate-500 px-1.5 py-1 text-right">{r.jumlah ? formatAngkaSaja(r.jumlah) : ""}</td>
                                                     </tr>
                                                 ))}
                                                 <tr className="bg-slate-100 font-bold">
                                                     <td colSpan="2" className="border border-slate-500 px-1.5 py-1 text-right">TOTAL FAKTUR</td>
-                                                    <td className="border border-slate-500 px-1.5 py-1 text-right">{formatAngkaSaja(poTotalRight || computedPoTotalRight)}</td>
+                                                    <td className="border border-slate-500 px-1.5 py-1 text-right">{formatAngkaSaja(computedPoTotalRight || poTotalRight)}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -3854,7 +4392,7 @@
             }
 
             // ==========================================================================
-            // VIEW 4: MODUL PO PAVING DUTA BANGSA
+            // VIEW 4: MODUL 04 — PO PAVING DUTA BANGSA (LENGKAP LOGO, CATATAN & 2 TTD)
             // ==========================================================================
             return (
                 <div className="animate-view-enter min-h-screen">
@@ -3873,19 +4411,24 @@
                         <div className="lg:col-span-5 space-y-4 print:hidden">
                             {/* Arsip PO Paving */}
                             <div className="hud-frame glass-card rounded-3xl p-5 border border-indigo-500/20 space-y-3">
-                                <h2 className="text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-2">
-                                    <LucideIcon name="database" className="w-4 h-4" />
-                                    Arsip PO Paving ({popDaftar.length})
-                                </h2>
+                                <div className="flex items-center justify-between">
+                                    <h2 className="text-xs font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-2">
+                                        <LucideIcon name="database" className="w-4 h-4" />
+                                        Arsip PO Paving ({popDaftar.length})
+                                    </h2>
+                                    {popActiveId && (
+                                        <button onClick={handleResetPop} className="text-[11px] font-bold text-indigo-600 hover:underline">+ Buat Baru</button>
+                                    )}
+                                </div>
                                 <div className="max-h-40 overflow-y-auto custom-scrollbar space-y-2 pr-1">
                                     {popDaftar.length === 0 ? (
                                         <p className="text-[11px] text-slate-400 italic">Belum ada arsip PO Paving tersimpan.</p>
                                     ) : (
                                         popDaftar.map(item => (
-                                            <div key={item.id} className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 flex items-center justify-between gap-2">
+                                            <div key={item.id} className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${popActiveId === item.id ? 'bg-indigo-50/90 dark:bg-indigo-950/60 border-indigo-400' : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'}`}>
                                                 <div onClick={() => handleLoadPop(item)} className="cursor-pointer min-w-0 flex-1">
-                                                    <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">PO No. {item.popNo} — {item.popKepada}</p>
-                                                    <p className="text-[10.5px] text-slate-500 truncate">{item.popAlamatPengiriman} • {formatRupiah(item.grandTotal)}</p>
+                                                    <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">PO No. {toSafeStr(item.popNo)} — {toSafeStr(item.popKepada)}</p>
+                                                    <p className="text-[10.5px] text-slate-500 truncate">{toSafeStr(item.popAlamatPengiriman)} • {formatRupiah(item.grandTotal)}</p>
                                                 </div>
                                                 <button onClick={async () => {
                                                     const next = popDaftar.filter(x => x.id !== item.id);
@@ -3902,9 +4445,26 @@
                             {/* Form PO Paving */}
                             <div className="hud-frame glass-card rounded-3xl p-5 border border-indigo-500/20 space-y-3">
                                 <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Detail Purchase Order Paving</h2>
-                                <div className="grid grid-cols-2 gap-2.5">
-                                    <input type="text" value={popNo} onChange={e => setPopNo(e.target.value)} placeholder="Nomor PO" className="px-3 py-2 rounded-xl text-xs font-mono font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                    <input type="text" value={popTanggal} onChange={e => setPopTanggal(e.target.value)} placeholder="Tanggal PO" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                
+                                <div className="flex items-center justify-between p-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
+                                    <div className="flex items-center gap-2.5">
+                                        {popLogo ? <img src={popLogo} alt="Logo PO Paving" className="w-14 h-14 object-contain" /> : <span className="text-[10px] font-bold text-slate-400">Logo Kop PO</span>}
+                                    </div>
+                                    <div className="flex items-center gap-1.5">
+                                        <label className="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold cursor-pointer">
+                                            Upload Logo
+                                            <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                if (e.target.files?.[0]) setPopLogo(await compressImageFile(e.target.files[0], 550, 550));
+                                            }} />
+                                        </label>
+                                        {popLogo && <button onClick={() => setPopLogo(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-3 gap-2">
+                                    <input type="text" value={popJudulDokumen} onChange={e => setPopJudulDokumen(e.target.value)} placeholder="Judul Dokumen" className="px-2.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                    <input type="text" value={popNo} onChange={e => setPopNo(e.target.value)} placeholder="Nomor PO" className="px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                    <input type="text" value={popTanggal} onChange={e => setPopTanggal(e.target.value)} placeholder="Tanggal PO" className="px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                 </div>
                                 <div className="grid grid-cols-2 gap-2.5">
                                     <input type="text" value={popKepada} onChange={e => setPopKepada(e.target.value)} placeholder="Kepada Supplier" className="px-3 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
@@ -3921,7 +4481,7 @@
                                     {popItems.map((it, idx) => (
                                         <div key={it.id || idx} className="p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-2">
                                             <div className="flex items-center gap-2">
-                                                <input type="text" value={it.deskripsi} onChange={e => {
+                                                <input type="text" value={toSafeStr(it.deskripsi)} onChange={e => {
                                                     const copy = [...popItems];
                                                     copy[idx] = { ...copy[idx], deskripsi: e.target.value };
                                                     setPopItems(copy);
@@ -3929,17 +4489,17 @@
                                                 <button onClick={() => setPopItems(popItems.filter((_, i) => i !== idx))} className="p-1 text-rose-500"><LucideIcon name="trash-2" className="w-3.5 h-3.5" /></button>
                                             </div>
                                             <div className="grid grid-cols-3 gap-2">
-                                                <input type="text" value={it.volumeStr} onChange={e => {
+                                                <input type="text" value={toSafeStr(it.volumeStr)} onChange={e => {
                                                     const copy = [...popItems];
                                                     copy[idx] = { ...copy[idx], volumeStr: e.target.value };
                                                     setPopItems(copy);
                                                 }} placeholder="Volume (mis. 1.000)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                <input type="text" value={it.satuan} onChange={e => {
+                                                <input type="text" value={toSafeStr(it.satuan)} onChange={e => {
                                                     const copy = [...popItems];
                                                     copy[idx] = { ...copy[idx], satuan: e.target.value };
                                                     setPopItems(copy);
                                                 }} placeholder="Satuan" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                <input type="number" value={it.harga} onChange={e => {
+                                                <input type="number" value={toSafeStr(it.harga)} onChange={e => {
                                                     const copy = [...popItems];
                                                     copy[idx] = { ...copy[idx], harga: e.target.value };
                                                     setPopItems(copy);
@@ -3949,29 +4509,38 @@
                                     ))}
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
-                                    <input type="text" value={popTermOfPayment} onChange={e => setPopTermOfPayment(e.target.value)} placeholder="Term of Payment" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                    <input type="text" value={popSistemPembayaran} onChange={e => setPopSistemPembayaran(e.target.value)} placeholder="Sistem Pembayaran" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                                    <div className="grid grid-cols-2 gap-2.5">
+                                        <input type="text" value={popTermOfPayment} onChange={e => setPopTermOfPayment(e.target.value)} placeholder="Term of Payment" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                        <input type="text" value={popSistemPembayaran} onChange={e => setPopSistemPembayaran(e.target.value)} placeholder="Sistem Pembayaran" className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                    </div>
+                                    <textarea rows="2" value={popCatatanLain} onChange={e => setPopCatatanLain(e.target.value)} placeholder="Catatan Tambahan PO" className="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
-                                    <div className="space-y-1">
+                                    <div className="space-y-1.5">
                                         <input type="text" value={popDibuatOleh} onChange={e => setPopDibuatOleh(e.target.value)} placeholder="Dibuat Oleh" className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                        <label className="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold cursor-pointer">
-                                            Upload TTD Pembuat
-                                            <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                                                if (e.target.files?.[0]) setPopDibuatSignature(await compressImageFile(e.target.files[0], 600, 340));
-                                            }} />
-                                        </label>
+                                        <div className="flex items-center gap-1">
+                                            <label className="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold cursor-pointer">
+                                                TTD Pembuat
+                                                <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                    if (e.target.files?.[0]) setPopDibuatSignature(await compressImageFile(e.target.files[0], 600, 340));
+                                                }} />
+                                            </label>
+                                            {popDibuatSignature && <button onClick={() => setPopDibuatSignature(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                        </div>
                                     </div>
-                                    <div className="space-y-1">
+                                    <div className="space-y-1.5">
                                         <input type="text" value={popDisetujuiOleh} onChange={e => setPopDisetujuiOleh(e.target.value)} placeholder="Disetujui Oleh" className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                        <label className="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold cursor-pointer">
-                                            Upload TTD Penyetuju
-                                            <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
-                                                if (e.target.files?.[0]) setPopDisetujuiSignature(await compressImageFile(e.target.files[0], 600, 340));
-                                            }} />
-                                        </label>
+                                        <div className="flex items-center gap-1">
+                                            <label className="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold cursor-pointer">
+                                                TTD Penyetuju
+                                                <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
+                                                    if (e.target.files?.[0]) setPopDisetujuiSignature(await compressImageFile(e.target.files[0], 600, 340));
+                                                }} />
+                                            </label>
+                                            {popDisetujuiSignature && <button onClick={() => setPopDisetujuiSignature(null)} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-bold">Hapus</button>}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -3981,9 +4550,12 @@
                         <div className="lg:col-span-7" ref={previewRef}>
                             <div className="paper-preview p-6 sm:p-8 text-slate-900">
                                 <div className="flex items-center justify-between border-b-[3px] border-double border-slate-900 pb-3 mb-4">
-                                    <div>
-                                        <h2 className="text-lg font-black uppercase tracking-wide">{instansiName}</h2>
-                                        <p className="text-[8.5pt] whitespace-pre-line text-slate-700">{instansiAddress}</p>
+                                    <div className="flex items-center gap-3">
+                                        {popLogo && <img src={popLogo} alt="Logo PO Paving" className="w-24 h-24 object-contain" />}
+                                        <div>
+                                            <h2 className="text-lg font-black uppercase tracking-wide">{instansiName}</h2>
+                                            <p className="text-[8.5pt] whitespace-pre-line text-slate-700">{instansiAddress}</p>
+                                        </div>
                                     </div>
                                     <div className="text-right">
                                         <h3 className="text-[13.5pt] font-black tracking-wider uppercase">{popJudulDokumen}</h3>
@@ -4019,13 +4591,13 @@
                                     </thead>
                                     <tbody>
                                         {popItems.map((item, idx) => {
-                                            const sub = parseVolNum(item.volumeStr) * (parseFloat(item.harga) || 0);
+                                            const sub = parseVolNum(item.volumeStr) * parseSafeNumber(item.harga);
                                             return (
                                                 <tr key={item.id || idx}>
                                                     <td className="border border-slate-500 px-2 py-1.5 text-center">{idx + 1}</td>
-                                                    <td className="border border-slate-500 px-2 py-1.5">{item.deskripsi || "-"}</td>
-                                                    <td className="border border-slate-500 px-2 py-1.5 text-center font-semibold">{item.volumeStr}</td>
-                                                    <td className="border border-slate-500 px-2 py-1.5 text-center">{item.satuan}</td>
+                                                    <td className="border border-slate-500 px-2 py-1.5">{toSafeStr(item.deskripsi) || "-"}</td>
+                                                    <td className="border border-slate-500 px-2 py-1.5 text-center font-semibold">{toSafeStr(item.volumeStr)}</td>
+                                                    <td className="border border-slate-500 px-2 py-1.5 text-center">{toSafeStr(item.satuan)}</td>
                                                     <td className="border border-slate-500 px-2 py-1.5 text-right">{formatRupiah(item.harga)}</td>
                                                     <td className="border border-slate-500 px-2 py-1.5 text-right font-bold">{formatRupiah(sub)}</td>
                                                 </tr>
