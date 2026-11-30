@@ -844,6 +844,34 @@
             }
         };
 
+        const ensureGoogleIdentityLoaded = () => {
+            return new Promise((resolve, reject) => {
+                if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+                    resolve(true);
+                    return;
+                }
+                let scriptEl = document.querySelector('script[src*="accounts.google.com/gsi/client"]');
+                if (!scriptEl) {
+                    scriptEl = document.createElement('script');
+                    scriptEl.src = 'https://accounts.google.com/gsi/client';
+                    scriptEl.async = true;
+                    scriptEl.defer = true;
+                    document.head.appendChild(scriptEl);
+                }
+                let elapsed = 0;
+                const interval = setInterval(() => {
+                    elapsed += 200;
+                    if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+                        clearInterval(interval);
+                        resolve(true);
+                    } else if (elapsed >= 6000) {
+                        clearInterval(interval);
+                        reject(new Error("Library Google Sign-In gagal dimuat. Pastikan koneksi internet aktif dan AdBlocker tidak memblokir accounts.google.com."));
+                    }
+                }, 200);
+            });
+        };
+
         const compressImageFile = (file, maxWidth = 550, maxHeight = 550) => {
             return new Promise((resolve, reject) => {
                 if (!file || !file.type.startsWith('image/')) {
@@ -1025,6 +1053,8 @@
             const [gdriveLastSync, setGdriveLastSync] = useState('');
             const [gdriveCloudOnly, setGdriveCloudOnly] = useState(() => localStorage.getItem('BCA_GDRIVE_CLOUD_ONLY') === 'true');
             const [isGdriveModalOpen, setIsGdriveModalOpen] = useState(false);
+            const [gdriveModalFeedback, setGdriveModalFeedback] = useState(null);
+            const gdriveTokenClientRef = useRef(null);
 
             // ================= SPK UMUM STATE =================
             const [daftarSpk, setDaftarSpk] = useState(() => safeLoadArray('BCA_DAFTAR_SPK'));
@@ -1134,7 +1164,7 @@
             useEffect(() => {
                 if (theme === 'dark') document.documentElement.classList.add('dark');
                 else document.documentElement.classList.remove('dark');
-                localStorage.setItem('BCA_THEME', theme);
+                try { localStorage.setItem('BCA_THEME', theme); } catch (e) {}
             }, [theme]);
 
             useEffect(() => {
@@ -1164,9 +1194,42 @@
                 };
             }, [activeView]);
 
+            // Tangkap token Google Drive jika menggunakan mode Redirect OAuth fallback
+            useEffect(() => {
+                if (window.location.hash && window.location.hash.includes('access_token=')) {
+                    const hashParams = new URLSearchParams(window.location.hash.substring(1));
+                    const redirectToken = hashParams.get('access_token');
+                    if (redirectToken) {
+                        try {
+                            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                        } catch (e) {}
+                        setGdriveAccessToken(redirectToken);
+                        setGdriveStatus('syncing');
+                        (async () => {
+                            try {
+                                const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                                    headers: { Authorization: `Bearer ${redirectToken}` }
+                                });
+                                if (userRes.ok) {
+                                    const profile = await userRes.json();
+                                    setGdriveUser(profile);
+                                }
+                            } catch (e) {}
+                            try {
+                                const fileId = await findOrCreateDriveDbFile(redirectToken);
+                                await pullFromGoogleDrive(redirectToken, fileId, false);
+                            } catch (err) {
+                                setGdriveStatus('error');
+                                showNotification(err.message || "Gagal menyinkronkan Google Drive.", "error");
+                            }
+                        })();
+                    }
+                }
+            }, []);
+
             const showNotification = (message, type = 'success') => {
                 setNotification({ message, type });
-                setTimeout(() => setNotification(null), 4200);
+                setTimeout(() => setNotification(null), 4500);
             };
 
             const saveToStorage = (key, dataArray) => {
@@ -1196,12 +1259,13 @@
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 if (!searchRes.ok) {
-                    throw new Error("Gagal mencari file database di Google Drive.");
+                    const errText = await searchRes.text();
+                    throw new Error(`Gagal mengakses Google Drive (${searchRes.status}). Pastikan Google Drive API sudah diaktifkan.`);
                 }
                 const searchJson = await searchRes.json();
                 if (searchJson.files && searchJson.files.length > 0) {
                     const foundId = searchJson.files[0].id;
-                    localStorage.setItem('BCA_GDRIVE_FILE_ID', foundId);
+                    try { localStorage.setItem('BCA_GDRIVE_FILE_ID', foundId); } catch (e) {}
                     setGdriveFileId(foundId);
                     return foundId;
                 }
@@ -1247,7 +1311,7 @@
                     throw new Error("Gagal membuat file database baru di Google Drive.");
                 }
                 const created = await createRes.json();
-                localStorage.setItem('BCA_GDRIVE_FILE_ID', created.id);
+                try { localStorage.setItem('BCA_GDRIVE_FILE_ID', created.id); } catch (e) {}
                 setGdriveFileId(created.id);
                 return created.id;
             };
@@ -1288,6 +1352,19 @@
                     }
                     if (!uploadRes.ok) {
                         throw new Error("Gagal mengunggah pembaruan ke Google Drive.");
+                    }
+
+                    // Jika Mode Cloud-Only aktif, bebaskan cache dokumen lokal agar tidak penuh 5 MB
+                    if (gdriveCloudOnly) {
+                        try {
+                            localStorage.removeItem('BCA_DAFTAR_SPK');
+                            localStorage.removeItem('BCA_DAFTAR_SPK_TIPE30');
+                            localStorage.removeItem('BCA_DAFTAR_PO');
+                            localStorage.removeItem('BCA_DAFTAR_PO_PAVING');
+                            if (gdriveClientId) localStorage.setItem('BCA_GDRIVE_CLIENT_ID', gdriveClientId);
+                            localStorage.setItem('BCA_GDRIVE_CLOUD_ONLY', 'true');
+                            setStorageMB(calculateStorageSizeMB());
+                        } catch (e) {}
                     }
 
                     const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1333,7 +1410,7 @@
                     const localTotal = daftarSpk.length + t30DaftarSpk.length + poDaftar.length + popDaftar.length;
                     if (cloudTotal === 0 && localTotal > 0) {
                         await pushToGoogleDrive({}, token, targetFileId);
-                        if (!silent) showNotification("Data lokal berhasil disinkronkan ke Google Drive!");
+                        if (!silent) showNotification(`Berhasil memindahkan ${localTotal} dokumen lokal ke Google Drive!`);
                         return true;
                     }
 
@@ -1351,7 +1428,15 @@
                         try { localStorage.setItem('BCA_EXTERNAL_LINKS', JSON.stringify(restoredLinks)); } catch (e) {}
                     }
 
-                    if (!gdriveCloudOnly) {
+                    if (gdriveCloudOnly) {
+                        try {
+                            localStorage.removeItem('BCA_DAFTAR_SPK');
+                            localStorage.removeItem('BCA_DAFTAR_SPK_TIPE30');
+                            localStorage.removeItem('BCA_DAFTAR_PO');
+                            localStorage.removeItem('BCA_DAFTAR_PO_PAVING');
+                            setStorageMB(calculateStorageSizeMB());
+                        } catch (e) {}
+                    } else {
                         try {
                             localStorage.setItem('BCA_DAFTAR_SPK', JSON.stringify(cloudSpk));
                             localStorage.setItem('BCA_DAFTAR_SPK_TIPE30', JSON.stringify(cloudT30));
@@ -1366,7 +1451,7 @@
                     const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     setGdriveLastSync(nowTime);
                     setGdriveStatus('synced');
-                    if (!silent) showNotification(`Database Google Drive dimuat (${cloudTotal} dokumen)!`);
+                    if (!silent) showNotification(`Google Drive terhubung (${cloudTotal} dokumen dimuat)!`);
                     return true;
                 } catch (err) {
                     console.error("Google Drive pull error:", err);
@@ -1376,26 +1461,39 @@
                 }
             };
 
-            const handleConnectGoogleDrive = (customClientId = null) => {
-                const activeClientId = (customClientId !== null ? customClientId : gdriveClientId).trim();
+            const handleConnectGoogleDrive = async (customClientId = null) => {
+                const rawId = customClientId !== null ? customClientId : gdriveClientId;
+                const activeClientId = toSafeStr(rawId).trim().replace(/^["']|["']$/g, '');
+
                 if (!activeClientId) {
                     setGdriveClientIdDraft(gdriveClientId);
+                    setGdriveModalFeedback({ type: 'error', text: 'Kolom Google OAuth 2.0 Client ID masih kosong. Tempelkan Client ID Anda terlebih dahulu.' });
                     setIsGdriveModalOpen(true);
                     showNotification("Masukkan Google OAuth Client ID terlebih dahulu.", "info");
                     return;
                 }
+
                 if (window.location.protocol === 'file:') {
+                    setGdriveModalFeedback({ type: 'error', text: 'Login Google Drive tidak didukung pada mode file://. Buka melalui https://web-spk-swart.vercel.app atau localhost.' });
                     setIsGdriveModalOpen(true);
                     showNotification("Google Drive OAuth memerlukan server HTTP/HTTPS (bukan file://).", "error");
                     return;
                 }
-                if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-                    showNotification("Library Google Identity belum siap. Periksa koneksi internet Anda.", "error");
-                    return;
-                }
+
+                const isInIframe = (() => {
+                    try { return window.self !== window.top; } catch (e) { return true; }
+                })();
 
                 setGdriveStatus('connecting');
-                try {
+                setGdriveModalFeedback({
+                    type: 'info',
+                    text: isInIframe
+                        ? 'Membuka jendela login Google... Jika popup otomatis tertutup di mode preview, buka web di tab penuh atau gunakan tombol Login Redirect.'
+                        : 'Menghubungi layanan Google Identity Services... Selesaikan pemilihan akun pada jendela popup Google.'
+                });
+
+                const launchTokenPopup = () => {
+                    const popupOpenedAt = Date.now();
                     const tokenClient = window.google.accounts.oauth2.initTokenClient({
                         client_id: activeClientId,
                         scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/userinfo.profile https://www.googleapis.com/userinfo.email',
@@ -1403,6 +1501,7 @@
                             if (tokenResponse && tokenResponse.access_token) {
                                 const token = tokenResponse.access_token;
                                 setGdriveAccessToken(token);
+                                setGdriveModalFeedback(null);
                                 setIsGdriveModalOpen(false);
                                 try {
                                     const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
@@ -1413,23 +1512,82 @@
                                         setGdriveUser(profile);
                                     }
                                 } catch (e) {}
-                                const fileId = await findOrCreateDriveDbFile(token);
-                                await pullFromGoogleDrive(token, fileId, false);
+                                try {
+                                    const fileId = await findOrCreateDriveDbFile(token);
+                                    await pullFromGoogleDrive(token, fileId, false);
+                                } catch (driveErr) {
+                                    setGdriveStatus('error');
+                                    showNotification(driveErr.message || "Gagal mengakses file di Google Drive.", "error");
+                                }
                             } else {
                                 setGdriveStatus('disconnected');
+                                setGdriveModalFeedback({ type: 'error', text: 'Token akses Google tidak diterima. Silakan coba klik ulang.' });
                             }
                         },
-                        error_callback: () => {
+                        error_callback: (err) => {
                             setGdriveStatus('disconnected');
-                            showNotification("Login Google Drive dibatalkan atau gagal.", "error");
+                            const errType = (err && err.type) ? err.type : 'unknown';
+                            const elapsedMs = Date.now() - popupOpenedAt;
+
+                            if (errType === 'popup_closed') {
+                                if (elapsedMs < 1800 || isInIframe) {
+                                    const msg = 'Popup login Google tertutup otomatis. Jika aplikasi sedang dibuka di dalam iframe preview, buka langsung di tab browser penuh atau gunakan tombol "Login Redirect".';
+                                    setGdriveModalFeedback({ type: 'error', text: msg });
+                                    showNotification('Popup tertutup otomatis. Coba buka di tab penuh atau gunakan Login Redirect.', "info");
+                                } else {
+                                    const msg = 'Jendela login Google ditutup sebelum proses masuk selesai. Klik "Simpan & Hubungkan Drive" jika ingin mencoba lagi.';
+                                    setGdriveModalFeedback({ type: 'info', text: msg });
+                                    showNotification('Login Google Drive dibatalkan.', "info");
+                                }
+                                return;
+                            }
+
+                            const msg = errType === 'popup_failed_to_open'
+                                ? 'Popup login Google diblokir oleh browser! Izinkan pop-up untuk situs ini atau gunakan tombol "Login Redirect".'
+                                : `Login Google Drive gagal (${errType}). Periksa kecocokan Client ID & Authorized JavaScript Origins.`;
+                            setGdriveModalFeedback({ type: 'error', text: msg });
+                            showNotification(msg, "error");
                         }
                     });
+                    gdriveTokenClientRef.current = tokenClient;
                     tokenClient.requestAccessToken({ prompt: '' });
+                };
+
+                try {
+                    // Jalankan secara sinkron jika Google Identity script sudah siap agar browser tidak memblokir/menutup popup
+                    if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+                        launchTokenPopup();
+                    } else {
+                        await ensureGoogleIdentityLoaded();
+                        launchTokenPopup();
+                    }
                 } catch (err) {
-                    console.error(err);
                     setGdriveStatus('error');
-                    showNotification("Gagal memulai autentikasi Google Drive.", "error");
+                    const errMsg = err.message || "Gagal memulai autentikasi Google Drive.";
+                    setGdriveModalFeedback({ type: 'error', text: errMsg });
+                    showNotification(errMsg, "error");
                 }
+            };
+
+            const handleConnectGoogleDriveRedirect = () => {
+                const cleanId = toSafeStr(gdriveClientIdDraft || gdriveClientId).trim().replace(/^["']|["']$/g, '');
+                if (!cleanId) {
+                    setGdriveModalFeedback({ type: 'error', text: 'Masukkan Google OAuth 2.0 Client ID terlebih dahulu sebelum menggunakan Login Redirect.' });
+                    return;
+                }
+                if (window.location.protocol === 'file:') {
+                    setGdriveModalFeedback({ type: 'error', text: 'Login Google Drive tidak didukung pada mode file://.' });
+                    return;
+                }
+                try {
+                    localStorage.setItem('BCA_GDRIVE_CLIENT_ID', cleanId);
+                    localStorage.setItem('BCA_GDRIVE_CLOUD_ONLY', String(gdriveCloudOnly));
+                } catch (e) {}
+
+                const redirectUri = `${window.location.origin}${window.location.pathname}`;
+                const scope = encodeURIComponent('https://www.googleapis.com/auth/drive.file https://www.googleapis.com/userinfo.profile https://www.googleapis.com/userinfo.email');
+                const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(cleanId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=token&scope=${scope}&include_granted_scopes=true&prompt=select_account`;
+                window.location.assign(authUrl);
             };
 
             const handleDisconnectGoogleDrive = () => {
@@ -1439,31 +1597,44 @@
                 setGdriveAccessToken(null);
                 setGdriveUser(null);
                 setGdriveStatus('disconnected');
+                setGdriveModalFeedback(null);
                 showNotification("Koneksi Google Drive diputuskan.", "info");
             };
 
             const handleSaveGdriveConfig = (e) => {
                 e.preventDefault();
-                const cleanId = gdriveClientIdDraft.trim();
-                localStorage.setItem('BCA_GDRIVE_CLIENT_ID', cleanId);
-                localStorage.setItem('BCA_GDRIVE_CLOUD_ONLY', String(gdriveCloudOnly));
+                const cleanId = toSafeStr(gdriveClientIdDraft).trim().replace(/^["']|["']$/g, '');
+                setGdriveClientIdDraft(cleanId);
                 setGdriveClientId(cleanId);
+
+                // Simpan ke localStorage dalam try/catch agar QuotaExceededError (saat memori 5MB penuh) TIDAK menghentikan login Google Drive!
+                try {
+                    localStorage.setItem('BCA_GDRIVE_CLIENT_ID', cleanId);
+                    localStorage.setItem('BCA_GDRIVE_CLOUD_ONLY', String(gdriveCloudOnly));
+                } catch (storageErr) {
+                    console.warn("localStorage penuh saat menyimpan konfigurasi Drive, melanjutkan ke OAuth:", storageErr);
+                }
+
                 if (cleanId) {
                     handleConnectGoogleDrive(cleanId);
                 } else {
-                    setIsGdriveModalOpen(false);
-                    showNotification("Konfigurasi Google Drive disimpan.", "info");
+                    setGdriveModalFeedback({ type: 'error', text: 'Silakan masukkan kode Google OAuth 2.0 Client ID (berakhiran .apps.googleusercontent.com).' });
+                    showNotification("Masukkan Google OAuth Client ID terlebih dahulu.", "error");
                 }
             };
 
             const handleCopyOriginUrl = () => {
                 const originStr = window.location.origin || 'http://localhost';
-                const tempInput = document.createElement('input');
-                tempInput.value = originStr;
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                document.execCommand('copy');
-                document.body.removeChild(tempInput);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(originStr).catch(() => {});
+                } else {
+                    const tempInput = document.createElement('input');
+                    tempInput.value = originStr;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(tempInput);
+                }
                 showNotification(`Origin URL disalin: ${originStr}`);
             };
 
@@ -1643,6 +1814,9 @@
                             setT30DaftarSpk(nextT30);
                             setPoDaftar(nextPo);
                             setPopDaftar(nextPop);
+                            if (gdriveAccessToken) {
+                                pushToGoogleDrive({ daftarSpk: nextSpk, t30DaftarSpk: nextT30, poDaftar: nextPo, popDaftar: nextPop });
+                            }
                             showNotification(`Berhasil mengimpor ${importedCount} dokumen dari JSON!`);
                         }
                     } catch (err) {
@@ -2554,7 +2728,7 @@
             const renderGlobalOverlays = () => (
                 <>
                     {notification && (
-                        <div className={`animate-toast fixed top-20 right-5 z-[70] flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl border backdrop-blur-2xl print:hidden ${
+                        <div className={`animate-toast fixed top-20 right-5 z-[110] flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl border backdrop-blur-2xl print:hidden ${
                             notification.type === 'error'
                                 ? 'bg-red-50/95 dark:bg-red-950/95 text-red-700 dark:text-red-200 border-red-300 dark:border-red-700 shadow-red-600/20'
                                 : notification.type === 'info'
@@ -2686,7 +2860,7 @@
 
                     {isGdriveModalOpen && (
                         <div className="fixed inset-0 z-[80] bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4 print:hidden">
-                            <form onSubmit={handleSaveGdriveConfig} className="animate-modal hud-frame glass-card border border-cyan-500/30 dark:border-cyan-500/40 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar">
+                            <form onSubmit={handleSaveGdriveConfig} className="animate-modal hud-frame glass-card border border-cyan-500/30 dark:border-cyan-500/40 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
                                 <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3.5">
                                     <div className="flex items-center gap-3">
                                         <div className="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-300 flex items-center justify-center shrink-0">
@@ -2701,6 +2875,17 @@
                                         <LucideIcon name="x" className="w-4 h-4" />
                                     </button>
                                 </div>
+
+                                {gdriveModalFeedback && (
+                                    <div className={`p-3 rounded-2xl border text-xs font-semibold flex items-start gap-2.5 ${
+                                        gdriveModalFeedback.type === 'error'
+                                            ? 'bg-red-50/90 dark:bg-red-950/70 border-red-300 dark:border-red-800 text-red-700 dark:text-red-200'
+                                            : 'bg-cyan-50/90 dark:bg-cyan-950/70 border-cyan-300 dark:border-cyan-800 text-cyan-800 dark:text-cyan-200'
+                                    }`}>
+                                        <LucideIcon name={gdriveModalFeedback.type === 'error' ? 'alert-triangle' : 'info'} className="w-4 h-4 shrink-0 mt-0.5" />
+                                        <span>{gdriveModalFeedback.text}</span>
+                                    </div>
+                                )}
 
                                 {gdriveAccessToken && (
                                     <div className="p-3.5 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-between gap-3">
@@ -2750,7 +2935,7 @@
                                         <input
                                             type="text"
                                             value={gdriveClientIdDraft}
-                                            onChange={(e) => setGdriveClientIdDraft(e.target.value)}
+                                            onChange={(e) => { setGdriveClientIdDraft(e.target.value); if (gdriveModalFeedback) setGdriveModalFeedback(null); }}
                                             placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com"
                                             className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-mono outline-none focus:border-cyan-500"
                                         />
@@ -2761,16 +2946,20 @@
                                             type="checkbox"
                                             checked={gdriveCloudOnly}
                                             onChange={(e) => setGdriveCloudOnly(e.target.checked)}
-                                            className="mt-0.5 rounded text-blue-600"
+                                            className="mt-0.5 w-4 h-4 rounded border-blue-300 text-blue-600 focus:ring-blue-500"
                                         />
-                                        <div className="text-xs">
-                                            <span className="font-bold text-slate-800 dark:text-white block">Mode Cloud-Only (Bebaskan Penyimpanan Lokal Browser)</span>
-                                            <span className="text-[11px] text-slate-500 dark:text-slate-400">Saat Google Drive terhubung, dokumen baru &amp; tanda tangan langsung disimpan ke Drive tanpa memenuhi batas 5 MB browser.</span>
+                                        <div className="space-y-0.5">
+                                            <span className="block text-xs font-bold text-slate-800 dark:text-blue-100">
+                                                Mode Cloud-Only (Bebaskan Penyimpanan Lokal Browser)
+                                            </span>
+                                            <span className="block text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                                                Dokumen SPK/PO beserta gambar tanda tangan &amp; logo langsung disimpan ke Google Drive tanpa memenuhi kuota 5 MB browser.
+                                            </span>
                                         </div>
                                     </label>
                                 </div>
 
-                                <div className="flex justify-end gap-2.5 pt-2">
+                                <div className="flex flex-wrap justify-end gap-2 pt-2">
                                     <button
                                         type="button"
                                         onClick={() => setIsGdriveModalOpen(false)}
@@ -2779,10 +2968,21 @@
                                         Tutup
                                     </button>
                                     <button
-                                        type="submit"
-                                        className="btn-shimmer flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 text-white text-xs font-bold shadow-lg shadow-blue-600/30"
+                                        type="button"
+                                        onClick={handleConnectGoogleDriveRedirect}
+                                        title="Gunakan mode redirect jika popup login tertutup otomatis"
+                                        className="btn-shimmer flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors"
                                     >
-                                        <LucideIcon name="cloud" className="w-3.5 h-3.5" /> Simpan &amp; Hubungkan Drive
+                                        <LucideIcon name="external-link" className="w-3.5 h-3.5" />
+                                        <span>Login Redirect</span>
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        disabled={gdriveStatus === 'connecting' || gdriveStatus === 'syncing'}
+                                        className="btn-shimmer flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 text-white text-xs font-bold shadow-lg shadow-blue-600/30 disabled:opacity-70"
+                                    >
+                                        <LucideIcon name={gdriveStatus === 'connecting' || gdriveStatus === 'syncing' ? 'refresh-cw' : 'cloud'} className={`w-3.5 h-3.5 ${gdriveStatus === 'connecting' || gdriveStatus === 'syncing' ? 'animate-spin' : ''}`} />
+                                        <span>{gdriveStatus === 'connecting' ? 'Membuka Login Google...' : gdriveStatus === 'syncing' ? 'Menyinkronkan...' : 'Simpan & Hubungkan Drive'}</span>
                                     </button>
                                 </div>
                             </form>
@@ -2905,7 +3105,15 @@
 
                                         <div className="flex items-center gap-2 shrink-0 flex-nowrap">
                                             <button
-                                                onClick={() => gdriveAccessToken ? pushToGoogleDrive() : setIsGdriveModalOpen(true)}
+                                                onClick={() => {
+                                                    if (gdriveAccessToken) {
+                                                        pushToGoogleDrive();
+                                                    } else {
+                                                        setGdriveClientIdDraft(gdriveClientId);
+                                                        setGdriveModalFeedback(null);
+                                                        setIsGdriveModalOpen(true);
+                                                    }
+                                                }}
                                                 className={`btn-shimmer hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap shrink-0 ${
                                                     gdriveAccessToken
                                                         ? 'bg-emerald-50/90 dark:bg-emerald-950/80 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300'
@@ -3078,7 +3286,15 @@
                                                 </button>
                                             ) : (
                                                 <button
-                                                    onClick={() => handleConnectGoogleDrive()}
+                                                    onClick={() => {
+                                                        if (gdriveClientId && gdriveClientId.trim()) {
+                                                            handleConnectGoogleDrive(gdriveClientId);
+                                                        } else {
+                                                            setGdriveClientIdDraft(gdriveClientId);
+                                                            setGdriveModalFeedback(null);
+                                                            setIsGdriveModalOpen(true);
+                                                        }
+                                                    }}
                                                     className="btn-shimmer px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm"
                                                 >
                                                     <LucideIcon name="cloud" className="w-3 h-3" />
@@ -3086,7 +3302,7 @@
                                                 </button>
                                             )}
                                             <button
-                                                onClick={() => { setGdriveClientIdDraft(gdriveClientId); setIsGdriveModalOpen(true); }}
+                                                onClick={() => { setGdriveClientIdDraft(gdriveClientId); setGdriveModalFeedback(null); setIsGdriveModalOpen(true); }}
                                                 className="p-1.5 rounded-xl bg-white/90 dark:bg-slate-900/90 border border-blue-200 dark:border-blue-800 text-slate-600 dark:text-blue-200 hover:text-blue-600"
                                                 title="Pengaturan Google Drive"
                                             >
