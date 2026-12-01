@@ -148,6 +148,18 @@
         .pajak-ruang-ttd { height: 18.5mm; display: flex; justify-content: center; align-items: center; }
         .pajak-ruang-ttd img { max-height: 100%; max-width: 100%; object-fit: contain; }
         .pajak-stempel { position: absolute; left: -5%; top: -8.5mm; width: 66%; height: 33mm; object-fit: contain; }
+        .kertas-surat-kesanggupan { font-family: "Times New Roman", Times, serif; color: #111; }
+        .kesanggupan-isi { font: 10pt/1.53 "Times New Roman", Times, serif; padding: 2mm 1.5% 0; }
+        .kesanggupan-identitas { width: 100%; border-collapse: collapse; margin: 2mm 0 1.5mm; }
+        .kesanggupan-identitas td { padding: 0.5mm 0; vertical-align: top; }
+        .kesanggupan-identitas tr td:first-child { width: 18%; }
+        .kesanggupan-poin { list-style: decimal; padding-left: 7mm; margin: 0; }
+        .kesanggupan-poin li { padding-left: 0.5mm; margin: 0 0 1mm; text-align: justify; }
+        .kesanggupan-ttd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-top: 9mm; text-align: center; font-size: 9pt; line-height: 1.2; }
+        .kesanggupan-ttd-ruang { height: 17mm; display: flex; justify-content: center; align-items: center; }
+        .kesanggupan-materai { border: 1px solid #555; width: 22mm; height: 14mm; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-left: 2mm; font: 8pt/1.2 "Times New Roman", Times, serif; }
+        @media screen { .paper-preview.kertas-surat-kesanggupan { padding: 7mm clamp(14px, 7.7%, 17mm) 12mm; } }
+        @media print { .kesanggupan-isi { font-size: 9pt; line-height: 1.45; } }
         @media screen {
             .paper-preview.kertas-surat-pajak { padding: 7mm clamp(14px, 7.7%, 17mm) 12mm; }
         }
@@ -1458,7 +1470,7 @@
         const getDefaultSinForm = (tplKey = 'spr_bank') => {
             const today = getLocalDateString();
             const isSprBank = tplKey === 'spr_bank';
-            const isPerumahanKop = tplKey === 'spr_bank' || tplKey === 'surat_pajak';
+            const isPerumahanKop = tplKey === 'spr_bank' || tplKey === 'surat_pajak' || tplKey === 'surat_kesanggupan';
             const isSiNotaris = tplKey === 'surat_si_notaris';
             const prefixMap = {
                 spr_bank: formatSprBankNumber(1, 'Lembah Bunder Regency', today),
@@ -1523,6 +1535,11 @@
                 nopPbb: '35.07.180.004.001-0123.0',
                 pajakStempelLbr: false,
                 pajakStempelGpk: false,
+                kesanggupanSisaDp: '0',
+                kesanggupanAngsuranMin: '730000',
+                kesanggupanBphtb: '8600000',
+                kesanggupanBatasBphtbBulan: '2',
+                kesanggupanJatuhTempo: '00 bulan 202..',
                 // SI Notaris Satya (Format F4 Standing Instruction)
                 siPemberiNama: 'Reiza Faisal',
                 siPemberiKtp: '3579032610780002',
@@ -2726,7 +2743,7 @@
                 setSinManualNomor(false);
                 setSinActiveTemplate(tplKey);
                 const fresh = getDefaultSinForm(tplKey);
-                const isPerumahanKop = tplKey === 'spr_bank' || tplKey === 'surat_pajak';
+                const isPerumahanKop = tplKey === 'spr_bank' || tplKey === 'surat_pajak' || tplKey === 'surat_kesanggupan';
                 setSinForm(prev => {
                     const activeProyek = prev.namaProyek || fresh.namaProyek;
                     const foundKop = DAFTAR_KOP_PERUMAHAN.find(p => p.nama.toLowerCase() === activeProyek.trim().toLowerCase());
@@ -2784,7 +2801,7 @@
                 setSinActiveId(clean.id);
                 setSinManualNomor(true);
                 setSinActiveTemplate(clean.templateKey);
-                setSinForm(clean);
+                setSinForm({ ...getDefaultSinForm(clean.templateKey), ...clean });
                 setActiveView('surat_in');
                 showToast(`Membuka Surat: ${clean.nomorSurat}`, "info");
             };
@@ -3508,7 +3525,7 @@
             // ==========================================================================
             if (activeView === 'surat_in') {
                 const isLampiranAkadGroup = sinActiveTemplate.startsWith('lampiran_akad');
-                const isPerumahanKopTemplate = sinActiveTemplate === 'spr_bank' || sinActiveTemplate === 'surat_pajak';
+                const isPerumahanKopTemplate = sinActiveTemplate === 'spr_bank' || sinActiveTemplate === 'surat_pajak' || sinActiveTemplate === 'surat_kesanggupan';
                 const isSiNotarisTemplate = sinActiveTemplate === 'surat_si_notaris';
                 const isSuratPajak = sinActiveTemplate === 'surat_pajak';
                 const proyekPajak = isSuratPajak ? cariProyekPajak(sinForm.namaProyek) : null;
@@ -4126,6 +4143,18 @@
                                                     </div>
                                                 )}
 
+                                                {sinActiveTemplate === 'surat_kesanggupan' && (
+                                                    <div className="space-y-2.5">
+                                                        <div className="grid grid-cols-2 gap-2">
+                                                            <input type="number" value={sinForm.kesanggupanSisaDp} onChange={e => updateSinField('kesanggupanSisaDp', e.target.value)} placeholder="Sisa kekurangan DP (Rp)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                            <input type="number" value={sinForm.kesanggupanAngsuranMin} onChange={e => updateSinField('kesanggupanAngsuranMin', e.target.value)} placeholder="Angsuran minimal (Rp)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                            <input type="number" value={sinForm.kesanggupanBphtb} onChange={e => updateSinField('kesanggupanBphtb', e.target.value)} placeholder="BPHTB & balik nama (Rp)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                            <input type="number" value={sinForm.kesanggupanBatasBphtbBulan} onChange={e => updateSinField('kesanggupanBatasBphtbBulan', e.target.value)} placeholder="Batas pelunasan (bulan)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        </div>
+                                                        <input type="text" value={sinForm.kesanggupanJatuhTempo} onChange={e => updateSinField('kesanggupanJatuhTempo', e.target.value)} placeholder="Jatuh tempo BPHTB (mis. 00 bulan 202..)" className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    </div>
+                                                )}
+
                                                 {(sinActiveTemplate === 'surat_kesanggupan' || isLampiranAkadGroup) && (
                                                     <div className="space-y-2">
                                                         <div className="grid grid-cols-2 gap-2">
@@ -4203,7 +4232,7 @@
                                 {/* Pratinjau Kertas (A4 / F4 Khusus SI Notaris Satya) Untuk Ke-7 Modul Surat.In (7 Col) */}
                                 <div className="lg:col-span-7" ref={previewRef}>
                                     <div
-                                        className={isSuratPajak ? 'paper-preview kertas-surat-pajak text-slate-900' : 'paper-preview p-6 sm:p-9 text-slate-900'}
+                                        className={isSuratPajak ? 'paper-preview kertas-surat-pajak text-slate-900' : sinActiveTemplate === 'surat_kesanggupan' ? 'paper-preview kertas-surat-kesanggupan text-slate-900' : 'paper-preview p-6 sm:p-9 text-slate-900'}
                                         style={isSiNotarisTemplate ? { maxWidth: '215mm', minHeight: '330mm' } : undefined}
                                     >
                                         {isPerumahanKopTemplate ? (
@@ -4638,30 +4667,33 @@
 
                                         {/* 4. TEMPLATE SURAT KETERANGAN KESANGGUPAN */}
                                         {sinActiveTemplate === 'surat_kesanggupan' && (
-                                            <div className="space-y-3 text-[9.3pt] leading-relaxed">
-                                                <div className="text-center mb-3">
-                                                    <h3 className="text-[12pt] font-black underline uppercase">SURAT PERNYATAAN &amp; KETERANGAN KESANGGUPAN DEVELOPER</h3>
-                                                    <p className="text-[9pt] font-bold">Nomor: {sinForm.nomorSurat}</p>
-                                                </div>
-                                                <p>Yang bertanda tangan di bawah ini, <strong>{sinForm.direkturNama}</strong> selaku <strong>{sinForm.direkturJabatan}</strong> bertindak untuk dan atas nama <strong>{sinForm.instansiName}</strong>, dengan ini menyatakan sanggup dan bertanggung jawab sepenuhnya kepada <strong>{sinForm.namaBank}</strong> serta Pembeli (<strong>{sinForm.namaKonsumen || "...................."}</strong>) atas unit rumah <strong>{sinForm.namaProyek} {sinForm.blokUnit}</strong> ({sinForm.tipeLuas}) berdasarkan SP3K No. <strong>{sinForm.nomorSp3k || "-"}</strong> untuk:</p>
-                                                <ol className="list-decimal pl-5 space-y-1.5 text-[9pt] text-justify">
-                                                    <li>Menyelesaikan pembangunan fisik rumah 100% sesuai spesifikasi teknis bestek dan layak huni selambat-lambatnya dalam jangka waktu <strong>{sinForm.jangkaWaktuSelesai} hari kalender</strong> sejak tanggal Akad Kredit.</li>
-                                                    <li>Menyelesaikan penyambungan jaringan listrik PLN daya <strong>{sinForm.dayaListrik}</strong> serta sarana air bersih (<strong>{sinForm.sumberAir}</strong>) hingga berfungsi normal.</li>
-                                                    <li>Menyelesaikan proses pemecahan sertifikat induk (<strong>{sinForm.nomorSertifikat}</strong>), balik nama ke atas nama Debitur, serta penerbitan PBG/IMB (<strong>{sinForm.nomorPbg}</strong>) melalui Notaris rekanan Bank.</li>
-                                                    <li>Bersedia dikenakan penahanan dana retensi oleh Bank sebesar <strong>{formatRupiah(sinForm.nominalRetensi)}</strong> sampai seluruh kewajiban di atas terpenuhi.</li>
+                                            <section className="kesanggupan-isi" aria-label="Surat Pernyataan Kesanggupan">
+                                                <h3 className="text-center text-[11pt] font-bold underline mb-3">SURAT PERNYATAAN</h3>
+                                                <p>Yang bertanda tangan di bawah ini:</p>
+                                                <table className="kesanggupan-identitas">
+                                                    <tbody>
+                                                        <tr><td>Nama</td><td>:</td><td colSpan="3">{sinForm.namaKonsumen}</td></tr>
+                                                        <tr><td>NO. KTP</td><td>:</td><td className="w-[38%]">{sinForm.nikKonsumen}</td><td className="w-[17%]">Pekerjaan :</td><td>{sinForm.pekerjaanKonsumen}</td></tr>
+                                                        <tr><td>Alamat</td><td>:</td><td colSpan="3">{sinForm.alamatKonsumen}</td></tr>
+                                                        <tr><td>Nomor Tlp</td><td>:</td><td colSpan="3">{sinForm.hpKonsumen}</td></tr>
+                                                        <tr><td>Kavling</td><td>:</td><td colSpan="3">{sinForm.blokUnit}</td></tr>
+                                                    </tbody>
+                                                </table>
+                                                <p className="mb-0.5">Menyatakan bahwa,</p>
+                                                <ol className="kesanggupan-poin">
+                                                    <li>Saya sanggup melunasi sisa pembayaran kekurangan DP (penambahan kualitas bangunan) Rp {formatAngkaSaja(sinForm.kesanggupanSisaDp)} dengan ketentuan setiap bulan <strong>diwajibkan</strong> masuk angsuran minimal Rp {formatAngkaSaja(sinForm.kesanggupanAngsuranMin)},- dan dilunasi sebelum jatuh tempo <strong>tanggal/bulan/tahun</strong>.</li>
+                                                    <li>Saya sanggup melunasi biaya <strong>pajak BPHTB dan Balik Nama</strong> Rp. {formatAngkaSaja(sinForm.kesanggupanBphtb)},- dan dilunasi maksimal {sinForm.kesanggupanBatasBphtbBulan} bulan setelah akad (jatuh tempo <strong>{sinForm.kesanggupanJatuhTempo}</strong>). Apabila pembayaran <strong>BPHTB dan Balik Nama</strong> tidak sesuai tempo yang berlaku dan terdapat kenaikan pajak di kemudian hari maka saya akan menanggung biaya kenaikan tersebut.</li>
+                                                    <li>Jika saya melakukan keterlambatan pembayaran angsuran, maka akan saya bayar double di bulan berikutnya maksimal 2 bulan berturut-turut serta saya wajib melakukan konfirmasi kepada administrasi (jatuh tempo pembayaran setiap bulan maksimal di tanggal 20) terkait pembayaran dan bukti bayar.</li>
+                                                    <li>Semua sisa tanggungan pada poin di atas wajib saya lunasi apabila ingin melakukan renovasi unit (selain wilayah dapur) sesuai dengan unit standar yang tertera di surat pemesanan rumah.</li>
+                                                    <li>Apabila saya melanggar kesepakatan tersebut, setelah musyawarah dan tidak ada itikad baik untuk menyelesaikan kewajiban, maka saya selaku <strong>{sinForm.namaKonsumen || 'Nama Tertera'}</strong> bersedia dikenai sanksi berupa rumah disegel, air dicabut, dan fasilitas unit diputus.</li>
                                                 </ol>
-                                                <div className="print-avoid-break pt-4 text-right text-[9pt]">
-                                                    <p className="mb-2">{sinForm.tempatSurat}, {formatDateIndo(sinForm.tanggalSurat)}</p>
-                                                    <div className="inline-block text-center">
-                                                        <p className="font-bold">YANG MEMBUAT PERNYATAAN,</p>
-                                                        <div className="h-24 flex items-center justify-center">
-                                                            {sinForm.devSignatureImage && <img src={sinForm.devSignatureImage} alt="TTD Dev" className="max-h-24 object-contain signature-img" />}
-                                                        </div>
-                                                        <p className="font-bold underline">{sinForm.direkturNama}</p>
-                                                        <p className="text-[8pt]">{sinForm.direkturJabatan} — {sinForm.instansiName}</p>
-                                                    </div>
+                                                <p className="mt-2">Demikian Surat Pernyataan ini dibuat dengan persetujuan kedua belah pihak.</p>
+                                                <div className="kesanggupan-ttd print-avoid-break">
+                                                    <div><p>&nbsp;</p><p>Keuangan</p><div className="kesanggupan-ttd-ruang">{sinForm.financeSignatureImage && <img src={sinForm.financeSignatureImage} alt="Tanda tangan Keuangan" className="max-h-full max-w-full object-contain" />}</div><p>(................................)</p></div>
+                                                    <div><p>Mengetahui,</p><p>Saksi</p><div className="kesanggupan-ttd-ruang">{sinForm.witnessSignatureImage && <img src={sinForm.witnessSignatureImage} alt="Tanda tangan Saksi" className="max-h-full max-w-full object-contain" />}</div><p>(................................)</p></div>
+                                                    <div><p>{sinForm.tempatSurat || 'Malang'},</p><p>Pembeli</p><div className="kesanggupan-ttd-ruang">{sinForm.konsumenSignatureImage ? <img src={sinForm.konsumenSignatureImage} alt="Tanda tangan Pembeli" className="max-h-full max-w-full object-contain" /> : <div className="kesanggupan-materai"><span>Materai</span><span>10.000</span></div>}</div><p>({sinForm.namaKonsumen || '................................'})</p></div>
                                                 </div>
-                                            </div>
+                                            </section>
                                         )}
 
                                         {/* 5. TEMPLATE LAMPIRAN AKAD DEVELOPER (4 SUB-MODUL) */}
