@@ -3192,7 +3192,7 @@
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                                 {/* Kolom Kiri: 5 Modul Generator Dokumen */}
                                 <div className="lg:col-span-8 flex flex-col gap-3">
-                                    <div className="flex items-center justify-between px-1">
+                                    <div className="flex items-center justify-between px-1 shrink-0">
                                         <div className="flex items-center gap-2">
                                             <span className="w-2 h-2 rounded-full bg-cyan-500"></span>
                                             <h2 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">MODUL GENERATOR DOKUMEN</h2>
@@ -3307,9 +3307,9 @@
                                     </div>
                                 </div>
 
-                                {/* Kolom Kanan: Aktivitas & Arsip Terkini (Tinggi Mampat Sejajar dengan 5 Modul) */}
-                                <div className="lg:col-span-4 flex flex-col gap-3">
-                                    <div className="flex items-center justify-between px-1">
+                                {/* Kolom Kanan: Aktivitas & Arsip Terkini (Sejajar Presisi Atas & Bawah dengan 5 Modul) */}
+                                <div className="lg:col-span-4 flex flex-col gap-3 min-h-0">
+                                    <div className="flex items-center justify-between px-1 shrink-0">
                                         <div className="flex items-center gap-2">
                                             <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
                                             <h2 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">AKTIVITAS &amp; ARSIP TERKINI</h2>
@@ -3317,30 +3317,32 @@
                                         <span className="text-[10px] font-mono font-extrabold text-cyan-600">{totalAllDocs} TOTAL</span>
                                     </div>
 
-                                    <div className="hud-frame glass-card rounded-3xl p-4 border border-cyan-500/20 flex-1 flex flex-col justify-between min-h-[380px] lg:max-h-[470px]">
-                                        <div className="flex-1 overflow-y-auto custom-scrollbar space-y-2.5 pr-1">
-                                            {unifiedActivities.length === 0 ? (
-                                                <div className="h-full flex flex-col items-center justify-center text-center py-10 px-4 text-slate-400">
-                                                    <LucideIcon name="folder-open" className="w-9 h-9 mb-2 opacity-40" />
-                                                    <p className="text-xs font-bold">Belum ada arsip dokumen</p>
-                                                    <p className="text-[11px] mt-0.5">Pilih salah satu modul di sebelah kiri untuk mulai membuat dokumen.</p>
-                                                </div>
-                                            ) : (
-                                                unifiedActivities.map(act => (
-                                                    <div
-                                                        key={`${act.module}-${act.id}`}
-                                                        onClick={act.onOpen}
-                                                        className="p-3 rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 hover:border-cyan-400 cursor-pointer transition group"
-                                                    >
-                                                        <div className="flex items-center justify-between gap-2 mb-1">
-                                                            <span className={`px-2 py-0.5 rounded-md text-[9px] font-black border ${act.badgeCls}`}>• {act.module}</span>
-                                                            <LucideIcon name="arrow-up-right" className="w-3.5 h-3.5 text-slate-300 group-hover:text-cyan-600 transition" />
-                                                        </div>
-                                                        <p className="text-xs font-black text-slate-900 dark:text-white truncate">{act.title}</p>
-                                                        <p className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{act.subtitle}</p>
+                                    <div className="hud-frame glass-card rounded-3xl p-4 border border-cyan-500/20 flex-1 flex flex-col justify-between min-h-[380px] overflow-hidden">
+                                        <div className="relative flex-1 min-h-[260px]">
+                                            <div className="lg:absolute lg:inset-0 max-h-[360px] lg:max-h-none overflow-y-auto custom-scrollbar space-y-2.5 pr-1">
+                                                {unifiedActivities.length === 0 ? (
+                                                    <div className="h-full min-h-[260px] flex flex-col items-center justify-center text-center py-10 px-4 text-slate-400">
+                                                        <LucideIcon name="folder-open" className="w-9 h-9 mb-2 opacity-40" />
+                                                        <p className="text-xs font-bold">Belum ada arsip dokumen</p>
+                                                        <p className="text-[11px] mt-0.5">Pilih salah satu modul di sebelah kiri untuk mulai membuat dokumen.</p>
                                                     </div>
-                                                ))
-                                            )}
+                                                ) : (
+                                                    unifiedActivities.map(act => (
+                                                        <div
+                                                            key={`${act.module}-${act.id}`}
+                                                            onClick={act.onOpen}
+                                                            className="p-3 rounded-2xl bg-white/85 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 hover:border-cyan-400 cursor-pointer transition group"
+                                                        >
+                                                            <div className="flex items-center justify-between gap-2 mb-1">
+                                                                <span className={`px-2 py-0.5 rounded-md text-[9px] font-black border ${act.badgeCls}`}>• {act.module}</span>
+                                                                <LucideIcon name="arrow-up-right" className="w-3.5 h-3.5 text-slate-300 group-hover:text-cyan-600 transition" />
+                                                            </div>
+                                                            <p className="text-xs font-black text-slate-900 dark:text-white truncate">{act.title}</p>
+                                                            <p className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">{act.subtitle}</p>
+                                                        </div>
+                                                    ))
+                                                )}
+                                            </div>
                                         </div>
 
                                         {/* Footer Distribusi Arsip */}
