@@ -150,7 +150,7 @@
         .pajak-stempel { position: absolute; left: -5%; top: -8.5mm; width: 66%; height: 33mm; object-fit: contain; }
         .kertas-surat-kesanggupan { font-family: "Times New Roman", Times, serif; color: #111; }
         .kesanggupan-isi { font: 10pt/1.53 "Times New Roman", Times, serif; padding: 2mm 1.5% 0; }
-        .kesanggupan-identitas { width: 100%; border-collapse: collapse; margin: 2mm 0 1.5mm; }
+        .kesanggupan-identitas { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 2mm 0 1.5mm; }
         .kesanggupan-identitas td { padding: 0.5mm 0; vertical-align: top; }
         .kesanggupan-identitas tr td:first-child { width: 18%; }
         .kesanggupan-poin { list-style: decimal; padding-left: 7mm; margin: 0; }
@@ -4671,9 +4671,13 @@
                                                 <h3 className="text-center text-[11pt] font-bold underline mb-3">SURAT PERNYATAAN</h3>
                                                 <p>Yang bertanda tangan di bawah ini:</p>
                                                 <table className="kesanggupan-identitas">
+                                                    <colgroup>
+                                                        <col style={{ width: '17%' }} /><col style={{ width: '3%' }} />
+                                                        <col style={{ width: '32%' }} /><col style={{ width: '17%' }} /><col style={{ width: '31%' }} />
+                                                    </colgroup>
                                                     <tbody>
                                                         <tr><td>Nama</td><td>:</td><td colSpan="3">{sinForm.namaKonsumen}</td></tr>
-                                                        <tr><td>NO. KTP</td><td>:</td><td className="w-[38%]">{sinForm.nikKonsumen}</td><td className="w-[17%]">Pekerjaan :</td><td>{sinForm.pekerjaanKonsumen}</td></tr>
+                                                        <tr><td>NO. KTP</td><td>:</td><td>{sinForm.nikKonsumen}</td><td>Pekerjaan :</td><td>{sinForm.pekerjaanKonsumen}</td></tr>
                                                         <tr><td>Alamat</td><td>:</td><td colSpan="3">{sinForm.alamatKonsumen}</td></tr>
                                                         <tr><td>Nomor Tlp</td><td>:</td><td colSpan="3">{sinForm.hpKonsumen}</td></tr>
                                                         <tr><td>Kavling</td><td>:</td><td colSpan="3">{sinForm.blokUnit}</td></tr>
