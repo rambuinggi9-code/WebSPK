@@ -1535,11 +1535,12 @@
                 nopPbb: '35.07.180.004.001-0123.0',
                 pajakStempelLbr: false,
                 pajakStempelGpk: false,
-                kesanggupanSisaDp: '0',
-                kesanggupanAngsuranMin: '730000',
-                kesanggupanBphtb: '8600000',
-                kesanggupanBatasBphtbBulan: '2',
-                kesanggupanJatuhTempo: '00 bulan 202..',
+                kesanggupanSisaDp: '',
+                kesanggupanAngsuranMin: '',
+                kesanggupanBiayaKeterangan: '',
+                kesanggupanBphtb: '',
+                kesanggupanBatasBphtbBulan: '',
+                kesanggupanJatuhTempo: '',
                 // SI Notaris Satya (Format F4 Standing Instruction)
                 siPemberiNama: 'Reiza Faisal',
                 siPemberiKtp: '3579032610780002',
@@ -3959,7 +3960,7 @@
                                                         <input type="text" aria-label="Lokasi proyek" value={sinForm.lokasiProyek || ''} onChange={e => updateSinField('lokasiProyek', e.target.value)}
                                                             placeholder="Lokasi / Kecamatan" className="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                                     </div>
-                                                ) : (
+                                                ) : sinActiveTemplate === 'surat_kesanggupan' ? null : (
                                                     <>
                                                         <div className="grid grid-cols-2 gap-2">
                                                             <input
@@ -3992,17 +3993,21 @@
                                                         </datalist>
                                                     </>
                                                 )}
-                                                <div className="grid grid-cols-2 gap-2">
-                                                    <input type="text" value={sinForm.blokUnit} onChange={e => updateSinField('blokUnit', e.target.value)} placeholder={isPerumahanKopTemplate ? 'Kavling (mis. - atau Blok F-2)' : 'Blok / No. Unit (mis. Blok F-2)'} className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                    {sinActiveTemplate === 'spr_bank' ? (
-                                                        <input type="text" value={sinForm.nomorSertifikat} onChange={e => updateSinField('nomorSertifikat', e.target.value)} placeholder="No. SHGB (Opsional)" className="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                    ) : sinActiveTemplate === 'surat_pajak' ? (
-                                                        <input type="text" value={sinForm.noNib} onChange={e => updateSinField('noNib', e.target.value)} placeholder="No NIB (Nomor Identifikasi Bidang)" className="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                    ) : (
-                                                        <input type="text" value={sinForm.tipeLuas} onChange={e => updateSinField('tipeLuas', e.target.value)} placeholder="Tipe / Luas (Tipe 30 / LT 60 m²)" className="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                    )}
-                                                </div>
-                                                {isPerumahanKopTemplate && (
+                                                {sinActiveTemplate === 'surat_kesanggupan' ? (
+                                                    <input type="text" value={sinForm.blokUnit} onChange={e => updateSinField('blokUnit', e.target.value)} placeholder="Kavling / Nomor Unit" className="w-full px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                ) : (
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <input type="text" value={sinForm.blokUnit} onChange={e => updateSinField('blokUnit', e.target.value)} placeholder={isPerumahanKopTemplate ? 'Kavling (mis. - atau Blok F-2)' : 'Blok / No. Unit (mis. Blok F-2)'} className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        {sinActiveTemplate === 'spr_bank' ? (
+                                                            <input type="text" value={sinForm.nomorSertifikat} onChange={e => updateSinField('nomorSertifikat', e.target.value)} placeholder="No. SHGB (Opsional)" className="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        ) : sinActiveTemplate === 'surat_pajak' ? (
+                                                            <input type="text" value={sinForm.noNib} onChange={e => updateSinField('noNib', e.target.value)} placeholder="No NIB (Nomor Identifikasi Bidang)" className="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        ) : (
+                                                            <input type="text" value={sinForm.tipeLuas} onChange={e => updateSinField('tipeLuas', e.target.value)} placeholder="Tipe / Luas (Tipe 30 / LT 60 m²)" className="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        )}
+                                                    </div>
+                                                )}
+                                                {isPerumahanKopTemplate && sinActiveTemplate !== 'surat_kesanggupan' && (
                                                     <div className={`grid ${sinActiveTemplate === 'spr_bank' ? 'grid-cols-3' : 'grid-cols-2'} gap-2`}>
                                                         <input type="text" value={sinForm.typeBangunan} onChange={e => updateSinField('typeBangunan', e.target.value)} placeholder="Luas Bangunan (30 m²)" className="px-2.5 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                                         <input type="text" value={sinForm.luasTanah} onChange={e => updateSinField('luasTanah', e.target.value)} placeholder="Luas Tanah (60 m²)" className="px-2.5 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
@@ -4148,14 +4153,15 @@
                                                         <div className="grid grid-cols-2 gap-2">
                                                             <input type="number" value={sinForm.kesanggupanSisaDp} onChange={e => updateSinField('kesanggupanSisaDp', e.target.value)} placeholder="Sisa kekurangan DP (Rp)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                                             <input type="number" value={sinForm.kesanggupanAngsuranMin} onChange={e => updateSinField('kesanggupanAngsuranMin', e.target.value)} placeholder="Angsuran minimal (Rp)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                            <input type="number" value={sinForm.kesanggupanBphtb} onChange={e => updateSinField('kesanggupanBphtb', e.target.value)} placeholder="BPHTB & balik nama (Rp)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                            <input type="text" value={sinForm.kesanggupanBiayaKeterangan} onChange={e => updateSinField('kesanggupanBiayaKeterangan', e.target.value)} placeholder="Keterangan biaya yang disanggupi" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                            <input type="number" value={sinForm.kesanggupanBphtb} onChange={e => updateSinField('kesanggupanBphtb', e.target.value)} placeholder="Nominal kewajiban (Rp)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                                             <input type="number" value={sinForm.kesanggupanBatasBphtbBulan} onChange={e => updateSinField('kesanggupanBatasBphtbBulan', e.target.value)} placeholder="Batas pelunasan (bulan)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                                         </div>
-                                                        <input type="text" value={sinForm.kesanggupanJatuhTempo} onChange={e => updateSinField('kesanggupanJatuhTempo', e.target.value)} placeholder="Jatuh tempo BPHTB (mis. 00 bulan 202..)" className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.kesanggupanJatuhTempo} onChange={e => updateSinField('kesanggupanJatuhTempo', e.target.value)} placeholder="Jatuh tempo biaya (mis. 00 bulan 202..)" className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                                     </div>
                                                 )}
 
-                                                {(sinActiveTemplate === 'surat_kesanggupan' || isLampiranAkadGroup) && (
+                                                {isLampiranAkadGroup && (
                                                     <div className="space-y-2">
                                                         <div className="grid grid-cols-2 gap-2">
                                                             <input type="text" value={sinForm.nomorSp3k} onChange={e => updateSinField('nomorSp3k', e.target.value)} placeholder="Nomor SP3K / Akad Bank" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
@@ -4191,7 +4197,7 @@
                                                 )}
 
                                                 {/* Penandatangan & Upload TTD */}
-                                                <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                                                {sinActiveTemplate !== 'surat_kesanggupan' && <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                                                     {!isPerumahanKopTemplate && (
                                                         <div className="grid grid-cols-2 gap-2">
                                                             <input type="text" value={sinForm.direkturNama} onChange={e => updateSinField('direkturNama', e.target.value)} placeholder="Nama Direktur Developer" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
@@ -4223,7 +4229,7 @@
                                                     </label>
                                                 )}
                                                 
-                                                </div>
+                                                </div>}
                                             </div>
                                         </>
                                     )}
@@ -4685,8 +4691,8 @@
                                                 </table>
                                                 <p className="mb-0.5">Menyatakan bahwa,</p>
                                                 <ol className="kesanggupan-poin">
-                                                    <li>Saya sanggup melunasi sisa pembayaran kekurangan DP (penambahan kualitas bangunan) Rp {formatAngkaSaja(sinForm.kesanggupanSisaDp)} dengan ketentuan setiap bulan <strong>diwajibkan</strong> masuk angsuran minimal Rp {formatAngkaSaja(sinForm.kesanggupanAngsuranMin)},- dan dilunasi sebelum jatuh tempo <strong>tanggal/bulan/tahun</strong>.</li>
-                                                    <li>Saya sanggup melunasi biaya <strong>pajak BPHTB dan Balik Nama</strong> Rp. {formatAngkaSaja(sinForm.kesanggupanBphtb)},- dan dilunasi maksimal {sinForm.kesanggupanBatasBphtbBulan} bulan setelah akad (jatuh tempo <strong>{sinForm.kesanggupanJatuhTempo}</strong>). Apabila pembayaran <strong>BPHTB dan Balik Nama</strong> tidak sesuai tempo yang berlaku dan terdapat kenaikan pajak di kemudian hari maka saya akan menanggung biaya kenaikan tersebut.</li>
+                                                    <li>Saya sanggup melunasi sisa pembayaran kekurangan DP (penambahan kualitas bangunan) Rp {String(sinForm.kesanggupanSisaDp ?? '').trim() ? formatAngkaSaja(sinForm.kesanggupanSisaDp) : ''} dengan ketentuan setiap bulan <strong>diwajibkan</strong> masuk angsuran minimal Rp {String(sinForm.kesanggupanAngsuranMin ?? '').trim() ? formatAngkaSaja(sinForm.kesanggupanAngsuranMin) : ''},- dan dilunasi sebelum jatuh tempo <strong>tanggal/bulan/tahun</strong>.</li>
+                                                    <li>Saya sanggup melunasi biaya <strong>{sinForm.kesanggupanBiayaKeterangan}</strong> Rp. {String(sinForm.kesanggupanBphtb ?? '').trim() ? formatAngkaSaja(sinForm.kesanggupanBphtb) : ''},- dan dilunasi maksimal {sinForm.kesanggupanBatasBphtbBulan} bulan setelah akad (jatuh tempo <strong>{sinForm.kesanggupanJatuhTempo}</strong>). Apabila pembayaran <strong>{sinForm.kesanggupanBiayaKeterangan}</strong> tidak sesuai tempo yang berlaku dan terdapat kenaikan pajak di kemudian hari maka saya akan menanggung biaya kenaikan tersebut.</li>
                                                     <li>Jika saya melakukan keterlambatan pembayaran angsuran, maka akan saya bayar double di bulan berikutnya maksimal 2 bulan berturut-turut serta saya wajib melakukan konfirmasi kepada administrasi (jatuh tempo pembayaran setiap bulan maksimal di tanggal 20) terkait pembayaran dan bukti bayar.</li>
                                                     <li>Semua sisa tanggungan pada poin di atas wajib saya lunasi apabila ingin melakukan renovasi unit (selain wilayah dapur) sesuai dengan unit standar yang tertera di surat pemesanan rumah.</li>
                                                     <li>Apabila saya melanggar kesepakatan tersebut, setelah musyawarah dan tidak ada itikad baik untuk menyelesaikan kewajiban, maka saya selaku <strong>{sinForm.namaKonsumen || 'Nama Tertera'}</strong> bersedia dikenai sanksi berupa rumah disegel, air dicabut, dan fasilitas unit diputus.</li>
