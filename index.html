@@ -167,7 +167,12 @@
         .lampiran-sbum-id { width: 100%; border-collapse: collapse; margin: 1.5mm 0 4mm; }
         .lampiran-sbum-id td { padding: 0.4mm 0; vertical-align: top; }
         .lampiran-sbum-id td:first-child { width: 30%; }
-        .lampiran-sbum-body { text-align: justify; }
+        .lampiran-sbum-body { text-align: justify; font-family: Arial, Helvetica, sans-serif; font-size: 8.7pt; line-height: 1.22; }
+        .lampiran-sbum-body p { margin: 0 0 2.2mm; }
+        .lampiran-sbum-list { list-style: decimal; padding-left: 6mm; margin: 0 0 1.5mm; }
+        .lampiran-sbum-list li { padding-left: 1mm; margin: 0; text-align: justify; }
+        .lampiran-sbum-body .lampiran-sbum-closing { margin: 0 0 6mm; }
+        @media print { .lampiran-sbum-body { font-size: 8.2pt; line-height: 1.18; } }
         .lampiran-sbum-list { list-style: decimal; padding-left: 5mm; margin: 1mm 0; }
         .lampiran-sbum-list li { padding-left: 0.5mm; margin-bottom: 1mm; }
         .lampiran-sbum-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 8mm; text-align: center; font-size: 8pt; }
@@ -1557,8 +1562,6 @@
                 kesanggupanBphtb: '',
                 kesanggupanBatasBphtbBulan: '',
                 kesanggupanJatuhTempo: '',
-                lampiranMemoNo: '',
-                lampiranMemoDate: '',
                 lampiranPasanganNama: '',
                 lampiranPasanganNik: '',
                 lampiranPasanganTtl: '',
@@ -4051,8 +4054,6 @@
                                                 <div className="hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-3">
                                                     <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Data Pemohon &amp; Persetujuan Lampiran 5.1</h2>
                                                     <div className="grid grid-cols-2 gap-2">
-                                                        <input type="text" value={sinForm.lampiranMemoNo} onChange={e => updateSinField('lampiranMemoNo', e.target.value)} placeholder="Memo MRF No. /MWRF/SM/XII/2025" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                        <input type="date" value={sinForm.lampiranMemoDate} onChange={e => updateSinField('lampiranMemoDate', e.target.value)} aria-label="Tanggal memo MRF" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                                     </div>
                                                     <div className="grid grid-cols-2 gap-2">
                                                         <select value={sinForm.namaProyek} onChange={e => {
@@ -4814,7 +4815,7 @@
                                                 {sinActiveTemplate === 'lampiran_akad_1' && (
                                                     <section className="kertas-lampiran-sbum">
                                                         <div className="lampiran-sbum-meta">
-                                                            <div><p>Lampiran III</p><p>Memo MRF No. {sinForm.lampiranMemoNo} tanggal {sinForm.lampiranMemoDate ? formatDateIndo(sinForm.lampiranMemoDate) : ''}</p></div>
+                                                            <div><p>Lampiran III</p><p>Memo MRF No. &nbsp; /M/MRF/SM/XII/2025 tanggal 30 Desember 2025</p></div>
                                                             <div className="lampiran-sbum-format">Format Internal</div>
                                                         </div>
                                                         <h3 className="lampiran-sbum-title">SURAT PERNYATAAN PERSETUJUAN<br />PENYALURAN BSN KPR SEJAHTERA TA 2026</h3>
@@ -4836,13 +4837,13 @@
                                                         </tbody></table>
                                                         <div className="lampiran-sbum-body">
                                                             <p>Selaku istri/suami* pemohon,</p>
-                                                            <p>Menyatakan dengan sesungguhnya bahwa sehubungan dengan kerja sama penyaluran Subsidi Bantuan Uang Muka Perumahan (SBUM) Tahun 2026 yang masih dalam proses kajian internal Kementerian PKP, maka atas fasilitas Pembiayaan Pemilikan Rumah BSN KPR Sejahtera yang Saya dan istri/suami* ajukan maka Saya dan istri/suami*:</p>
+                                                            <p>Menyatakan dengan sesungguhnya bahwa sehubungan dengan kerja sama penyaluran Subsidi Bantuan Uang Muka Perumahan (SBUM) Tahun 2026 masih dalam proses kajian internal Kementerian PKP, maka atas fasilitas Pembiayaan Pemilikan Rumah BSN KPR Sejahtera yang Saya dan istri/suami* ajukan maka Saya dan istri/suami*:</p>
                                                             <ol className="lampiran-sbum-list">
-                                                                <li>Mengetahui dan menyetujui bahwa penyaluran BSN KPR Sejahtera TA 2026 dimaksud atas pembelian rumah umum tapak pada proyek perumahan <strong>{sinForm.namaProyek}</strong> Blok/No. <strong>{sinForm.blokUnit}</strong> yang dikembangkan oleh <strong>PT. Bangun Cinta Alam</strong> dengan fasilitas SBUM yang akan dibayarkan apabila telah dapat ditagihkan dan sesuai dengan ketentuan pada PKS SBUM TA 2026.</li>
-                                                                <li>Bersedia dilakukan pemblokiran dana sebesar <strong>{formatRupiah(sinForm.lampiran5SbumJumlah)}</strong>,- dan bersedia untuk dilakukan pemindahbukuan atas dana tersebut ke Rekening Developer dengan Nomor Rekening <strong>{sinForm.lampiran5RekeningDev}</strong> atas nama <strong>PT. Bangun Cinta Alam</strong> sebagai pengganti Dana SBUM apabila fasilitas SBUM tidak dapat ditagihkan kepada Satker PPK.</li>
+                                                                <li>Mengetahui dan menyetujui bahwa penyaluran BSN KPR Sejahtera TA 2026 dimaksud atas pembelian rumah umum tapak pada proyek perumahan <strong>{sinForm.namaProyek || 'Lembah Bunder Regency'}</strong> <strong>Blok/No. {sinForm.blokUnit || '-'}</strong> yang dikembangkan oleh <strong>PT. Bangun Cinta Alam</strong> dengan fasilitas SBUM yang akan dibayarkan apabila telah dapat ditagihkan dan sesuai dengan ketentuan pada PKS SBUM TA 2026.</li>
+                                                                <li>Bersedia dilakukan pemblokiran dana sebesar {formatRupiah(sinForm.lampiran5SbumJumlah)} dan bersedia untuk dilakukan pemindah bukuan atas dana tersebut ke Rekening Developer dengan Nomor Rekening: {sinForm.lampiran5RekeningDev} atas nama <strong>PT. Bangun Cinta Alam</strong> sebagai pengganti Dana SBUM apabila fasilitas SBUM tidak dapat ditagihkan kepada Satker PKP.</li>
                                                             </ol>
-                                                            <p>Demikian surat pernyataan ini saya buat dengan sebenar-benarnya tanpa paksaan dari pihak manapun dan apabila di kemudian hari pernyataan saya ini tidak benar, saya bersedia mengembalikan seluruh subsidi yang saya terima.</p>
-                                                            <p className="mt-2">Demikian surat pernyataan ini saya buat dengan sebenar-benarnya tanpa paksaan dari pihak manapun.</p>
+                                                            <p className="lampiran-sbum-closing">Demikian surat pernyataan ini saya buat dengan sebenarnya tanpa paksaan dari pihak manapun dan apabila di kemudian hari pernyataan saya ini tidak benar, saya bersedia mengembalikan seluruh subsidi yang saya terima.</p>
+                                                            <p>Demikian surat pernyataan ini saya buat dengan sebenar-benarnya tanpa paksaan dari pihak manapun.</p>
                                                         </div>
                                                         <div className="lampiran-sbum-signatures print-avoid-break">
                                                             <div><p>Menyetujui,</p><div className="lampiran-sbum-sign-space"></div><p>({sinForm.lampiranPasanganNama || '................................'})</p><p className="italic text-slate-400">Nama Lengkap Suami/Istri*</p></div>
