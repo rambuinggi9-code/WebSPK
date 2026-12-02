@@ -182,6 +182,12 @@
         .lampiran-sbum-sign-space { height: 18mm; display: flex; align-items: center; justify-content: center; }
         .lampiran-sbum-stampbox { border: 1px solid #555; width: 17mm; height: 10mm; display: flex; flex-direction: column; justify-content: center; font-size: 6.5pt; line-height: 1.1; }
         .lampiran-sbum-director { margin: 5mm auto 0; max-width: 50%; text-align: center; font-size: 8pt; }
+        .lampiran-5-2 .lampiran-sbum-title { margin: 5mm 0 6mm; }        .lampiran-5-2 .lampiran-sbum-id { width: 100%; table-layout: fixed; }
+        .lampiran-5-2 .lampiran-sbum-id td:first-child { width: 43mm; padding-right: 0; }
+        .lampiran-5-2 .lampiran-sbum-id td[colspan="2"] { text-align: left !important; padding-left: 0 !important; }
+        .lampiran-5-2-signature { margin: 6mm 0 0 auto; width: 58mm; text-align: center; font-size: 8pt; line-height: 1.15; }
+        .lampiran-5-2-signature > p { margin: 0; }
+        .lampiran-5-2-signature .lampiran-sbum-sign-space { height: 16mm; }
         .lampiran-form-left input, .lampiran-form-left select { text-align: left !important; direction: ltr !important; }
         @media screen { .paper-preview.kertas-lampiran-sbum { padding: 14mm 15mm; } }
         @media print { .kertas-lampiran-sbum { font-size: 8.2pt; line-height: 1.18; } }
@@ -1394,7 +1400,7 @@
                 icon: 'folders',
                 subModules: [
                     { key: 'lampiran_akad_1', code: '5.1', label: 'Lampiran III' },
-                    { key: 'lampiran_akad_2', code: '5.2', label: 'Penyerahan Sertifikat & PBG' },
+                    { key: 'lampiran_akad_2', code: '5.2', label: 'Lampiran IV' },
                     { key: 'lampiran_akad_3', code: '5.3', label: 'Kuasa Dana Retensi (Bestek)' },
                     { key: 'lampiran_akad_4', code: '5.4', label: 'Jaminan Pemeliharaan 90 Hari' }
                 ]
@@ -1573,6 +1579,7 @@
                 lampiranPasanganAlamat: '',
                 lampiran5SbumJumlah: '4000000',
                 lampiran5RekeningDev: '',
+                lampiran5AlamatPerumahan: 'Jl. Wisanggeni, Sidorahayu, Wagir.',
                 lampiran5PimpinanNama: '',
                 lampiran5PimpinanJabatan: '',
                 // SI Notaris Satya (Format F4 Standing Instruction)
@@ -3705,7 +3712,7 @@
                                         </div>
                                     </div>
 
-                                    {sinActiveTemplate !== 'lampiran_akad_1' && <>
+                                    {sinActiveTemplate !== 'lampiran_akad_1' && sinActiveTemplate !== 'lampiran_akad_2' && <>
                                     {/* Kop Surat & Nomor Surat */}
                                     <div className="hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-3">
                                         <div className="flex items-center justify-between">
@@ -3966,7 +3973,7 @@
                                     ) : (
                                         <>
                                             {/* Data Pembeli / Nasabah & Objek Unit */}
-                                            <div className={`hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-2.5 ${sinActiveTemplate === 'lampiran_akad_1' ? 'hidden' : ''}`}>
+                                            <div className={`hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-2.5 ${sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' ? 'hidden' : ''}`}>
                                                 <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Data Konsumen / Pembeli &amp; Unit Properti</h2>
                                                 <div className="grid grid-cols-2 gap-2">
                                                     <input type="text" value={sinForm.namaKonsumen} onChange={e => updateSinField('namaKonsumen', e.target.value)} placeholder="Nama Lengkap Pembeli" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
@@ -4020,7 +4027,7 @@
                                                                 placeholder="Nama Cluster / Perumahan"
                                                                 className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
                                                             />
-                                                            <input type="text" value={sinForm.lokasiProyek} onChange={e => updateSinField('lokasiProyek', e.target.value)} placeholder="Lokasi / Kecamatan" className="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                            <input type="text" value={sinActiveTemplate === 'lampiran_akad_2' ? sinForm.lampiran5AlamatPerumahan : sinForm.lokasiProyek} onChange={e => updateSinField(sinActiveTemplate === 'lampiran_akad_2' ? 'lampiran5AlamatPerumahan' : 'lokasiProyek', e.target.value)} placeholder={sinActiveTemplate === 'lampiran_akad_2' ? 'Alamat Perumahan' : 'Lokasi / Kecamatan'} className="px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                                         </div>
                                                         <datalist id="sin-proyek-list">
                                                             {DAFTAR_PROYEK.map((p, idx) => (
@@ -4104,8 +4111,23 @@
                                                 </div>
                                             )}
 
+                                            {sinActiveTemplate === 'lampiran_akad_2' && (
+                                                <div className="hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-2.5">
+                                                    <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">DATA NASABAH &amp; PENANDATANGAN LAMPIRAN IV</h2>
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <input type="text" value={sinForm.namaKonsumen} onChange={e => updateSinField('namaKonsumen', e.target.value)} placeholder="Nama lengkap nasabah" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.nikKonsumen} onChange={e => updateSinField('nikKonsumen', e.target.value)} placeholder="No. KTP nasabah" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    </div>
+                                                    <input type="text" value={sinForm.lampiran5AlamatPerumahan} onChange={e => updateSinField('lampiran5AlamatPerumahan', e.target.value)} placeholder="Alamat Perumahan" className="w-full text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <input type="text" value={sinForm.tempatSurat} onChange={e => updateSinField('tempatSurat', e.target.value)} placeholder="Kota/Kabupaten" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="date" value={sinForm.tanggalSurat} onChange={e => updateSinField('tanggalSurat', e.target.value)} aria-label="Tanggal pernyataan" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    </div>
+                                                    <input type="text" value={sinForm.lampiran5PimpinanNama} onChange={e => updateSinField('lampiran5PimpinanNama', e.target.value)} placeholder="Nama pembuat pernyataan" className="w-full text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                </div>
+                                            )}
                                             {/* Detail Khusus Sesuai Template Aktif */}
-                                            <div className={`hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-3 ${sinActiveTemplate === 'lampiran_akad_1' ? 'hidden' : ''}`}>
+                                            <div className={`hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-3 ${sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' ? 'hidden' : ''}`}>
                                                 <h2 className="text-xs font-black uppercase tracking-wider text-rose-700 dark:text-rose-300">Detail Khusus Dokumen &amp; Pengesahan</h2>
 
                                                 {sinActiveTemplate === 'spr_bank' && (() => {
@@ -4324,10 +4346,10 @@
                                 {/* Pratinjau Kertas (A4 / F4 Khusus SI Notaris Satya) Untuk Ke-7 Modul Surat.In (7 Col) */}
                                 <div className="lg:col-span-7" ref={previewRef}>
                                     <div
-                                        className={isSuratPajak ? 'paper-preview kertas-surat-pajak text-slate-900' : sinActiveTemplate === 'surat_kesanggupan' ? 'paper-preview kertas-surat-kesanggupan text-slate-900' : sinActiveTemplate === 'lampiran_akad_1' ? 'paper-preview kertas-lampiran-sbum text-slate-900' : 'paper-preview p-6 sm:p-9 text-slate-900'}
+                                        className={isSuratPajak ? 'paper-preview kertas-surat-pajak text-slate-900' : sinActiveTemplate === 'surat_kesanggupan' ? 'paper-preview kertas-surat-kesanggupan text-slate-900' : sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' ? 'paper-preview kertas-lampiran-sbum text-slate-900' : 'paper-preview p-6 sm:p-9 text-slate-900'}
                                         style={isSiNotarisTemplate ? { maxWidth: '215mm', minHeight: '330mm' } : undefined}
                                     >
-                                        {sinActiveTemplate === 'lampiran_akad_1' ? null : isPerumahanKopTemplate ? (
+                                        {(sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2') ? null : isPerumahanKopTemplate ? (
                                             <>
                                                 {/* Kop Surat Perumahan (SPR Bank & Surat Pajak) dengan Garis Tipis & Tebal Seragam */}
                                                 <div className={isSuratPajak ? 'pajak-kop' : 'flex items-center justify-between gap-4 pb-2'}>
@@ -4795,7 +4817,7 @@
                                         {/* 5. TEMPLATE LAMPIRAN AKAD DEVELOPER (4 SUB-MODUL) */}
                                         {isLampiranAkadGroup && (
                                             <div className="space-y-3 text-[9.2pt] leading-relaxed">
-                                                {sinActiveTemplate !== 'lampiran_akad_1' && <>
+                                                {sinActiveTemplate !== 'lampiran_akad_1' && sinActiveTemplate !== 'lampiran_akad_2' && <>
                                                 <div className="text-center mb-3">
                                                     <p className="text-[8.5pt] font-bold uppercase tracking-wider text-slate-600">LAMPIRAN AKAD KREDIT DEVELOPER — {sinForm.namaBank}</p>
                                                     <h3 className="text-[11.5pt] font-black underline uppercase">
@@ -4859,16 +4881,32 @@
                                                 )}
 
                                                 {sinActiveTemplate === 'lampiran_akad_2' && (
-                                                    <div className="space-y-2 text-[9pt] text-justify">
-                                                        <p>Dengan ini <strong>{sinForm.instansiName}</strong> menyatakan bahwa dokumen legalitas objek agunan kredit dengan rincian berikut:</p>
-                                                        <div className="p-3 border border-slate-400 rounded bg-slate-50 space-y-1">
-                                                            <p>1. Nomor Sertifikat Tanah : <strong>{sinForm.nomorSertifikat}</strong></p>
-                                                            <p>2. Nomor PBG / IMB : <strong>{sinForm.nomorPbg}</strong></p>
-                                                            <p>3. NOP PBB Tahun Berjalan : <strong>{sinForm.nopPbb}</strong></p>
-                                                            <p>4. Estimasi Selesai Pemecahan/Balik Nama : <strong>{sinForm.estimasiSertifikat}</strong></p>
+                                                    <section className="kertas-lampiran-sbum lampiran-5-2">
+                                                        <div className="lampiran-sbum-meta">
+                                                            <div><p>Lampiran IV</p><p>Memo MRF No. &nbsp; /M/MRF/SM/XII/2025 tanggal 30 Desember 2025</p><p>/nb /nb</p></div>
+                                                            <div className="lampiran-sbum-format">Format Internal</div>
                                                         </div>
-                                                        <p>Telah diserahkan kepada Notaris/PPAT rekanan Bank untuk dilakukan proses pemecahan, balik nama ke atas nama Debitur, serta pemasangan Hak Tanggungan untuk kepentingan <strong>{sinForm.namaBank}</strong>.</p>
-                                                    </div>
+                                                        <h3 className="lampiran-sbum-title">SURAT PERNYATAAN DEVELOPER</h3>
+                                                        <p>Yang bertanda tangan di bawah ini:</p>
+                                                        <table className="lampiran-sbum-id"><tbody>
+                                                            <tr><td>Nama Lengkap</td><td colSpan="2">: Reiza Faisal</td></tr>
+                                                            <tr><td>No. KTP</td><td colSpan="2">: 3579032610780002</td></tr>
+                                                            <tr><td>Jabatan</td><td colSpan="2">: Direktur</td></tr>
+                                                            <tr><td>Nama Developer</td><td colSpan="2">: PT. Bangun Cinta Alam</td></tr>
+                                                            <tr><td>Alamat</td><td colSpan="2">: Perum. Puri Firdaus Blok J No.1 Junrejo, Kota Batu.</td></tr>
+                                                        </tbody></table>
+                                                        <p>Dengan ini menyatakan bahwa nasabah,</p>
+                                                        <table className="lampiran-sbum-id"><tbody>
+                                                            <tr><td>Nama Lengkap</td><td colSpan="2">: {sinForm.namaKonsumen}</td></tr>
+                                                            <tr><td>No. KTP</td><td colSpan="2">: {sinForm.nikKonsumen}</td></tr>
+                                                            <tr><td>Alamat Perumahan</td><td colSpan="2">: {sinForm.lampiran5AlamatPerumahan || 'Jl. Wisanggeni, Sidorahayu, Wagir.'}</td></tr>
+                                                        </tbody></table>
+                                                        <div className="lampiran-sbum-body">
+                                                            <p>Melaksanakan akad KPR di Bank BSN dengan kondisi saat ini fasilitas SBUM akan dibayarkan apabila telah dapat ditagihkan dan sesuai dengan ketentuan pada PKS SBUM TA 2026. Sehubungan dengan hal tersebut kami menyatakan tidak akan mengaitkan pembayaran SBUM nasabah dimaksud kepada Bank BSN.</p>
+                                                            <p>Demikian surat pernyataan ini dibuat dengan sebenar-benarnya tanpa paksaan dari pihak manapun.</p>
+                                                        </div>
+                                                        <div className="lampiran-5-2-signature"><p>{sinForm.tempatSurat || 'Malang'},</p><p className="italic text-slate-400">Kota/Kabupaten, tanggal bulan tahun</p><p>Yang Menyatakan,</p><div className="lampiran-sbum-sign-space"><div className="lampiran-sbum-stampbox"><span>Materai</span><span>Rp. 10.000,-</span></div></div><p>({sinForm.lampiran5PimpinanNama || '................................................'})</p><p className="italic text-slate-400">Nama Lengkap Pembuat Pernyataan<br />dan Stempel Developer</p></div>
+                                                    </section>
                                                 )}
 
                                                 {sinActiveTemplate === 'lampiran_akad_3' && (
@@ -4889,7 +4927,7 @@
                                                     </div>
                                                 )}
 
-                                                {sinActiveTemplate !== 'lampiran_akad_1' && <div className="print-avoid-break pt-4">
+                                                {sinActiveTemplate !== 'lampiran_akad_1' && sinActiveTemplate !== 'lampiran_akad_2' && <div className="print-avoid-break pt-4">
                                                     <p className="text-right text-[9pt] mb-2">{sinForm.tempatSurat}, {formatDateIndo(sinForm.tanggalSurat)}</p>
                                                     <div className="grid grid-cols-2 print-cols-2 gap-6 text-center text-[9pt]">
                                                         <div>
