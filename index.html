@@ -164,12 +164,12 @@
         .lampiran-sbum-meta { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2mm; font-size: 8pt; }
         .lampiran-sbum-format { border: 1px solid #555; padding: 1.5mm 6mm; min-width: 32mm; text-align: center; font-style: italic; }
         .lampiran-sbum-title { text-align: center; text-decoration: underline; font-weight: 700; margin: 9mm 0 6mm; font-size: 9.5pt; line-height: 1.2; }
-        .lampiran-sbum-id { width: auto; table-layout: auto; border-collapse: collapse; margin: 1.5mm 0 4mm; text-align: left !important; }
+        .lampiran-sbum-id { width: auto; border-collapse: collapse; margin: 1.5mm 0 4mm; text-align: left !important; }
         .lampiran-sbum-id td { text-align: left !important; }
         .lampiran-sbum-id td { padding: 0.4mm 0; vertical-align: top; }
-        .lampiran-sbum-id td:first-child { width: 44mm; white-space: nowrap; }
-        .lampiran-sbum-id td:nth-child(2) { width: 4mm; padding-right: 1mm; }
-        .lampiran-sbum-id td:last-child { width: auto; text-align: left !important; }
+        .lampiran-sbum-id td:first-child { white-space: nowrap; padding-right: 1mm; }
+        .lampiran-sbum-id td:nth-child(2) { white-space: nowrap; padding: 0 1mm 0 0; }
+        .lampiran-sbum-id td:last-child { text-align: left !important; padding-left: 0 !important; }
         .lampiran-sbum-body { text-align: justify; font-family: Arial, Helvetica, sans-serif; font-size: 8.7pt; line-height: 1.22; }
         .lampiran-sbum-body p { margin: 0 0 2.2mm; }
         .lampiran-sbum-list { list-style: decimal; padding-left: 6mm; margin: 0 0 1.5mm; }
@@ -4567,7 +4567,7 @@
                                                     </colgroup>
                                                     <tbody>
                                                         <tr><td>Nama</td><td>:</td><td colSpan="3">{sinForm.namaKonsumen}</td></tr>
-                                                        <tr><td>NO. KTP</td><td>:</td><td>{sinForm.nikKonsumen}</td><td>Pekerjaan :</td><td>{sinForm.pekerjaanKonsumen}</td></tr>
+                                                        <tr><td>NO. KTP</td><td colSpan="2">: {sinForm.nikKonsumen}</td><td>Pekerjaan :</td><td>{sinForm.pekerjaanKonsumen}</td></tr>
                                                         <tr><td>Alamat</td><td>:</td><td colSpan="3">{sinForm.alamatKonsumen}</td></tr>
                                                     </tbody>
                                                 </table>
@@ -4769,7 +4769,7 @@
                                                     </colgroup>
                                                     <tbody>
                                                         <tr><td>Nama</td><td>:</td><td colSpan="3">{sinForm.namaKonsumen}</td></tr>
-                                                        <tr><td>NO. KTP</td><td>:</td><td>{sinForm.nikKonsumen}</td><td>Pekerjaan :</td><td>{sinForm.pekerjaanKonsumen}</td></tr>
+                                                        <tr><td>NO. KTP</td><td colSpan="2">: {sinForm.nikKonsumen}</td><td>Pekerjaan :</td><td>{sinForm.pekerjaanKonsumen}</td></tr>
                                                         <tr><td>Alamat</td><td>:</td><td colSpan="3">{sinForm.alamatKonsumen}</td></tr>
                                                         <tr><td>Nomor Tlp</td><td>:</td><td colSpan="3">{sinForm.hpKonsumen}</td></tr>
                                                         <tr><td>Kavling</td><td>:</td><td colSpan="3">{sinForm.blokUnit}</td></tr>
@@ -4825,19 +4825,19 @@
                                                         <h3 className="lampiran-sbum-title">SURAT PERNYATAAN PERSETUJUAN<br />PENYALURAN BSN KPR SEJAHTERA TA 2026</h3>
                                                         <p>Yang bertanda tangan di bawah ini:</p>
                                                         <table className="lampiran-sbum-id"><tbody>
-                                                            <tr><td>Nama Lengkap</td><td>:</td><td>{sinForm.lampiranPasanganNama}</td></tr>
-                                                            <tr><td>No. KTP</td><td>:</td><td>{sinForm.lampiranPasanganNik}</td></tr>
-                                                            <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>{sinForm.lampiranPasanganTtl}</td></tr>
-                                                            <tr><td>Pekerjaan</td><td>:</td><td>{sinForm.lampiranPasanganPekerjaan}</td></tr>
-                                                            <tr><td>Alamat</td><td>:</td><td>{sinForm.lampiranPasanganAlamat}</td></tr>
+                                                            <tr><td>Nama Lengkap</td><td colSpan="2">: {sinForm.lampiranPasanganNama}</td></tr>
+                                                            <tr><td>No. KTP</td><td colSpan="2">: {sinForm.lampiranPasanganNik}</td></tr>
+                                                            <tr><td>Tempat, Tanggal Lahir</td><td colSpan="2">: {sinForm.lampiranPasanganTtl}</td></tr>
+                                                            <tr><td>Pekerjaan</td><td colSpan="2">: {sinForm.lampiranPasanganPekerjaan}</td></tr>
+                                                            <tr><td>Alamat</td><td colSpan="2">: {sinForm.lampiranPasanganAlamat}</td></tr>
                                                         </tbody></table>
                                                         <p>Selaku pemohon,</p>
                                                         <table className="lampiran-sbum-id"><tbody>
-                                                            <tr><td>Nama Lengkap</td><td>:</td><td>{sinForm.namaKonsumen}</td></tr>
-                                                            <tr><td>No. KTP</td><td>:</td><td>{sinForm.nikKonsumen}</td></tr>
-                                                            <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>{sinForm.ttlKonsumen}</td></tr>
-                                                            <tr><td>Pekerjaan</td><td>:</td><td>{sinForm.pekerjaanKonsumen}</td></tr>
-                                                            <tr><td>Alamat</td><td>:</td><td>{sinForm.alamatKonsumen}</td></tr>
+                                                            <tr><td>Nama Lengkap</td><td colSpan="2">: {sinForm.namaKonsumen}</td></tr>
+                                                            <tr><td>No. KTP</td><td colSpan="2">: {sinForm.nikKonsumen}</td></tr>
+                                                            <tr><td>Tempat, Tanggal Lahir</td><td colSpan="2">: {sinForm.ttlKonsumen}</td></tr>
+                                                            <tr><td>Pekerjaan</td><td colSpan="2">: {sinForm.pekerjaanKonsumen}</td></tr>
+                                                            <tr><td>Alamat</td><td colSpan="2">: {sinForm.alamatKonsumen}</td></tr>
                                                         </tbody></table>
                                                         <div className="lampiran-sbum-body">
                                                             <p>Selaku istri/suami* pemohon,</p>
