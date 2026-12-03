@@ -210,6 +210,41 @@
         .lampiran-5-4-signatures .lampiran-5-4-stamp-gap { height: 8mm; }
         .lampiran-5-4-signatures .lampiran-5-4-name-gap { height: 19mm; }
         .lampiran-5-4-signatures .lampiran-sbum-stampbox { margin: 0 auto; }
+        .kertas-tunduk { font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 8.5pt; line-height: 1.18; }
+        .tunduk-page { box-sizing: border-box; position: relative; min-height: 297mm; padding: 14mm 17mm 16mm; }
+        .tunduk-page + .tunduk-page { margin-top: 8mm; }
+        .tunduk-watermark { position: absolute; z-index: 0; top: 50%; left: 50%; width: 72%; max-height: 72%; object-fit: contain; transform: translate(-50%, -50%); opacity: 0.09; pointer-events: none; }
+        .tunduk-page > :not(.tunduk-watermark) { position: relative; z-index: 1; }
+        .tunduk-content { position: relative; z-index: 1; min-height: 267mm; }
+        .tunduk-title { margin: 0 0 8mm; text-align: center; font-size: 11pt; font-weight: 700; line-height: 1.2; text-transform: uppercase; text-decoration: underline; }
+        .tunduk-identity { width: 100%; border-collapse: collapse; margin: 0 0 7mm; }
+        .tunduk-identity td { padding: 0.2mm 0; vertical-align: top; }
+        .tunduk-identity td:first-child { width: 48mm; }
+        .tunduk-identity td:nth-child(2) { width: 4mm; }
+        .tunduk-list { list-style-type: decimal !important; list-style-position: outside; margin: 1.5mm 0 3mm; padding-left: 6mm; text-align: justify; }
+        .tunduk-list li { padding-left: 1mm; margin: 0 0 1mm; }
+        .tunduk-section-title { margin: 4mm 0 1.5mm; font-weight: 700; }
+        .tunduk-page-footer { position: absolute; z-index: 2; right: 17mm; bottom: 8mm; font-size: 8pt; }
+        .tunduk-signature { margin: 8mm 0 0 auto; width: 58mm; text-align: center; line-height: 1.3; }
+        .tunduk-signature-line { margin-top: 16mm; }
+        .kertas-bast-bjs { box-sizing: border-box; width: 210mm; min-height: 297mm; padding: 14mm 17mm; font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 8.5pt; line-height: 1.18; }
+        .bast-bjs-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6mm; }
+        .bast-bjs-internal { border: 1px solid #222; padding: 2mm 8mm; font-style: italic; text-align: center; white-space: nowrap; }
+        .bast-bjs-title { margin: 0; text-align: center; font-size: 10pt; font-weight: 700; text-decoration: underline; line-height: 1.2; }
+        .bast-bjs-number { margin: 1mm 0 5mm; text-align: center; }
+        .bast-bjs-identity { border-collapse: collapse; table-layout: fixed; width: 100%; margin: 1mm 0 3mm; }
+        .bast-bjs-identity td { padding: 0.3mm 0; vertical-align: top; }
+        .bast-bjs-identity td:first-child { width: 44mm; }
+        .bast-bjs-identity td:nth-child(2) { width: 4mm; }
+        .bast-bjs-property td:first-child { width: 49mm; }
+        .bast-bjs-list { margin: 1mm 0 4mm 0; padding-left: 8mm; }
+        .bast-bjs-list li { padding-left: 1mm; }
+        .bast-bjs-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin-top: 7mm; text-align: center; }
+        .bast-bjs-signature-space { height: 28mm; display: flex; align-items: center; justify-content: center; }
+        .bast-bjs-signature-space img { max-width: 58mm; max-height: 24mm; object-fit: contain; }
+        @media print { .kertas-bast-bjs { width: 210mm; min-height: 297mm; padding: 14mm 17mm; font-size: 8.3pt; } }
+        @media screen { .paper-preview.kertas-tunduk { padding: 0; } }
+        @media print { .kertas-tunduk { font-size: 8.2pt; line-height: 1.15; } .tunduk-page { min-height: 297mm; padding: 14mm 17mm 16mm; } .tunduk-page + .tunduk-page { margin-top: 0; break-before: page; page-break-before: always; } }
         .lampiran-5-3-note { position: absolute; left: 0; bottom: 0; font-size: 7.5pt; }
         .lampiran-5-2 .lampiran-sbum-id { width: 100%; table-layout: fixed; }
         .lampiran-5-2 .lampiran-sbum-id td:first-child { width: 43mm; padding-right: 0; }
@@ -1544,7 +1579,7 @@
                 surat_tunduk_aturan: '006/SPTA/BCA/XI/2026',
                 bast_jatim_syariah: '007/BAST-BJS/BCA/XI/2026'
             };
-            return {
+            const formDefaults = {
                 instansiName: 'PT. BANGUN CINTA ALAM',
                 instansiAddress: isPerumahanKop
                     ? 'JL. Wisanggeni, Dusun Bunder, Desa Sidorahayu\nKecamatan Wagir, Kab. Malang\nEmail : pt.banguncintaalam@gmail.com'
@@ -1661,11 +1696,29 @@
                 masaPemeliharaan: '90 (sembilan puluh)',
                 nomorPbg: 'SK-PBG-3507-2026-001',
                 estimasiSertifikat: '6 (enam) bulan sejak Akad Kredit',
+                tundukLogoBackground: null,
                 // BAST Bank Jatim Syariah
                 idPelangganPln: '',
                 jumlahKunci: '2 (dua) set lengkap (Pintu Utama, Kamar, KM/WC & Jendela)',
                 pejabatBankNama: 'Pimpinan / Legal KPR Syariah',
                 pejabatBankJabatan: 'PT Bank Jatim Tbk - Unit Usaha Syariah',
+                bastNomorUrut: '',
+                bastKodeProyek: '',
+                bastBulanRomawi: '',
+                bastTahun: '',
+                bastPpjbNomor: '',
+                bastPpjbTanggal: '',
+                bastTanggalSerahTerima: '',
+                bastNamaPengembang: '',
+                bastPembeliNama: '',
+                bastPembeliNik: '',
+                bastPembeliAlamat: '',
+                bastPembeliTelepon: '',
+                bastNamaPerumahan: '',
+                bastNoRumah: '',
+                bastLuasTanahBangunan: '',
+                bastAlamatPerumahan: '',
+                bastWilayah: '',
                 // Pengesahan Developer
                 direkturNama: 'Reiza Faisal',
                 direkturJabatan: 'Direktur Utama',
@@ -1673,6 +1726,64 @@
                 devSignatureImage: null,
                 konsumenSignatureImage: null
             };
+            Object.keys(formDefaults).forEach(key => {
+                if (typeof formDefaults[key] === 'string' && key !== 'instansiAddressAlign') formDefaults[key] = '';
+            });
+            formDefaults.siTampilkanMaterai = false;
+            if (tplKey === 'lampiran_akad_1') {
+                Object.assign(formDefaults, {
+                    namaProyek: 'Lembah Bunder Regency',
+                    blokUnit: '-',
+                    tempatSurat: 'Malang',
+                    lampiran5SbumJumlah: '4000000'
+                });
+            } else if (tplKey === 'lampiran_akad_2') {
+                Object.assign(formDefaults, {
+                    lampiran5AlamatPerumahan: 'Jl. Wisanggeni, Sidorahayu, Wagir.',
+                    tempatSurat: 'Malang'
+                });
+            } else if (tplKey === 'lampiran_akad_3') {
+                Object.assign(formDefaults, {
+                    lampiran9NomorUrut: '269',
+                    lampiran9KodeProyek: 'LBR',
+                    lampiran9BulanRomawi: 'VIII',
+                    lampiran9Tahun: '2026',
+                    namaProyek: 'Lembah Bunder Regency',
+                    blokUnit: '-',
+                    lampiran5AlamatPerumahan: 'Jl. Wisanggeni, Sidorahayu, Wagir.',
+                    lampiran9KotaKabupaten: 'Kab. Malang'
+                });
+            } else if (tplKey === 'lampiran_akad_4') {
+                Object.assign(formDefaults, {
+                    lampiran14HargaRumah: '158900000',
+                    lampiran14UangMukaDibayar: '2440000',
+                    lampiran14KekuranganUangMuka: '4660000',
+                    lampiran14Nama: 'Reiza Faisal',
+                    lampiran14AlamatRumah: 'Jl. Wisanggeni, Sidorahayu, Wagir, Kab. Malang',
+                    lampiran14BankPelaksana: 'BSN',
+                    tempatSurat: 'Malang'
+                });
+            } else if (tplKey === 'surat_tunduk_aturan') {
+                Object.assign(formDefaults, {
+                    namaProyek: 'LEMBAH BUNDER REGENCY',
+                    blokUnit: '–',
+                    tempatSurat: 'Malang',
+                    tundukNomorSkpr: '',
+                    tundukBulanRomawi: '',
+                    tundukTahun: '2026'
+                });
+            } else if (tplKey === 'bast_jatim_syariah') {
+                Object.assign(formDefaults, {
+                    bastKodeProyek: 'LBR',
+                    bastTahun: '2026',
+                    bastNamaPerumahan: 'Lembah Bunder Regency',
+                    bastNoRumah: '-',
+                    bastLuasTanahBangunan: '60/30',
+                    bastAlamatPerumahan: 'Jl. Wisanggeni, Sidorahayu, Wagir',
+                    bastWilayah: 'Kab Malang'
+                });
+            }
+            return formDefaults;
         };
 
         const sanitizeSuratInDoc = (doc, idx = 0) => {
@@ -2828,33 +2939,7 @@
                 setSinActiveId(null);
                 setSinManualNomor(false);
                 setSinActiveTemplate(tplKey);
-                const fresh = getDefaultSinForm(tplKey);
-                const isPerumahanKop = tplKey === 'spr_bank' || tplKey === 'surat_pajak' || tplKey === 'surat_kesanggupan';
-                setSinForm(prev => {
-                    const activeProyek = prev.namaProyek || fresh.namaProyek;
-                    const foundKop = DAFTAR_KOP_PERUMAHAN.find(p => p.nama.toLowerCase() === activeProyek.trim().toLowerCase());
-                    return {
-                        ...fresh,
-                        logoKiri: prev.logoKiri,
-                        logoKanan: prev.logoKanan,
-                        namaProyek: activeProyek,
-                        lokasiProyek: foundKop ? foundKop.lokasi : (prev.lokasiProyek || fresh.lokasiProyek),
-                        instansiAddress: tplKey === 'surat_pajak'
-                            ? (cariProyekPajak(activeProyek)?.alamatKop || prev.lokasiProyek || '')
-                            : isPerumahanKop
-                            ? (foundKop ? foundKop.alamatKop : fresh.instansiAddress)
-                            : fresh.instansiAddress,
-                        instansiAddressAlign: isPerumahanKop ? 'right' : 'center',
-                        blokUnit: isPerumahanKop ? '-' : (prev.blokUnit && prev.blokUnit !== '-' ? prev.blokUnit : fresh.blokUnit),
-                        noNib: prev.noNib || '',
-                        namaKonsumen: prev.namaKonsumen,
-                        nikKonsumen: prev.nikKonsumen,
-                        pekerjaanKonsumen: prev.pekerjaanKonsumen,
-                        hpKonsumen: prev.hpKonsumen,
-                        alamatKonsumen: prev.alamatKonsumen,
-                        devSignatureImage: prev.devSignatureImage
-                    };
-                });
+                setSinForm(getDefaultSinForm(tplKey));
             };
 
             const handleResetSin = () => {
@@ -3651,6 +3736,9 @@
                         {isSiNotarisTemplate && (
                             <style>{`@media print { @page { size: 215mm 330mm; margin: 12mm 14mm; } }`}</style>
                         )}
+                        {sinActiveTemplate === 'surat_tunduk_aturan' && (
+                            <style>{`@media print { @page { size: A4; margin: 0; } }`}</style>
+                        )}
                         {renderGlobalOverlays()}
                         {renderModuleHeader({
                             modNum: '05',
@@ -3756,7 +3844,7 @@
                                         </div>
                                     </div>
 
-                                    {sinActiveTemplate !== 'lampiran_akad_1' && sinActiveTemplate !== 'lampiran_akad_2' && sinActiveTemplate !== 'lampiran_akad_3' && sinActiveTemplate !== 'lampiran_akad_4' && <>
+                                    {sinActiveTemplate !== 'lampiran_akad_1' && sinActiveTemplate !== 'lampiran_akad_2' && sinActiveTemplate !== 'lampiran_akad_3' && sinActiveTemplate !== 'lampiran_akad_4' && sinActiveTemplate !== 'surat_tunduk_aturan' && sinActiveTemplate !== 'bast_jatim_syariah' && <>
                                     {/* Kop Surat & Nomor Surat */}
                                     <div className="hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-3">
                                         <div className="flex items-center justify-between">
@@ -4017,7 +4105,7 @@
                                     ) : (
                                         <>
                                             {/* Data Pembeli / Nasabah & Objek Unit */}
-                                            <div className={`hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-2.5 ${sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' || sinActiveTemplate === 'lampiran_akad_3' || sinActiveTemplate === 'lampiran_akad_4' ? 'hidden' : ''}`}>
+                                            <div className={`hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-2.5 ${sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' || sinActiveTemplate === 'lampiran_akad_3' || sinActiveTemplate === 'lampiran_akad_4' || sinActiveTemplate === 'surat_tunduk_aturan' || sinActiveTemplate === 'bast_jatim_syariah' ? 'hidden' : ''}`}>
                                                 <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Data Konsumen / Pembeli &amp; Unit Properti</h2>
                                                 <div className="grid grid-cols-2 gap-2">
                                                     <input type="text" value={sinForm.namaKonsumen} onChange={e => updateSinField('namaKonsumen', e.target.value)} placeholder="Nama Lengkap Pembeli" className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
@@ -4105,6 +4193,72 @@
                                                 )}
                                             </div>
 
+                                            {sinActiveTemplate === 'surat_tunduk_aturan' && (
+                                                <div className="hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-2.5">
+                                                    <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">DATA PEMESAN &amp; SURAT TUNDUK ATURAN</h2>
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <input type="text" value={sinForm.namaKonsumen} onChange={e => updateSinField('namaKonsumen', e.target.value)} placeholder="Nama pemesan" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.nikKonsumen} onChange={e => updateSinField('nikKonsumen', e.target.value)} placeholder="NIK" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    </div>
+                                                    <input type="text" value={sinForm.alamatKonsumen} onChange={e => updateSinField('alamatKonsumen', e.target.value)} placeholder="Alamat pemesan" className="w-full text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <input type="text" value={sinForm.namaProyek} onChange={e => updateSinField('namaProyek', e.target.value)} placeholder="Lokasi perumahan" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.blokUnit} onChange={e => updateSinField('blokUnit', e.target.value)} placeholder="Kavling / blok" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    </div>
+                                                    <p className="text-[10px] font-bold text-slate-500">Nomor SKPR: isi nomor, bulan Romawi, dan tahun.</p>
+                                                    <div className="grid grid-cols-3 gap-2">
+                                                        <input type="text" value={sinForm.tundukNomorSkpr} onChange={e => updateSinField('tundukNomorSkpr', e.target.value)} placeholder="Nomor SKPR" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.tundukBulanRomawi} onChange={e => updateSinField('tundukBulanRomawi', e.target.value.toUpperCase())} placeholder="Bulan Romawi" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="number" value={sinForm.tundukTahun} onChange={e => updateSinField('tundukTahun', e.target.value)} placeholder="Tahun" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    </div>
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <input type="text" value={sinForm.tempatSurat} onChange={e => updateSinField('tempatSurat', e.target.value)} placeholder="Kota penandatanganan" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <div className="relative flex items-center justify-between px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer"><span>{sinForm.tanggalSurat ? formatDateIndo(sinForm.tanggalSurat) : 'Klik untuk memilih tanggal'}</span><svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><input type="date" value={sinForm.tanggalSurat} onChange={e => updateSinField('tanggalSurat', e.target.value)} onClick={e => e.currentTarget.showPicker?.()} aria-label="Pilih tanggal surat" title="Klik untuk membuka kalender" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" /></div>
+                                                    </div>
+                                                    <div className="flex items-center gap-2 pt-1">
+                                                        <label className="inline-flex cursor-pointer items-center rounded-lg bg-rose-50 px-3 py-1.5 text-[10px] font-bold text-rose-700">{sinForm.tundukLogoBackground ? 'Ganti Logo Background' : 'Upload Logo Background'}<input type="file" accept="image/*" className="hidden" onChange={async e => { if (e.target.files?.[0]) updateSinField('tundukLogoBackground', await compressImageFile(e.target.files[0], 1000, 1000)); e.target.value = ''; }} /></label>
+                                                        {sinForm.tundukLogoBackground && <button type="button" onClick={() => updateSinField('tundukLogoBackground', null)} className="rounded bg-slate-100 px-2 py-1 text-[10px] font-bold text-rose-600">Hapus</button>}
+                                                        <span className="text-[10px] text-slate-500">Logo tampil tipis di latar kedua halaman.</span>
+                                                    </div>
+                                                </div>
+                                            )}
+                                            {sinActiveTemplate === 'bast_jatim_syariah' && (
+                                                <div className="hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-3">
+                                                    <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Data BAST Bank Jatim Syariah — Lampiran IX</h2>
+                                                    <p className="text-[10px] font-bold text-slate-500">Nomor BAST: isi nomor urut, kode proyek, bulan Romawi, dan tahun. Tanggal dipilih lewat kalender.</p>
+                                                    <div className="grid grid-cols-4 gap-2">
+                                                        <input type="text" value={sinForm.bastNomorUrut} onChange={e => updateSinField('bastNomorUrut', e.target.value)} placeholder="Nomor urut" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.bastKodeProyek} onChange={e => updateSinField('bastKodeProyek', e.target.value.toUpperCase())} placeholder="Kode proyek" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.bastBulanRomawi} onChange={e => updateSinField('bastBulanRomawi', e.target.value.toUpperCase())} placeholder="Bulan Romawi" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="number" value={sinForm.bastTahun} onChange={e => updateSinField('bastTahun', e.target.value)} placeholder="Tahun" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    </div>
+                                                    <input type="text" value={sinForm.bastNamaPengembang} onChange={e => updateSinField('bastNamaPengembang', e.target.value)} placeholder="Nama Pengembang (untuk diisi pada surat)" className="w-full text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <input type="text" value={sinForm.bastPpjbNomor} onChange={e => updateSinField('bastPpjbNomor', e.target.value)} placeholder="Nomor PPJB/AJB" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <label className="relative flex items-center justify-between px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer"><span>{sinForm.bastPpjbTanggal ? formatDateIndo(sinForm.bastPpjbTanggal) : 'Tanggal PPJB/AJB — klik untuk memilih'}</span><svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><input type="date" value={sinForm.bastPpjbTanggal} onChange={e => updateSinField('bastPpjbTanggal', e.target.value)} onClick={e => e.currentTarget.showPicker?.()} aria-label="Tanggal PPJB atau AJB" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" /></label>
+                                                    </div>
+                                                    <label className="relative flex items-center justify-between px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer"><span>{sinForm.bastTanggalSerahTerima ? formatDateIndo(sinForm.bastTanggalSerahTerima) : 'Tanggal serah terima — klik untuk memilih'}</span><svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><input type="date" value={sinForm.bastTanggalSerahTerima} onChange={e => updateSinField('bastTanggalSerahTerima', e.target.value)} onClick={e => e.currentTarget.showPicker?.()} aria-label="Tanggal serah terima" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" /></label>
+                                                    <h3 className="pt-1 text-[10px] font-black uppercase tracking-wide text-rose-700">Data Pihak Kedua / Pembeli</h3>
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <input type="text" value={sinForm.bastPembeliNama} onChange={e => updateSinField('bastPembeliNama', e.target.value)} placeholder="Nama pembeli" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.bastPembeliNik} onChange={e => updateSinField('bastPembeliNik', e.target.value)} placeholder="NIK" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.bastPembeliAlamat} onChange={e => updateSinField('bastPembeliAlamat', e.target.value)} placeholder="Alamat pembeli" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.bastPembeliTelepon} onChange={e => updateSinField('bastPembeliTelepon', e.target.value)} placeholder="Nomor telepon / HP" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    </div>
+                                                    <h3 className="pt-1 text-[10px] font-black uppercase tracking-wide text-rose-700">Data Obyek Serah Terima</h3>
+                                                    <div className="grid grid-cols-2 gap-2">
+                                                        <input type="text" value={sinForm.bastNamaPerumahan} onChange={e => updateSinField('bastNamaPerumahan', e.target.value)} placeholder="Nama perumahan" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.bastNoRumah} onChange={e => updateSinField('bastNoRumah', e.target.value)} placeholder="Nomor rumah" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.bastLuasTanahBangunan} onChange={e => updateSinField('bastLuasTanahBangunan', e.target.value)} placeholder="Luas tanah / bangunan (mis. 60/30)" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        <input type="text" value={sinForm.bastWilayah} onChange={e => updateSinField('bastWilayah', e.target.value)} placeholder="Kota/Kabupaten/Provinsi" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    </div>
+                                                    <input type="text" value={sinForm.bastAlamatPerumahan} onChange={e => updateSinField('bastAlamatPerumahan', e.target.value)} placeholder="Alamat perumahan" className="w-full text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                    <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+                                                        <span className="text-[10px] font-bold">TTD / Stempel Pihak Pertama</span>
+                                                        <div className="flex items-center gap-1"><label className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold cursor-pointer">Upload TTD<input type="file" accept="image/*" className="hidden" onChange={async e => { if (e.target.files?.[0]) updateSinField('devSignatureImage', await compressImageFile(e.target.files[0], 600, 340)); }} /></label>{sinForm.devSignatureImage && <button type="button" onClick={() => updateSinField('devSignatureImage', null)} className="px-2 py-1 rounded-lg bg-slate-100 text-rose-600 text-[10px] font-bold">Hapus</button>}</div>
+                                                    </div>
+                                                </div>
+                                            )}
                                             {sinActiveTemplate === 'lampiran_akad_1' && (
                                                 <div className="hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-3">
                                                     <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">Data Pemohon &amp; Persetujuan Lampiran 5.1</h2>
@@ -4181,8 +4335,6 @@
                                                         <input type="text" value={sinForm.alamatKonsumen} onChange={e => updateSinField('alamatKonsumen', e.target.value)} placeholder="Alamat sesuai KTP" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 col-span-2" />
                                                     </div>
                                                     <div className="grid grid-cols-2 gap-2">
-                                                        <input type="text" value={sinForm.namaProyek} onChange={e => updateSinField('namaProyek', e.target.value)} placeholder="Nama perumahan/proyek" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
-                                                        <input type="text" value={sinForm.blokUnit} onChange={e => updateSinField('blokUnit', e.target.value)} placeholder="Blok / nomor rumah" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                                         <input type="text" value={sinForm.lampiran14Nama} onChange={e => updateSinField('lampiran14Nama', e.target.value)} placeholder="Nama pada rincian rumah" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 col-span-2" />
                                                         <input type="text" value={sinForm.lampiran14AlamatRumah} onChange={e => updateSinField('lampiran14AlamatRumah', e.target.value)} placeholder="Alamat rumah yang dibeli" className="text-left px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 col-span-2" />
                                                     </div>
@@ -4248,7 +4400,7 @@
                                                 </div>
                                             )}
                                             {/* Detail Khusus Sesuai Template Aktif */}
-                                            <div className={`hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-3 ${sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' || sinActiveTemplate === 'lampiran_akad_3' || sinActiveTemplate === 'lampiran_akad_4' ? 'hidden' : ''}`}>
+                                            <div className={`hud-frame glass-card rounded-3xl p-5 border border-rose-500/20 space-y-3 ${sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' || sinActiveTemplate === 'lampiran_akad_3' || sinActiveTemplate === 'lampiran_akad_4' || sinActiveTemplate === 'surat_tunduk_aturan' || sinActiveTemplate === 'bast_jatim_syariah' ? 'hidden' : ''}`}>
                                                 <h2 className="text-xs font-black uppercase tracking-wider text-rose-700 dark:text-rose-300">Detail Khusus Dokumen &amp; Pengesahan</h2>
 
                                                 {sinActiveTemplate === 'spr_bank' && (() => {
@@ -4467,10 +4619,10 @@
                                 {/* Pratinjau Kertas (A4 / F4 Khusus SI Notaris Satya) Untuk Ke-7 Modul Surat.In (7 Col) */}
                                 <div className="lg:col-span-7" ref={previewRef}>
                                     <div
-                                        className={isSuratPajak ? 'paper-preview kertas-surat-pajak text-slate-900' : sinActiveTemplate === 'surat_kesanggupan' ? 'paper-preview kertas-surat-kesanggupan text-slate-900' : sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' || sinActiveTemplate === 'lampiran_akad_3' || sinActiveTemplate === 'lampiran_akad_4' ? 'paper-preview kertas-lampiran-sbum text-slate-900' : 'paper-preview p-6 sm:p-9 text-slate-900'}
+                                        className={isSuratPajak ? 'paper-preview kertas-surat-pajak text-slate-900' : sinActiveTemplate === 'surat_kesanggupan' ? 'paper-preview kertas-surat-kesanggupan text-slate-900' : sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' || sinActiveTemplate === 'lampiran_akad_3' || sinActiveTemplate === 'lampiran_akad_4' ? 'paper-preview kertas-lampiran-sbum text-slate-900' : sinActiveTemplate === 'surat_tunduk_aturan' ? 'paper-preview kertas-tunduk text-slate-900' : sinActiveTemplate === 'bast_jatim_syariah' ? 'paper-preview kertas-bast-bjs text-slate-900' : 'paper-preview p-6 sm:p-9 text-slate-900'}
                                         style={isSiNotarisTemplate ? { maxWidth: '215mm', minHeight: '330mm' } : undefined}
                                     >
-                                        {(sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' || sinActiveTemplate === 'lampiran_akad_3' || sinActiveTemplate === 'lampiran_akad_4') ? null : isPerumahanKopTemplate ? (
+                                        {(sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' || sinActiveTemplate === 'lampiran_akad_3' || sinActiveTemplate === 'lampiran_akad_4' || sinActiveTemplate === 'surat_tunduk_aturan' || sinActiveTemplate === 'bast_jatim_syariah') ? null : isPerumahanKopTemplate ? (
                                             <>
                                                 {/* Kop Surat Perumahan (SPR Bank & Surat Pajak) dengan Garis Tipis & Tebal Seragam */}
                                                 <div className={isSuratPajak ? 'pajak-kop' : 'flex items-center justify-between gap-4 pb-2'}>
@@ -5108,7 +5260,7 @@
                                                     </section>
                                                 )}
 
-                                                {sinActiveTemplate !== 'lampiran_akad_1' && sinActiveTemplate !== 'lampiran_akad_2' && sinActiveTemplate !== 'lampiran_akad_3' && sinActiveTemplate !== 'lampiran_akad_4' && <div className="print-avoid-break pt-4">
+                                                {sinActiveTemplate !== 'lampiran_akad_1' && sinActiveTemplate !== 'lampiran_akad_2' && sinActiveTemplate !== 'lampiran_akad_3' && sinActiveTemplate !== 'lampiran_akad_4' && sinActiveTemplate !== 'surat_tunduk_aturan' && sinActiveTemplate !== 'bast_jatim_syariah' && <div className="print-avoid-break pt-4">
                                                     <p className="text-right text-[9pt] mb-2">{sinForm.tempatSurat}, {formatDateIndo(sinForm.tanggalSurat)}</p>
                                                     <div className="grid grid-cols-2 print-cols-2 gap-6 text-center text-[9pt]">
                                                         <div>
@@ -5131,104 +5283,111 @@
 
                                         {/* 6. TEMPLATE SURAT PERNYATAAN TUNDUK ATURAN */}
                                         {sinActiveTemplate === 'surat_tunduk_aturan' && (
-                                            <div className="space-y-3 text-[9.3pt] leading-relaxed">
-                                                <div className="text-center mb-3">
-                                                    <h3 className="text-[12pt] font-black underline uppercase">SURAT PERNYATAAN TUNDUK PADA TATA TERTIB &amp; ATURAN PERUMAHAN</h3>
-                                                    <p className="text-[9pt] font-bold">Nomor: {sinForm.nomorSurat}</p>
-                                                </div>
-                                                <p>Saya yang bertanda tangan di bawah ini:</p>
-                                                <table className="w-full text-[9pt] ml-2">
-                                                    <tbody>
-                                                        <tr><td className="w-40 py-0.5">Nama Lengkap</td><td className="w-4">:</td><td className="font-bold uppercase">{sinForm.namaKonsumen || "...................."}</td></tr>
-                                                        <tr><td className="py-0.5">NIK KTP</td><td>:</td><td>{sinForm.nikKonsumen || "-"}</td></tr>
-                                                        <tr><td className="py-0.5">No. HP</td><td>:</td><td>{sinForm.hpKonsumen || "-"}</td></tr>
-                                                        <tr><td className="py-0.5">Unit Perumahan</td><td>:</td><td className="font-bold">{sinForm.namaProyek} — {sinForm.blokUnit} ({sinForm.tipeLuas})</td></tr>
-                                                    </tbody>
-                                                </table>
-                                                <p className="text-justify">Selaku pemilik/penghuni unit rumah tersebut di atas, dengan sadar dan tanpa paksaan menyatakan tunduk dan patuh pada ketentuan lingkungan <strong>{sinForm.namaProyek}</strong> sebagai berikut:</p>
-                                                <ol className="list-decimal pl-5 space-y-1.5 text-[9pt] text-justify">
-                                                    <li>Mematuhi seluruh tata tertib keamanan, ketertiban, kebersihan, dan estetika kawasan perumahan yang ditetapkan oleh Manajemen Developer maupun Pengurus Warga.</li>
-                                                    <li>Tidak mengubah bentuk tampak depan (fasad) bangunan standar selama masa kredit KPR berjalan atau sebelum serah terima prasarana lingkungan tanpa persetujuan tertulis Developer.</li>
-                                                    <li>Apabila melakukan renovasi bangunan, wajib melapor ke pengelola lingkungan, tidak menumpuk material di badan jalan umum, serta bertanggung jawab memperbaiki kerusakan jalan/drainase akibat angkutan material.</li>
-                                                    <li>Bersedia memenuhi kewajiban Iuran Pengelolaan Lingkungan (IPL) bulanan untuk operasional keamanan 24 jam, kebersihan sampah, dan penerangan jalan lingkungan.</li>
-                                                    <li>Tidak mempergunakan rumah untuk kegiatan usaha yang menimbulkan kebisingan, limbah berbahaya, atau melanggar hukum yang berlaku.</li>
-                                                </ol>
-                                                <div className="print-avoid-break pt-4">
-                                                    <p className="text-right text-[9pt] mb-2">{sinForm.tempatSurat}, {formatDateIndo(sinForm.tanggalSurat)}</p>
-                                                    <div className="grid grid-cols-2 print-cols-2 gap-6 text-center text-[9pt]">
-                                                        <div>
-                                                            <p className="font-bold">MENGETAHUI (DEVELOPER),</p>
-                                                            <div className="h-24 flex items-center justify-center">
-                                                                {sinForm.devSignatureImage && <img src={sinForm.devSignatureImage} alt="TTD Dev" className="max-h-24 object-contain signature-img" />}
-                                                            </div>
-                                                            <p className="font-bold underline">{sinForm.direkturNama}</p>
-                                                        </div>
-                                                        <div>
-                                                            <p className="font-bold">YANG MEMBUAT PERNYATAAN,</p>
-                                                            <div className="h-24 flex items-center justify-center"><span className="text-[7.5pt] text-slate-400 border border-dashed border-slate-300 px-2 py-1">Meterai Rp 10.000</span></div>
-                                                            <p className="font-bold underline uppercase">{sinForm.namaKonsumen || "...................."}</p>
-                                                        </div>
+                                            <div className="kertas-tunduk">
+                                                <section className="tunduk-page">
+                                                    {sinForm.tundukLogoBackground && <img src={sinForm.tundukLogoBackground} alt="" aria-hidden="true" className="tunduk-watermark" />}
+                                                    <h3 className="tunduk-title">SURAT PERNYATAAN TUNDUK TERHADAP PERATURAN<br />LINGKUNGAN<br />DAN PERATURAN PEMBANGUNAN DI {sinForm.namaProyek}</h3>
+                                                    <p>Yang bertandatangan di bawah ini :</p>
+                                                    <table className="tunduk-identity"><tbody>
+                                                        <tr><td>Nama</td><td>:</td><td>{sinForm.namaKonsumen}</td></tr>
+                                                        <tr><td>NIK</td><td>:</td><td>{sinForm.nikKonsumen}</td></tr>
+                                                        <tr><td>Alamat</td><td>:</td><td>{sinForm.alamatKonsumen}</td></tr>
+                                                    </tbody></table>
+                                                    <p>Menerangkan bahwa saya selaku Pemesan unit rumah:</p>
+                                                    <table className="tunduk-identity"><tbody>
+                                                        <tr><td>Lokasi</td><td>:</td><td><strong>{sinForm.namaProyek}</strong></td></tr>
+                                                        <tr><td>Kavling Blok</td><td>:</td><td>{sinForm.blokUnit}</td></tr>
+                                                    </tbody></table>
+                                                    <p>Sebagaimana Surat Kesepakatan Pemesanan Rumah (SKPR):<br />No : {sinForm.tundukNomorSkpr || '________'} / SKPR / LBR / {sinForm.tundukBulanRomawi || '   '} / {sinForm.tundukTahun || '2026'}</p>
+                                                    <p>Telah membaca, mengetahui, dan memahami peraturan tata tertib lingkungan seperti tercantum di bawah ini:</p>
+                                                    <p className="tunduk-section-title">A. PERATURAN TENTANG KEBERSIHAN SERTA KEAMANAN LINGKUNGAN</p>
+                                                    <ol className="tunduk-list">
+                                                        <li>Menyetujui untuk menggunakan tanah dan bangunan hanya untuk tempat tinggal dan tidak untuk kegiatan usaha atau kegiatan lainnya.</li>
+                                                        <li>Pemesan wajib menjaga keamanan, ketertiban, dan kebersihan lingkungan secara keseluruhan.</li>
+                                                        <li>Satwa yang dipelihara oleh Pemesan bukan merupakan hewan langka yang dilindungi Undang – Undang kecuali diijinkan oleh dinas terkait, bukan binatang buas/membahayakan, dan tidak diperbolehkan melepas hewan peliharaan yang dapat menimbulkan gangguan atau bahaya untuk umum.</li>
+                                                        <li>Tidak diperbolehkan mendirikan struktur bangunan seperti tangka air atau struktur lain yang tampak dari depan/luar yang telah ditentukan oleh pihak Pengembang sehingga merusak pemandangan dan mengganggu pandangan tetangga sekitarnya.</li>
+                                                        <li>Tidak diperbolehkan merubah blok dan nomor kavling dari yang telah ditentukan Pengembang.</li>
+                                                        <li>Pemesan dilarang mengadakan kegiatan atau hal-hal yang menimbulkan kebisingan atau kegaduhan yang mengganggu ketenangan dan ketertiban lingkungan sekitarnya.</li>
+                                                        <li>Pemesan wajib membayar iuran keamanan dan pemeliharaan fasilitas umum yang dibayarkan saat Serah Terima Bangunan, dengan ketentuan besaran tarif Rp. 50.000,- /bulan</li>
+                                                        <li>Sampah harus dimasukkan terlebih dahulu ke kantong plastik sebelum dibuang ke tempat sampah.</li>
+                                                        <li>Penghuni rumah dilarang meninggalkan sampah, baik sampah basah maupun kering di dalam rumah pada saat rumah ditinggalkan lebih dari 3 hari agar tidak menimbulkan bau yang tidak sedap.</li>
+                                                        <li>Dilarang menyimpan di dalam rumah barang-barang atau bahan yang tergolong mudah terbakar antara lain bahan peledak, senjata api, atau bahan bakar lainnya yang dapat membahayakan kepentingan umum, kecuali gas elpiji.</li>
+                                                        <li>Pemesan harus melaporkan dengan segera kepada petugas keamanan yang ada, apabila dalam lingkungan rumah terjadi keributan atau ada orang tidak dikenal yang mencurigakan yang dapat membahayakan dan mengganggu keamanan rumah, lingkungan, atau penghuni lainnya.</li>
+                                                    </ol>
+                                                    <p className="tunduk-page-footer">Halaman 1 | 2</p>
+                                                </section>
+                                                <section className="tunduk-page print-page-break-before">
+                                                    {sinForm.tundukLogoBackground && <img src={sinForm.tundukLogoBackground} alt="" aria-hidden="true" className="tunduk-watermark" />}
+                                                    <ol className="tunduk-list" start="12">
+                                                        <li>Pemesan wajib lapor kepada petugas keamanan bila ada tindak kejahatan atau pencurian.</li>
+                                                        <li>Pemesan wajib untuk segera menghubungi petugas keamanan dan petugas pemadam kebakaran setempat, apabila melihat dan mengalami kebakaran di dalam rumah atau lingkungan setempat.</li>
+                                                        <li>Dilarang memarkir kendaraan di jalan lingkungan secara sembarangan.</li>
+                                                        <li>Apabila Pemesan akan mengadakan acara yang mengundang tamu dari luar perumahan, agar memberitahukan kepada petugas keamanan.</li>
+                                                    </ol>
+                                                    <p className="tunduk-section-title">B. TATA TERTIB MENDIRIKAN BANGUNAN</p>
+                                                    <p>Guna menjaga keserasian, keseragaman, dan keindahan bangunan di {sinForm.namaProyek}, maka pembangunan rumah harus memenuhi ketentuan sebagai berikut:</p>
+                                                    <ol className="tunduk-list">
+                                                        <li>Pengembangan/ renovasi bangunan harus mendapat persetujuan dari PT. Bangun Cinta Alam.</li>
+                                                        <li>Perubahan diijinkan Pengembang dengan catatan tidak melanggar ketentuan/peraturan dari dinas terkait yaitu pembangunan tidak melanggar garis sempadan bangunan (GSB) baik depan maupun samping, tidak melanggar dinding/kavling tetangga dan bentuk arsitektur yang masih serasi dengan lingkungan sekitarnya.</li>
+                                                        <li>Pengembangan/renovasi bersifat penambahan spesifikasi harus melakukan pelunasan sisa tanggungan ke developer terlebih dahulu.</li>
+                                                        <li>Apabila peraturan tersebut dilanggar maka Pengembang akan menginstrusikan penghentian pembangunan dan pembongkaran bangunan.</li>
+                                                        <li>Pada saat pembangunan, material atau bahan bangunan lainnya harus berada di atas kavling masing-masing, tidak diijinkan diletakkan di jalan agar tidak mengganggu pemakai jalan.</li>
+                                                        <li>Sampah yang diakibatkan oleh pembangunan rumah harus dibuang di luar perumahan agar lingkungan tetap bersih.</li>
+                                                    </ol>
+                                                    <p>Dengan ini menyatakan setuju dan akan mematuhi peraturan tata tertib lingkungan tersebut di atas serta akan menerima sanksi yang diberikan oleh Pengembang apabila melanggar dari peraturan yang disebutkan di atas.</p>
+                                                    <p>Demikian Surat Pernyataan ini kami buat dengan sebenarnya dan tanpa ada tekanan dari pihak manapun.</p>
+                                                    <div className="tunduk-signature">
+                                                        <p>{sinForm.tempatSurat || 'Malang'}, {sinForm.tanggalSurat ? formatDateIndo(sinForm.tanggalSurat) : `________________ ${sinForm.tundukTahun || '2026'}`}</p>
+                                                        <p>Yang Menyatakan,</p>
+                                                        <p className="tunduk-signature-line">_________________________</p>
                                                     </div>
-                                                </div>
+                                                    <p className="tunduk-page-footer">Halaman 2 | 2</p>
+                                                </section>
                                             </div>
                                         )}
 
                                         {/* 7. TEMPLATE BERITA ACARA SERAH TERIMA - BANK JATIM SYARIAH */}
                                         {sinActiveTemplate === 'bast_jatim_syariah' && (
-                                            <div className="space-y-2.5 text-[9pt] leading-relaxed">
-                                                <div className="text-center mb-2.5">
-                                                    <h3 className="text-[11.5pt] font-black underline uppercase">BERITA ACARA SERAH TERIMA UNIT RUMAH &amp; KUNCI (BAST)</h3>
-                                                    <p className="text-[8.8pt] font-bold">FASILITAS PEMBIAYAAN KPR iB — PT BANK PEMBANGUNAN DAERAH JAWA TIMUR Tbk (UNIT USAHA SYARIAH)</p>
-                                                    <p className="text-[8.8pt] font-mono font-bold">Nomor: {sinForm.nomorSurat}</p>
+                                            <div className="kertas-bast-bjs">
+                                                <div className="bast-bjs-header">
+                                                    <div><p>Lampiran IX</p><p>Memo MRF No. &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; /M/MRF/SM/XII/2025 tanggal 30 Desember 2025</p></div>
+                                                    <div className="bast-bjs-internal">Format Eksternal</div>
                                                 </div>
-                                                <p className="text-justify">Pada tanggal <strong>{formatDateIndo(sinForm.tanggalSurat)}</strong>, bertempat di <strong>{sinForm.namaProyek}</strong>, berdasarkan Akad Pembiayaan KPR iB Bank Jatim Syariah ({sinForm.cabangBank}) Nomor <strong>{sinForm.nomorSp3k || "-"}</strong>, telah dilakukan serah terima 1 (satu) unit rumah dari <strong>{sinForm.instansiName}</strong> kepada Nasabah/Pembeli:</p>
-                                                <table className="w-full text-[8.8pt] ml-2">
-                                                    <tbody>
-                                                        <tr><td className="w-40 py-0.5 font-semibold">Nama Nasabah / Pembeli</td><td className="w-4">:</td><td className="font-bold uppercase">{sinForm.namaKonsumen || "...................."}</td></tr>
-                                                        <tr><td className="py-0.5 font-semibold">NIK KTP</td><td>:</td><td>{sinForm.nikKonsumen || "-"}</td></tr>
-                                                        <tr><td className="py-0.5 font-semibold">Lokasi &amp; Blok Unit</td><td>:</td><td className="font-bold">{sinForm.namaProyek} — {sinForm.blokUnit} ({sinForm.tipeLuas})</td></tr>
-                                                    </tbody>
-                                                </table>
-                                                <table className="w-full border-collapse border border-slate-400 text-[8.4pt]">
-                                                    <thead>
-                                                        <tr className="bg-slate-200">
-                                                            <th className="border border-slate-400 px-2 py-1 w-8">No</th>
-                                                            <th className="border border-slate-400 px-2 py-1 text-left">Kelengkapan Objek Serah Terima</th>
-                                                            <th className="border border-slate-400 px-2 py-1 text-left">Keterangan / Kondisi</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <tr><td className="border border-slate-400 px-2 py-1 text-center">1</td><td className="border border-slate-400 px-2 py-1 font-semibold">Fisik Bangunan Rumah ({sinForm.tipeLuas})</td><td className="border border-slate-400 px-2 py-1">Selesai 100%, bersih, baik &amp; layak huni</td></tr>
-                                                        <tr><td className="border border-slate-400 px-2 py-1 text-center">2</td><td className="border border-slate-400 px-2 py-1 font-semibold">Kunci-Kunci Pintu &amp; Jendela</td><td className="border border-slate-400 px-2 py-1">{sinForm.jumlahKunci}</td></tr>
-                                                        <tr><td className="border border-slate-400 px-2 py-1 text-center">3</td><td className="border border-slate-400 px-2 py-1 font-semibold">Jaringan Listrik PLN ({sinForm.dayaListrik})</td><td className="border border-slate-400 px-2 py-1">Terpasang &amp; menyala (ID Pel: {sinForm.idPelangganPln || "-"})</td></tr>
-                                                        <tr><td className="border border-slate-400 px-2 py-1 text-center">4</td><td className="border border-slate-400 px-2 py-1 font-semibold">Saluran Air Bersih &amp; Sanitair</td><td className="border border-slate-400 px-2 py-1">{sinForm.sumberAir} — Berfungsi normal</td></tr>
-                                                    </tbody>
-                                                </table>
-                                                <p className="text-justify text-[8.6pt]">Dengan ditandatanganinya Berita Acara Serah Terima ini, Nasabah menyatakan telah memeriksa fisik bangunan dan menerimanya dalam keadaan baik, serta tanggung jawab pemeliharaan rutin unit beralih kepada Nasabah sesuai ketentuan garansi pemeliharaan.</p>
-                                                <div className="print-avoid-break pt-3 grid grid-cols-3 print-cols-3 gap-3 text-center text-[8.4pt]">
-                                                    <div>
-                                                        <p className="font-bold">YANG MENYERAHKAN,</p>
-                                                        <p className="text-[7.8pt]">{sinForm.instansiName}</p>
-                                                        <div className="h-20 flex items-center justify-center">
-                                                            {sinForm.devSignatureImage && <img src={sinForm.devSignatureImage} alt="TTD Dev" className="max-h-20 object-contain signature-img" />}
-                                                        </div>
-                                                        <p className="font-bold underline">{sinForm.direkturNama}</p>
-                                                        <p className="text-[7.5pt]">{sinForm.direkturJabatan}</p>
-                                                    </div>
-                                                    <div>
-                                                        <p className="font-bold">YANG MENERIMA,</p>
-                                                        <p className="text-[7.8pt]">Nasabah / Pembeli</p>
-                                                        <div className="h-20"></div>
-                                                        <p className="font-bold underline uppercase">{sinForm.namaKonsumen || "...................."}</p>
-                                                    </div>
-                                                    <div>
-                                                        <p className="font-bold">MENGETAHUI,</p>
-                                                        <p className="text-[7.8pt]">{sinForm.pejabatBankJabatan}</p>
-                                                        <div className="h-20"></div>
-                                                        <p className="font-bold underline">{sinForm.pejabatBankNama}</p>
-                                                        <p className="text-[7.5pt]">{sinForm.cabangBank}</p>
-                                                    </div>
+                                                <h3 className="bast-bjs-title">BERITA ACARA SERAH TERIMA<br />RUMAH UMUM TAPAK</h3>
+                                                <p className="bast-bjs-number">Nomor : {sinForm.bastNomorUrut || ''}/BAST/PTBCA-{sinForm.bastKodeProyek || 'LBR'}/{sinForm.bastBulanRomawi || ''}/{sinForm.bastTahun || '2026'}</p>
+                                                <p className="text-justify">Berdasarkan PPJB/AJB*) No. {sinForm.bastPpjbNomor || '...........'} tanggal : {sinForm.bastPpjbTanggal ? formatDateIndo(sinForm.bastPpjbTanggal) : '....... ..................... 20…..'} telah dilakukan serah terima pada tanggal {sinForm.bastTanggalSerahTerima ? formatDateIndo(sinForm.bastTanggalSerahTerima) : '....... ..................... 20…..'} dari Pengembang {sinForm.bastNamaPengembang ? <strong>{sinForm.bastNamaPengembang}</strong> : <><span>.............. </span><em>(diisi nama Pengembang)</em></>}, selanjutnya disebut “Pihak Pertama”;</p>
+                                                <p>Kepada pembeli:</p>
+                                                <table className="bast-bjs-identity"><tbody>
+                                                    <tr><td>1. Nama</td><td>:</td><td>{sinForm.bastPembeliNama}</td></tr>
+                                                    <tr><td>2. NIK</td><td>:</td><td>{sinForm.bastPembeliNik}</td></tr>
+                                                    <tr><td>3. Alamat</td><td>:</td><td>{sinForm.bastPembeliAlamat}</td></tr>
+                                                    <tr><td>4. Nomor Telp./HP</td><td>:</td><td>{sinForm.bastPembeliTelepon}</td></tr>
+                                                </tbody></table>
+                                                <p>selanjutnya disebut “Pihak Kedua”</p>
+                                                <p className="mt-3">Atas 1 (Satu) unit Rumah Umum Tapak pada lokasi sebagai berikut:</p>
+                                                <table className="bast-bjs-identity bast-bjs-property"><tbody>
+                                                    <tr><td>1. Nama Perumahan</td><td>:</td><td>{sinForm.bastNamaPerumahan}</td></tr>
+                                                    <tr><td>2. No. Rumah</td><td>:</td><td>{sinForm.bastNoRumah}</td></tr>
+                                                    <tr><td>3. Luas Tanah dan Lantai Rumah</td><td>:</td><td>{sinForm.bastLuasTanahBangunan}</td></tr>
+                                                    <tr><td>4. Alamat</td><td>:</td><td>{sinForm.bastAlamatPerumahan}</td></tr>
+                                                    <tr><td>5. Kota/Kabupaten/Provinsi</td><td>:</td><td>{sinForm.bastWilayah}</td></tr>
+                                                </tbody></table>
+                                                <p>Selanjutnya disebut “Obyek Serah Terima”</p>
+                                                <p className="mt-3">Obyek Serah Terima dengan kondisi laik fungsi dan dilengkapi dengan:</p>
+                                                <ol className="bast-bjs-list">
+                                                    <li>Jaringan air bersih sudah berfungsi;</li>
+                                                    <li>Jaringan listrik sudah berfungsi;</li>
+                                                    <li>Jalan lingkungan sudah selesai dan berfungsi;</li>
+                                                    <li>Saluran/drainase lingkungan sudah selesai dan berfungsi;</li>
+                                                    <li>Saluran air limbah/air kotor rumah tangga sudah selesai dan berfungsi; dan</li>
+                                                    <li>Sarana pewadahan sampah individual dan tempat pembuangan sampah sementara.</li>
+                                                </ol>
+                                                <p className="text-justify">Demikian berita acara serah terima ini ditandatangani oleh kedua belah pihak dan dapat dipertanggungjawabkan.</p>
+                                                <div className="bast-bjs-signatures">
+                                                    <div><p>Pihak</p><p>Pertama/Kuasa*,</p><p className="mt-1">{sinForm.bastNamaPengembang || <em>........... (diisi nama Pengembang)</em>}</p><div className="bast-bjs-signature-space">{sinForm.devSignatureImage && <img src={sinForm.devSignatureImage} alt="Tanda tangan pihak pertama" />}</div><p>( ………………………………. )</p><p>Nama Lengkap, Jabatan dan Stempel</p></div>
+                                                    <div><p>Pihak Kedua</p><div className="bast-bjs-signature-space mt-8"></div><p>(……………………………)</p><p>{sinForm.bastPembeliNama || 'Nama Lengkap'}</p></div>
                                                 </div>
+                                                <p className="mt-7">*) coret yang tidak perlu</p>
                                             </div>
                                         )}
                                     </div>
