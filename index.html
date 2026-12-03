@@ -227,7 +227,8 @@
         .tunduk-page-footer { position: absolute; z-index: 2; right: 17mm; bottom: 8mm; font-size: 8pt; }
         .tunduk-signature { margin: 8mm 0 0 auto; width: 58mm; text-align: center; line-height: 1.3; }
         .tunduk-signature-line { margin-top: 16mm; }
-        .kertas-bast-bjs { box-sizing: border-box; width: 210mm; min-height: 297mm; padding: 14mm 17mm; font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 8.5pt; line-height: 1.18; }
+        .paper-preview.kertas-bast-bjs { padding: 0; overflow-x: hidden; }
+        .kertas-bast-bjs { box-sizing: border-box; width: 100%; max-width: 210mm; min-height: 297mm; margin: 0 auto; padding: 14mm 17mm; font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 8.5pt; line-height: 1.18; }
         .bast-bjs-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6mm; }
         .bast-bjs-internal { border: 1px solid #222; padding: 2mm 8mm; font-style: italic; text-align: center; white-space: nowrap; }
         .bast-bjs-title { margin: 0; text-align: center; font-size: 10pt; font-weight: 700; text-decoration: underline; line-height: 1.2; }
@@ -237,12 +238,13 @@
         .bast-bjs-identity td:first-child { width: 44mm; }
         .bast-bjs-identity td:nth-child(2) { width: 4mm; }
         .bast-bjs-property td:first-child { width: 49mm; }
-        .bast-bjs-list { margin: 1mm 0 4mm 0; padding-left: 8mm; }
+        .bast-bjs-list { margin: 1mm 0 4mm 0; padding-left: 8mm; list-style-type: decimal; list-style-position: outside; }
         .bast-bjs-list li { padding-left: 1mm; }
         .bast-bjs-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin-top: 7mm; text-align: center; }
-        .bast-bjs-signature-space { height: 28mm; display: flex; align-items: center; justify-content: center; }
+        .bast-bjs-signature-space { position: relative; height: 28mm; display: flex; align-items: center; justify-content: center; }
         .bast-bjs-signature-space img { max-width: 58mm; max-height: 24mm; object-fit: contain; }
-        @media print { .kertas-bast-bjs { width: 210mm; min-height: 297mm; padding: 14mm 17mm; font-size: 8.3pt; } }
+        .bast-bjs-signature-space .bast-bjs-stamp { position: absolute; z-index: 2; left: 28%; top: 20%; width: 38mm; height: 38mm; max-width: none; max-height: none; object-fit: contain; transform: translate(-50%, -50%); }
+        @media print { .paper-preview.kertas-bast-bjs { padding: 0; overflow: visible; } .kertas-bast-bjs { width: 210mm; max-width: 210mm; min-height: 297mm; padding: 14mm 17mm; font-size: 8.3pt; } }
         @media screen { .paper-preview.kertas-tunduk { padding: 0; } }
         @media print { .kertas-tunduk { font-size: 8.2pt; line-height: 1.15; } .tunduk-page { min-height: 297mm; padding: 14mm 17mm 16mm; } .tunduk-page + .tunduk-page { margin-top: 0; break-before: page; page-break-before: always; } }
         .lampiran-5-3-note { position: absolute; left: 0; bottom: 0; font-size: 7.5pt; }
@@ -1719,6 +1721,7 @@
                 bastLuasTanahBangunan: '',
                 bastAlamatPerumahan: '',
                 bastWilayah: '',
+                bastTampilkanStempel: false,
                 // Pengesahan Developer
                 direkturNama: 'Reiza Faisal',
                 direkturJabatan: 'Direktur Utama',
@@ -1776,6 +1779,7 @@
                 Object.assign(formDefaults, {
                     bastKodeProyek: 'LBR',
                     bastTahun: '2026',
+                    bastNamaPengembang: 'PT BANGUN CINTA ALAM',
                     bastNamaPerumahan: 'Lembah Bunder Regency',
                     bastNoRumah: '-',
                     bastLuasTanahBangunan: '60/30',
@@ -4257,6 +4261,7 @@
                                                         <span className="text-[10px] font-bold">TTD / Stempel Pihak Pertama</span>
                                                         <div className="flex items-center gap-1"><label className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[10px] font-bold cursor-pointer">Upload TTD<input type="file" accept="image/*" className="hidden" onChange={async e => { if (e.target.files?.[0]) updateSinField('devSignatureImage', await compressImageFile(e.target.files[0], 600, 340)); }} /></label>{sinForm.devSignatureImage && <button type="button" onClick={() => updateSinField('devSignatureImage', null)} className="px-2 py-1 rounded-lg bg-slate-100 text-rose-600 text-[10px] font-bold">Hapus</button>}</div>
                                                     </div>
+                                                    <label className="flex items-center gap-2 text-[10.5px] font-semibold text-slate-600 dark:text-slate-300"><input type="checkbox" checked={Boolean(sinForm.bastTampilkanStempel)} onChange={e => updateSinField('bastTampilkanStempel', e.target.checked)} />Tampilkan stempel pada posisi tanda tangan Pihak Pertama</label>
                                                 </div>
                                             )}
                                             {sinActiveTemplate === 'lampiran_akad_1' && (
@@ -5355,7 +5360,7 @@
                                                 </div>
                                                 <h3 className="bast-bjs-title">BERITA ACARA SERAH TERIMA<br />RUMAH UMUM TAPAK</h3>
                                                 <p className="bast-bjs-number">Nomor : {sinForm.bastNomorUrut || ''}/BAST/PTBCA-{sinForm.bastKodeProyek || 'LBR'}/{sinForm.bastBulanRomawi || ''}/{sinForm.bastTahun || '2026'}</p>
-                                                <p className="text-justify">Berdasarkan PPJB/AJB*) No. {sinForm.bastPpjbNomor || '...........'} tanggal : {sinForm.bastPpjbTanggal ? formatDateIndo(sinForm.bastPpjbTanggal) : '....... ..................... 20…..'} telah dilakukan serah terima pada tanggal {sinForm.bastTanggalSerahTerima ? formatDateIndo(sinForm.bastTanggalSerahTerima) : '....... ..................... 20…..'} dari Pengembang {sinForm.bastNamaPengembang ? <strong>{sinForm.bastNamaPengembang}</strong> : <><span>.............. </span><em>(diisi nama Pengembang)</em></>}, selanjutnya disebut “Pihak Pertama”;</p>
+                                                <p className="text-justify">Berdasarkan PPJB/AJB*) No. {sinForm.bastPpjbNomor || '...........'} tanggal : {sinForm.bastPpjbTanggal ? formatDateIndo(sinForm.bastPpjbTanggal) : '....... ..................... 20…..'} telah dilakukan serah terima pada tanggal {sinForm.bastTanggalSerahTerima ? formatDateIndo(sinForm.bastTanggalSerahTerima) : '....... ..................... 20…..'} dari Pengembang {sinForm.bastNamaPengembang ? <strong>{sinForm.bastNamaPengembang}</strong> : <><span>.............. </span><em>(diisi nama Pengembang)</em></>}, selanjutnya disebut <strong>“Pihak Pertama”</strong>;</p>
                                                 <p>Kepada pembeli:</p>
                                                 <table className="bast-bjs-identity"><tbody>
                                                     <tr><td>1. Nama</td><td>:</td><td>{sinForm.bastPembeliNama}</td></tr>
@@ -5363,7 +5368,7 @@
                                                     <tr><td>3. Alamat</td><td>:</td><td>{sinForm.bastPembeliAlamat}</td></tr>
                                                     <tr><td>4. Nomor Telp./HP</td><td>:</td><td>{sinForm.bastPembeliTelepon}</td></tr>
                                                 </tbody></table>
-                                                <p>selanjutnya disebut “Pihak Kedua”</p>
+                                                <p>selanjutnya disebut <strong>“Pihak Kedua”</strong></p>
                                                 <p className="mt-3">Atas 1 (Satu) unit Rumah Umum Tapak pada lokasi sebagai berikut:</p>
                                                 <table className="bast-bjs-identity bast-bjs-property"><tbody>
                                                     <tr><td>1. Nama Perumahan</td><td>:</td><td>{sinForm.bastNamaPerumahan}</td></tr>
@@ -5372,8 +5377,8 @@
                                                     <tr><td>4. Alamat</td><td>:</td><td>{sinForm.bastAlamatPerumahan}</td></tr>
                                                     <tr><td>5. Kota/Kabupaten/Provinsi</td><td>:</td><td>{sinForm.bastWilayah}</td></tr>
                                                 </tbody></table>
-                                                <p>Selanjutnya disebut “Obyek Serah Terima”</p>
-                                                <p className="mt-3">Obyek Serah Terima dengan kondisi laik fungsi dan dilengkapi dengan:</p>
+                                                <p>Selanjutnya disebut <strong>“Obyek Serah Terima”</strong></p>
+                                                <p className="mt-3"><strong>Obyek Serah Terima</strong> dengan kondisi laik fungsi dan dilengkapi dengan:</p>
                                                 <ol className="bast-bjs-list">
                                                     <li>Jaringan air bersih sudah berfungsi;</li>
                                                     <li>Jaringan listrik sudah berfungsi;</li>
@@ -5384,7 +5389,7 @@
                                                 </ol>
                                                 <p className="text-justify">Demikian berita acara serah terima ini ditandatangani oleh kedua belah pihak dan dapat dipertanggungjawabkan.</p>
                                                 <div className="bast-bjs-signatures">
-                                                    <div><p>Pihak</p><p>Pertama/Kuasa*,</p><p className="mt-1">{sinForm.bastNamaPengembang || <em>........... (diisi nama Pengembang)</em>}</p><div className="bast-bjs-signature-space">{sinForm.devSignatureImage && <img src={sinForm.devSignatureImage} alt="Tanda tangan pihak pertama" />}</div><p>( ………………………………. )</p><p>Nama Lengkap, Jabatan dan Stempel</p></div>
+                                                    <div><p>Pihak</p><p>Pertama/Kuasa*,</p><p className="mt-1">{sinForm.bastNamaPengembang || <em>........... (diisi nama Pengembang)</em>}</p><div className="bast-bjs-signature-space">{sinForm.devSignatureImage && <img src={sinForm.devSignatureImage} alt="Tanda tangan pihak pertama" />}{sinForm.bastTampilkanStempel && sinForm.bastKodeProyek === 'LBR' && <img src={STEMPEL_PAJAK_LBR} alt="Stempel Lembah Bunder Regency" className="bast-bjs-stamp" />}{sinForm.bastTampilkanStempel && sinForm.bastKodeProyek === 'GPK' && <img src={STEMPEL_PAJAK_GPK} alt="Stempel Griya Pesona Kejayan" className="bast-bjs-stamp" />}</div><p>( ………………………………. )</p><p>Nama Lengkap, Jabatan dan Stempel</p></div>
                                                     <div><p>Pihak Kedua</p><div className="bast-bjs-signature-space mt-8"></div><p>(……………………………)</p><p>{sinForm.bastPembeliNama || 'Nama Lengkap'}</p></div>
                                                 </div>
                                                 <p className="mt-7">*) coret yang tidak perlu</p>
