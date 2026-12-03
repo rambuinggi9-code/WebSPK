@@ -2981,6 +2981,12 @@
                 showToast(`Membuka Surat: ${clean.nomorSurat}`, "info");
             };
 
+            const sortArchivesNewestFirst = (docs) => [...docs].sort((a, b) => {
+                const aTime = Date.parse(a.updatedAt || a.createdAt || '') || 0;
+                const bTime = Date.parse(b.updatedAt || b.createdAt || '') || 0;
+                return bTime - aTime;
+            });
+
             // ==========================================================================
             // GABUNGAN AKTIVITAS & ARSIP TERKINI (5 MODUL)
             // ==========================================================================
@@ -3826,7 +3832,7 @@
                                             {sinDaftar.length === 0 ? (
                                                 <p className="text-[11px] text-slate-400 italic">Belum ada arsip Surat.In tersimpan.</p>
                                             ) : (
-                                                sinDaftar.map(item => (
+                                                sortArchivesNewestFirst(sinDaftar).map(item => (
                                                     <div key={item.id} className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${sinActiveId === item.id ? 'bg-rose-50/90 dark:bg-rose-950/60 border-rose-400' : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'}`}>
                                                         <div onClick={() => handleLoadSin(item)} className="cursor-pointer min-w-0 flex-1">
                                                             <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">
@@ -5437,7 +5443,7 @@
                                         {daftarSpk.length === 0 ? (
                                             <p className="text-[11px] text-slate-400 italic py-2">Belum ada draf SPK Umum tersimpan.</p>
                                         ) : (
-                                            daftarSpk.map(item => (
+                                            sortArchivesNewestFirst(daftarSpk).map(item => (
                                                 <div key={item.id} className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 transition ${activeSpkId === item.id ? 'bg-cyan-50/90 dark:bg-cyan-950/60 border-cyan-400' : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'}`}>
                                                     <div onClick={() => handleLoadSpkUmum(item)} className="cursor-pointer min-w-0 flex-1">
                                                         <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">{toSafeStr(item.spkNumber)}</p>
@@ -5923,7 +5929,7 @@
                                         {t30DaftarSpk.length === 0 ? (
                                             <p className="text-[11px] text-slate-400 italic">Belum ada arsip SPK Tipe 30.</p>
                                         ) : (
-                                            t30DaftarSpk.map(item => (
+                                            sortArchivesNewestFirst(t30DaftarSpk).map(item => (
                                                 <div key={item.id} className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${t30ActiveSpkId === item.id ? 'bg-teal-50/90 dark:bg-teal-950/60 border-teal-400' : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'}`}>
                                                     <div onClick={() => handleLoadT30(item)} className="cursor-pointer min-w-0 flex-1">
                                                         <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">{toSafeStr(item.namaPemborong, 'Pemborong')}</p>
@@ -6476,7 +6482,7 @@
                                         {poDaftar.length === 0 ? (
                                             <p className="text-[11px] text-slate-400 italic">Belum ada arsip PO Bata Ringan.</p>
                                         ) : (
-                                            poDaftar.map(item => (
+                                            sortArchivesNewestFirst(poDaftar).map(item => (
                                                 <div key={item.id} className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${poActiveId === item.id ? 'bg-orange-50/90 dark:bg-orange-950/60 border-orange-400' : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'}`}>
                                                     <div onClick={() => handleLoadPoBata(item)} className="cursor-pointer min-w-0 flex-1">
                                                         <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">No. {toSafeStr(item.poNo)} — {toSafeStr(item.poTerimaDari)}</p>
@@ -6770,7 +6776,7 @@
                                     {popDaftar.length === 0 ? (
                                         <p className="text-[11px] text-slate-400 italic">Belum ada arsip PO Paving tersimpan.</p>
                                     ) : (
-                                        popDaftar.map(item => (
+                                        sortArchivesNewestFirst(popDaftar).map(item => (
                                             <div key={item.id} className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${popActiveId === item.id ? 'bg-indigo-50/90 dark:bg-indigo-950/60 border-indigo-400' : 'bg-white/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800'}`}>
                                                 <div onClick={() => handleLoadPop(item)} className="cursor-pointer min-w-0 flex-1">
                                                     <p className="text-xs font-extrabold text-slate-900 dark:text-white truncate">PO No. {toSafeStr(item.popNo)} — {toSafeStr(item.popKepada)}</p>
