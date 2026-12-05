@@ -3402,7 +3402,7 @@
             const renderModuleHeader = ({ modNum, modTitle, isEditing, accentGradient, onReset, onSave, onDownloadWord, printLabel = 'Cetak A4' }) => (
                 <header className="app-menu-bar print:hidden">
                     <div className="max-w-[90rem] mx-auto px-4 md:px-6">
-                        <div className="hud-header-dock rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 flex-nowrap">
+                        <div className="hud-header-dock rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 flex-nowrap" style={onDownloadWord ? { gap: '0.25rem', paddingLeft: '0.5rem', paddingRight: '0.5rem' } : undefined}>
                             <div className="hud-header-beam"></div>
 
                             <div className="flex items-center gap-2.5 min-w-0 shrink-0">
@@ -3424,7 +3424,7 @@
 
                             <QuickModuleNav activeView={activeView} onNavigate={setActiveView} />
 
-                            <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
+                            <div className="flex items-center gap-1.5 shrink-0 flex-nowrap" style={onDownloadWord ? { gap: '0.25rem' } : undefined}>
                                 <button
                                     onClick={openDriveModal}
                                     className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition whitespace-nowrap ${
@@ -3443,9 +3443,9 @@
                                     <LucideIcon name="save" className="w-3.5 h-3.5" />
                                     <span>{isEditing ? 'Update' : 'Simpan'}</span>
                                 </button>
-                                {onDownloadWord && <button onClick={onDownloadWord} className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 whitespace-nowrap">
+                                {onDownloadWord && <button onClick={onDownloadWord} title="Download format Word" className="px-2 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1 whitespace-nowrap">
                                     <LucideIcon name="download" className="w-3.5 h-3.5" />
-                                    <span>Download Word</span>
+                                    <span>Word</span>
                                 </button>}
                                 <button onClick={() => window.print()} className={`btn-shimmer px-3.5 py-1.5 rounded-xl text-xs font-bold ${accentGradient} text-white shadow-sm flex items-center gap-1.5 whitespace-nowrap`}>
                                     <LucideIcon name="printer" className="w-3.5 h-3.5" />
