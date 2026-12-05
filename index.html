@@ -703,6 +703,20 @@
                 box-shadow: inset 0 1px 0 rgba(56, 189, 248, 0.14), 0 4px 16px -6px rgba(6, 182, 212, 0.28);
             }
         }
+
+        /* Antarmuka aplikasi tanpa garis border; isi dan garis dokumen preview tetap mengikuti template. */
+        @media screen {
+            body.fun-architecture :not(.paper-preview):not(.paper-preview *) {
+                border-color: transparent !important;
+            }
+            body.fun-architecture .paper-preview::before {
+                border-color: transparent !important;
+            }
+            body.fun-architecture .hud-frame::before,
+            body.fun-architecture .hud-frame::after {
+                border-color: transparent !important;
+            }
+        }
     </style>
 </head>
 <body class="fun-architecture architecture-bg text-slate-800 dark:text-slate-100 font-sans antialiased pb-8 print:p-0 print:bg-white print:text-black transition-colors duration-300">
@@ -1515,6 +1529,16 @@
             { key: 'bast_jatim_syariah', num: '07', shortLabel: 'BAST Jatim Syariah', title: '7. Template Berita Acara Serah Terima - Bank Jatim Syariah', desc: 'BAST Unit Rumah & Kunci Pembiayaan KPR iB Bank Jatim Syariah', icon: 'key-round' }
         ];
 
+        // PIN ini hanya gerbang tampilan pada browser; untuk keamanan akses sesungguhnya perlu autentikasi server.
+        const FINANCE_ADMIN_PIN = '123457';
+        const FINANCE_ADMIN_TEMPLATES = [
+            { key: 'retensi_cair', title: 'Surat Permohonan Pencairan Retensi', icon: 'file-check-2' },
+            { key: 'retensi_data', title: 'Surat Permintaan Data Retensi', icon: 'clipboard-list' },
+            { key: 'kyg_cair', title: 'Surat Permohonan Pencairan KYG', icon: 'landmark' },
+            { key: 'standing_fee_bank', title: 'Surat Standing Instruction (Fee Bank)', icon: 'scroll-text' },
+            { key: 'transfer_payroll', title: 'Surat Perintah Transfer Payroll Karyawan', icon: 'users' }
+        ];
+
         const getSinTemplateLabel = (tplKey) => {
             for (const item of SURAT_IN_MENU) {
                 if (item.key === tplKey) return item.title;
@@ -1988,6 +2012,32 @@
         // ==============================================================================
         function App() {
             const [activeView, setActiveView] = useState('dashboard');
+            const [financeUnlocked, setFinanceUnlocked] = useState(false);
+            const [financePinInput, setFinancePinInput] = useState('');
+            const [financePinError, setFinancePinError] = useState('');
+            const [financeSelectedTemplate, setFinanceSelectedTemplate] = useState(null);
+            const [financeRetensiForm, setFinanceRetensiForm] = useState(() => ({
+                nomorSurat: '087.5/S-21/BCA-LBR/VII/2026',
+                perihal: 'Permohonan Pencairan Retensi',
+                alamatKantor: 'Kantor Pusat: Jl. Langsep No. 78 (Perum. Puri Firdaus Blok J1) Pendem - Kota Batu',
+                kontakKantor: 'Telp. 0341461366 Email: pt.banguncintaalam@gmail.com',
+                penerima: 'Bapak/Ibu Pimpinan',
+                bankTujuan: 'Bank Syariah Nasional KC Malang',
+                alamatBank: 'Jl. Jaksa Agung Suprapto No. 87',
+                namaProyek: 'Lembah Bunder Regency',
+                lokasiProyek: 'Kelurahan Sidorahayu, Kecamatan Wagir, Kabupaten Malang.',
+                nomorRekening: '7291000328',
+                atasNama: 'PT. BANGUN CINTA ALAM',
+                bankPengirim: 'Bank Syariah Nasional KC Malang',
+                tempatSurat: 'Malang',
+                tanggalSurat: '2026-07-03',
+                salamPenutup: 'Hormat Kami',
+                namaPenandatangan: 'Reiza Faisal',
+                jabatanPenandatangan: 'Direktur',
+                logoPerusahaan: null,
+                logoProyek: null,
+                rincianRetensi: []
+            }));
             const [darkMode, setDarkMode] = useState(() => localStorage.getItem('BCA_DARK_MODE') === 'true');
             const [isScrolled, setIsScrolled] = useState(false);
             const [toasts, setToasts] = useState([]);
@@ -3647,7 +3697,7 @@
                                                 Portal Sistem <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600">Manajemen</span>
                                             </h1>
                                             <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-                                                Pusat kendali administrasi proyek, pembuatan Surat Perintah Kerja (SPK), penerbitan Purchase Order (PO), dan surat-menyurat admin properti <strong>Surat.In</strong> siap cetak A4 untuk <strong>PT Bangun Cinta Alam</strong>.
+                                                Pusat kendali administrasi proyek, pembuatan SPK dan Purchase Order, surat admin properti, serta surat menyurat admin keuangan untuk <strong>PT Bangun Cinta Alam</strong>.
                                             </p>
                                         </div>
                                         <div className="hidden sm:flex w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0">
@@ -3769,16 +3819,16 @@
                                 </div>
                             </div>
 
-                            {/* Baris Bawah: 5 Modul Kiri (8 Col) Sejajar Presisi dengan Aktivitas & Arsip Terkini Kanan (4 Col) */}
+                            {/* Baris Bawah: 6 Modul Kiri (8 Col) Sejajar Presisi dengan Aktivitas & Arsip Terkini Kanan (4 Col) */}
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                                {/* Kolom Kiri: 5 Modul Generator Dokumen */}
+                                {/* Kolom Kiri: 6 Modul Generator Dokumen */}
                                 <div className="lg:col-span-8 flex flex-col gap-3">
                                     <div className="flex items-center justify-between px-1 shrink-0">
                                         <div className="flex items-center gap-2">
                                             <span className="w-2 h-2 rounded-full bg-cyan-500"></span>
                                             <h2 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">MODUL GENERATOR DOKUMEN</h2>
                                         </div>
-                                        <span className="text-[10px] font-mono font-bold text-slate-400">5 MODUL AKTIF</span>
+                                        <span className="text-[10px] font-mono font-bold text-slate-400">6 MODUL AKTIF</span>
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
@@ -3885,6 +3935,34 @@
                                                 </span>
                                             </div>
                                         </FuturisticBentoCard>
+
+                                        {/* Modul 06: Surat Menyurat Admin Keuangan dengan akses PIN */}
+                                        <FuturisticBentoCard
+                                            onClick={() => {
+                                                setFinanceUnlocked(false);
+                                                setFinancePinInput('');
+                                                setFinancePinError('');
+                                                setFinanceSelectedTemplate(null);
+                                                setActiveView('admin_keuangan');
+                                            }}
+                                            glowColor="rgba(16, 185, 129, 0.22)"
+                                            className="md:col-span-2 rounded-3xl p-5 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-stagger-5"
+                                        >
+                                            <div className="flex items-start gap-4 relative z-10">
+                                                <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 flex items-center justify-center shrink-0">
+                                                    <LucideIcon name="lock-keyhole" className="w-5 h-5" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-[9.5px] font-mono font-extrabold text-emerald-600">MODUL // 06</p>
+                                                    <h3 className="text-base font-black text-slate-900 dark:text-white mt-0.5">Surat Menyurat Admin Keuangan</h3>
+                                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">Lima template surat keuangan untuk pencairan retensi, KYG, fee bank, dan payroll.</p>
+                                                </div>
+                                            </div>
+                                            <div className="flex items-center gap-2 shrink-0 relative z-10 self-end sm:self-center">
+                                                <span className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 text-[10.5px] font-extrabold">PIN AKSES</span>
+                                                <span className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 group-hover:bg-emerald-600 group-hover:text-white transition"><LucideIcon name="arrow-up-right" className="w-4 h-4" /></span>
+                                            </div>
+                                        </FuturisticBentoCard>
                                     </div>
                                 </div>
 
@@ -3955,7 +4033,6 @@
                 );
             }
 
-            // ==========================================================================
             // VIEW 5: MODUL 05 — SURAT.IN (SURAT MENYURAT ADMIN PROPERTI - 7 TEMPLATE)
             // ==========================================================================
             if (activeView === 'surat_in') {
@@ -5699,6 +5776,292 @@
                                     </div>
                                 </div>
                             </div>
+                        </main>
+                    </div>
+                );
+            }
+
+            if (activeView === 'admin_keuangan') {
+                const handleFinanceUnlock = (event) => {
+                    event.preventDefault();
+                    if (financePinInput === FINANCE_ADMIN_PIN) {
+                        setFinanceUnlocked(true);
+                        setFinancePinInput('');
+                        setFinancePinError('');
+                        setFinanceSelectedTemplate(null);
+                        showToast('Akses admin keuangan dibuka.', 'success');
+                    } else {
+                        setFinancePinError('PIN tidak sesuai. Coba lagi.');
+                        setFinancePinInput('');
+                    }
+                };
+
+                const returnToDashboard = () => {
+                    setFinanceUnlocked(false);
+                    setFinancePinInput('');
+                    setFinancePinError('');
+                    setFinanceSelectedTemplate(null);
+                    setActiveView('dashboard');
+                };
+
+                const updateFinanceRetensiField = (field, value) => setFinanceRetensiForm(prev => ({ ...prev, [field]: value }));
+                const updateFinanceRetensiRow = (rowId, field, value) => setFinanceRetensiForm(prev => ({
+                    ...prev,
+                    rincianRetensi: prev.rincianRetensi.map(row => row.id === rowId ? { ...row, [field]: value } : row)
+                }));
+                const addFinanceRetensiRow = () => setFinanceRetensiForm(prev => ({
+                    ...prev,
+                    rincianRetensi: [...prev.rincianRetensi, { id: `ret-${Date.now()}`, nama: '', kavling: '', retensi: '', nilai: '' }]
+                }));
+                const removeFinanceRetensiRow = (rowId) => setFinanceRetensiForm(prev => ({
+                    ...prev,
+                    rincianRetensi: prev.rincianRetensi.filter(row => row.id !== rowId)
+                }));
+                const importFinanceRetensiClipboard = (clipboardText) => {
+                    const rawRows = String(clipboardText || '').trim().split(/\r?\n/).map(line => line.split('\t').map(cell => cell.trim())).filter(cells => cells.some(Boolean));
+                    if (!rawRows.length) return;
+                    const normalizeHeader = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                    const first = rawRows[0].map(normalizeHeader);
+                    const hasHeader = first.some(cell => /nama|penerima|kavling|retensi|nilai|nominal/.test(cell));
+                    let columnIndexes = { nama: 0, kavling: 1, retensi: 2, nilai: 3 };
+                    let dataRows = rawRows;
+                    if (hasHeader) {
+                        const findColumn = patterns => first.findIndex(cell => patterns.some(pattern => pattern.test(cell)));
+                        columnIndexes = {
+                            nama: findColumn([/nama/, /penerima/]),
+                            kavling: findColumn([/kavling/, /blok/]),
+                            retensi: findColumn([/retensi/, /jenis/]),
+                            nilai: findColumn([/nilai/, /nominal/, /amount/])
+                        };
+                        dataRows = rawRows.slice(1);
+                    } else if (rawRows[0].length >= 5 && /^\d+$/.test(rawRows[0][0])) {
+                        columnIndexes = { nama: 1, kavling: 2, retensi: 3, nilai: 4 };
+                    }
+                    const importedRows = dataRows.map(cells => {
+                        const get = key => columnIndexes[key] >= 0 ? (cells[columnIndexes[key]] || '') : '';
+                        const rawAmount = get('nilai');
+                        return {
+                            id: `ret-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                            nama: get('nama'), kavling: get('kavling'), retensi: get('retensi'),
+                            nilai: rawAmount.replace(/[^\d]/g, '')
+                        };
+                    }).filter(row => row.nama || row.kavling || row.retensi || row.nilai);
+                    if (importedRows.length) setFinanceRetensiForm(prev => ({ ...prev, rincianRetensi: importedRows }));
+                };
+                const renderFinanceRetensiField = (label, field, hint, type = 'text') => (
+                    <label className="block space-y-1.5">
+                        <span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">{label}</span>
+                        <input type={type} value={financeRetensiForm[field]} onChange={e => updateFinanceRetensiField(field, e.target.value)} placeholder={hint} className="w-full rounded-xl px-3 py-2.5 text-xs bg-white/90 dark:bg-slate-950 outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                        <span className="block text-[10px] leading-relaxed text-slate-400">Petunjuk: {hint}</span>
+                    </label>
+                );
+                const formatFinanceRetensiDate = (value) => {
+                    if (!value) return 'tanggal, bulan, tahun';
+                    const [year, month, day] = value.split('-').map(Number);
+                    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                    return `${String(day).padStart(2, '0')} ${months[month - 1] || ''} ${year || ''}`.trim();
+                };
+                const formatFinanceRetensiAmount = (value) => String(value ?? '').trim() ? `Rp ${formatAngkaSaja(value)}` : 'Rp -';
+
+                return (
+                    <div className="animate-view-enter min-h-screen">
+                        {renderGlobalOverlays()}
+                        <header className="app-menu-bar print:hidden">
+                            <div className="max-w-[94rem] mx-auto px-4 sm:px-6">
+                                <div className="hud-header-dock rounded-2xl px-4 py-2 flex items-center justify-between gap-3">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 flex items-center justify-center"><LucideIcon name="wallet-cards" className="w-5 h-5" /></div>
+                                        <div><p className="text-[9.5px] font-mono font-extrabold uppercase tracking-widest text-emerald-600">MODUL // 06</p><h1 className="text-sm font-black text-slate-900 dark:text-white">Surat Menyurat Admin Keuangan</h1></div>
+                                    </div>
+                                    <button type="button" onClick={returnToDashboard} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-600 dark:text-slate-200 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800">
+                                        <LucideIcon name={financeUnlocked ? 'lock-keyhole' : 'arrow-left'} className="w-3.5 h-3.5" />
+                                        {financeUnlocked ? 'Kunci & Kembali' : 'Beranda'}
+                                    </button>
+                                </div>
+                            </div>
+                        </header>
+
+                        <main className="app-page-shell finance-retensi-admin-page max-w-[94rem] mx-auto px-4 sm:px-6 pt-5 pb-10">
+                            {!financeUnlocked ? (
+                                <section className="max-w-md mx-auto mt-8 hud-frame glass-card rounded-3xl p-7 sm:p-9 text-center space-y-5">
+                                    <div className="mx-auto w-16 h-16 rounded-3xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center"><LucideIcon name="lock-keyhole" className="w-8 h-8" /></div>
+                                    <div className="space-y-1.5">
+                                        <h2 className="text-xl font-black text-slate-900 dark:text-white">Akses Admin Keuangan</h2>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400">Masukkan PIN untuk membuka menu surat keuangan.</p>
+                                    </div>
+                                    <form onSubmit={handleFinanceUnlock} className="space-y-3">
+                                        <input type="password" inputMode="numeric" autoComplete="current-password" maxLength="6" value={financePinInput} onChange={e => { setFinancePinInput(e.target.value.replace(/\D/g, '').slice(0, 6)); setFinancePinError(''); }} placeholder="PIN admin keuangan" aria-label="PIN admin keuangan" className="w-full rounded-2xl px-4 py-3 text-center text-lg tracking-[0.45em] font-mono bg-slate-50 dark:bg-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/40" />
+                                        {financePinError && <p className="text-xs font-bold text-rose-600">{financePinError}</p>}
+                                        <button type="submit" className="w-full rounded-2xl px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-lg shadow-emerald-600/20">Masuk</button>
+                                    </form>
+                                    <p className="text-[10px] leading-relaxed text-slate-400">PIN ini membatasi akses dari tampilan aplikasi. Untuk perlindungan data yang kuat diperlukan autentikasi di server.</p>
+                                </section>
+                            ) : (
+                                <div className="space-y-5">
+                                    <section className="finance-retensi-no-print hud-frame glass-card rounded-3xl p-5 sm:p-6 space-y-2">
+                                        <p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">AREA TERKUNCI // ADMIN KEUANGAN</p>
+                                        <h2 className="text-xl font-black text-slate-900 dark:text-white">Pilih Template Surat</h2>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400">Pilih salah satu template surat menyurat keuangan.</p>
+                                    </section>
+                                    <div className="finance-retensi-no-print grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                                        {FINANCE_ADMIN_TEMPLATES.map((template, index) => (
+                                            <button key={template.key} type="button" onClick={() => setFinanceSelectedTemplate(template.key)} aria-pressed={financeSelectedTemplate === template.key} className={`hud-frame glass-card rounded-2xl p-5 text-left flex items-start gap-4 transition-all duration-300 hover:-translate-y-1 ${financeSelectedTemplate === template.key ? 'bg-emerald-50/90 dark:bg-emerald-950/50 shadow-lg shadow-emerald-600/10' : 'bg-white/80 dark:bg-slate-900/70'}`} style={{ animationDelay: `${index * 70}ms` }}>
+                                                <span className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center shrink-0"><LucideIcon name={template.icon} className="w-5 h-5" /></span>
+                                                <span><span className="block text-[9px] font-mono font-black uppercase tracking-widest text-emerald-600">TEMPLATE 0{index + 1}</span><span className="block mt-1 text-sm font-black leading-snug text-slate-900 dark:text-white">{template.title}</span></span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                    {financeSelectedTemplate && (
+                                        financeSelectedTemplate === 'retensi_cair' ? (
+                                            <>
+                                                <style>{`@media print { @page { size: A4; margin: 10mm; } .finance-retensi-admin-page { max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; } .finance-retensi-admin-page > .space-y-5 { display: block !important; } .finance-retensi-no-print, .finance-retensi-editor, .finance-retensi-toolbar { display: none !important; } .finance-retensi-layout { display: block !important; margin: 0 !important; padding: 0 !important; } .finance-retensi-preview-container { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; } .finance-retensi-preview { width: 100% !important; max-width: 100% !important; min-height: auto !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.28 !important; } }`}</style>
+                                                <div className="finance-retensi-layout grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                                                    <section className="finance-retensi-editor xl:col-span-5 hud-frame glass-card rounded-3xl p-5 space-y-4">
+                                                        <div className="flex items-start justify-between gap-3">
+                                                            <div>
+                                                                <p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">KARTU INPUT</p>
+                                                                <h3 className="text-base font-black text-slate-900 dark:text-white">Surat Permohonan Pencairan Retensi</h3>
+                                                                <p className="mt-1 text-[11px] text-slate-500">Contoh sudah diisi dan seluruh datanya bisa diedit.</p>
+                                                            </div>
+                                                            <button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Daftar Template</button>
+                                                        </div>
+
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                            {renderFinanceRetensiField('Nomor surat', 'nomorSurat', 'Contoh: 087.5/S-21/BCA-LBR/VII/2026')}
+                                                            {renderFinanceRetensiField('Perihal', 'perihal', 'Permohonan Pencairan Retensi')}
+                                                            {renderFinanceRetensiField('Nama penerima', 'penerima', 'Bapak/Ibu Pimpinan')}
+                                                            {renderFinanceRetensiField('Bank / kantor cabang tujuan', 'bankTujuan', 'Nama bank dan kantor cabang')}
+                                                            {renderFinanceRetensiField('Alamat bank tujuan', 'alamatBank', 'Nama jalan dan nomor alamat bank')}
+                                                            {renderFinanceRetensiField('Nama perumahan / proyek', 'namaProyek', 'Nama perumahan pada surat')}
+                                                            {renderFinanceRetensiField('Lokasi perumahan', 'lokasiProyek', 'Kelurahan, kecamatan, dan kabupaten proyek')}
+                                                            {renderFinanceRetensiField('Nomor rekening tujuan', 'nomorRekening', 'Nomor rekening pencairan')}
+                                                            {renderFinanceRetensiField('Atas nama rekening', 'atasNama', 'Nama pemilik rekening')}
+                                                            {renderFinanceRetensiField('Nama bank rekening', 'bankPengirim', 'Bank pemilik rekening tujuan')}
+                                                            {renderFinanceRetensiField('Kota surat', 'tempatSurat', 'Contoh: Malang')}
+                                                            {renderFinanceRetensiField('Tanggal surat', 'tanggalSurat', 'Pilih tanggal surat', 'date')}
+                                                            {renderFinanceRetensiField('Salam penutup', 'salamPenutup', 'Contoh: Hormat Kami')}
+                                                            {renderFinanceRetensiField('Nama penandatangan', 'namaPenandatangan', 'Nama direktur yang menandatangani')}
+                                                            {renderFinanceRetensiField('Jabatan penandatangan', 'jabatanPenandatangan', 'Contoh: Direktur')}
+                                                            {renderFinanceRetensiField('Alamat kantor pada kop', 'alamatKantor', 'Alamat kantor pusat perusahaan')}
+                                                            {renderFinanceRetensiField('Kontak pada kop', 'kontakKantor', 'Nomor telepon dan email perusahaan')}
+                                                        </div>
+
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                            <label className="block rounded-2xl p-3 bg-white/70 dark:bg-slate-950/50 space-y-2">
+                                                                <span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Logo PT (kiri)</span>
+                                                                {financeRetensiForm.logoPerusahaan && <img src={financeRetensiForm.logoPerusahaan} alt="Logo PT Bangun Cinta Alam" className="h-14 max-w-full object-contain" />}
+                                                                <input type="file" accept="image/*" onChange={async e => { const file = e.target.files?.[0]; if (file) updateFinanceRetensiField('logoPerusahaan', await compressImageFile(file, 550, 350)); e.target.value = ''; }} className="block w-full text-[10px] text-slate-500" />
+                                                                <span className="block text-[10px] text-slate-400">Petunjuk: unggah logo PT Bangun Cinta Alam.</span>
+                                                            </label>
+                                                            <label className="block rounded-2xl p-3 bg-white/70 dark:bg-slate-950/50 space-y-2">
+                                                                <span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Logo perumahan (kanan)</span>
+                                                                {financeRetensiForm.logoProyek && <img src={financeRetensiForm.logoProyek} alt="Logo perumahan" className="h-14 max-w-full object-contain" />}
+                                                                <input type="file" accept="image/*" onChange={async e => { const file = e.target.files?.[0]; if (file) updateFinanceRetensiField('logoProyek', await compressImageFile(file, 550, 350)); e.target.value = ''; }} className="block w-full text-[10px] text-slate-500" />
+                                                                <span className="block text-[10px] text-slate-400">Petunjuk: unggah logo Lembah Bunder Regency.</span>
+                                                            </label>
+                                                        </div>
+
+                                                        <div className="space-y-3">
+                                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                <div><h4 className="text-sm font-black text-slate-900 dark:text-white">Rincian retensi</h4><p className="text-[10px] text-slate-400">Petunjuk: salin tabel dari spreadsheet, lalu tempel di kotak bawah. Kolom: Nama, Kavling, Retensi, Nilai.</p></div>
+                                                                <button type="button" onClick={addFinanceRetensiRow} className="rounded-xl px-3 py-2 text-[11px] font-bold bg-emerald-600 text-white">+ Tambah Baris</button>
+                                                            </div>
+                                                            <label className="block space-y-1.5">
+                                                                <span className="block text-[10px] font-bold text-slate-500">Tempel data spreadsheet</span>
+                                                                <textarea rows={3} onPaste={e => { const pasted = e.clipboardData?.getData('text/plain'); if (pasted?.includes('\t') || pasted?.includes('\n')) { e.preventDefault(); importFinanceRetensiClipboard(pasted); } }} placeholder={'Klik di sini, lalu Ctrl+V dari Excel/Google Sheets\nUrutan kolom: Nama    Kavling    Retensi    Nilai\nBaris judul boleh ikut disalin.'} className="w-full rounded-xl px-3 py-2.5 text-xs bg-white/90 dark:bg-slate-950 outline-none focus:ring-2 focus:ring-emerald-500/30 resize-y" />
+                                                                <span className="block text-[10px] leading-relaxed text-slate-400">Data yang ditempel akan mengganti rincian yang tampil sekarang. Setelah masuk, setiap sel tetap bisa diedit atau barisnya ditambah/dihapus.</span>
+                                                            </label>
+                                                            {financeRetensiForm.rincianRetensi.map((row, index) => (
+                                                                <div key={row.id} className="rounded-2xl p-3 bg-white/70 dark:bg-slate-950/50 space-y-2.5">
+                                                                    <div className="flex items-center justify-between"><span className="text-[11px] font-black text-slate-700 dark:text-slate-200">Rincian {index + 1}</span><button type="button" onClick={() => removeFinanceRetensiRow(row.id)} className="text-[10px] font-bold text-rose-600">Hapus</button></div>
+                                                                    <div className="grid grid-cols-2 gap-2">
+                                                                        <label className="text-[10px] font-bold text-slate-500">Nama penerima<input value={row.nama} onChange={e => updateFinanceRetensiRow(row.id, 'nama', e.target.value)} placeholder="Nama penerima retensi" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30" /></label>
+                                                                        <label className="text-[10px] font-bold text-slate-500">Kavling<input value={row.kavling} onChange={e => updateFinanceRetensiRow(row.id, 'kavling', e.target.value)} placeholder="Contoh: P-16" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30" /></label>
+                                                                        <label className="text-[10px] font-bold text-slate-500">Jenis retensi<input value={row.retensi} onChange={e => updateFinanceRetensiRow(row.id, 'retensi', e.target.value)} placeholder="Contoh: Listrik / Air / Sertifikat" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30" /></label>
+                                                                        <label className="text-[10px] font-bold text-slate-500">Nilai retensi (Rp)<input type="number" value={row.nilai} onChange={e => updateFinanceRetensiRow(row.id, 'nilai', e.target.value)} placeholder="Nominal rupiah" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30" /></label>
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </section>
+
+                                                    <section className="finance-retensi-preview-container xl:col-span-7 space-y-3">
+                                                        <div className="finance-retensi-toolbar flex flex-wrap justify-between items-center gap-2 print:hidden">
+                                                            <p className="text-xs font-bold text-slate-500">Preview surat A4</p>
+                                                            <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button>
+                                                        </div>
+                                                        <article className="paper-preview finance-retensi-preview text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '14mm 15mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '10.5pt', lineHeight: 1.27 }}>
+                                                            <header style={{ display: 'grid', gridTemplateColumns: '25mm 1fr 25mm', alignItems: 'center', gap: '3mm', paddingBottom: '2.5mm', marginBottom: '1.5mm', textAlign: 'center' }}>
+                                                                <div style={{ width: '24mm', height: '20mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed #999', padding: '1mm', boxSizing: 'border-box' }}>
+                                                                    {financeRetensiForm.logoPerusahaan ? <img src={financeRetensiForm.logoPerusahaan} alt="Logo PT" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ fontSize: '7pt', fontWeight: 'bold', lineHeight: 1.1 }}>PT. BANGUN<br />CINTA ALAM</span>}
+                                                                </div>
+                                                                <div>
+                                                                    <h2 style={{ margin: 0, color: '#666', fontSize: '15pt', fontWeight: 'bold', letterSpacing: '.3px' }}>PT. BANGUN CINTA ALAM</h2>
+                                                                    <p style={{ margin: '2mm 0 0', color: '#666', fontSize: '9pt' }}>{financeRetensiForm.alamatKantor}</p>
+                                                                    <p style={{ margin: '1mm 0 0', color: '#666', fontSize: '9pt', textDecoration: 'underline' }}>{financeRetensiForm.kontakKantor}</p>
+                                                                </div>
+                                                                <div style={{ width: '24mm', height: '20mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed #999', padding: '1mm', boxSizing: 'border-box' }}>
+                                                                    {financeRetensiForm.logoProyek ? <img src={financeRetensiForm.logoProyek} alt="Logo Perumahan" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ fontSize: '7pt', color: '#777', lineHeight: 1.1 }}>Lembah Bunder<br />Regency</span>}
+                                                                </div>
+                                                            </header>
+                                                            <div style={{ borderTop: '1px solid #111', marginBottom: '0.5mm' }}></div>
+                                                            <div style={{ borderTop: '3px solid #111', marginBottom: '5mm' }}></div>
+
+                                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.95fr', gap: '8mm', marginBottom: '6mm' }}>
+                                                                <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: '10pt' }}><tbody>
+                                                                    <tr><td style={{ width: '20mm', padding: '1mm 0' }}>Nomor</td><td style={{ width: '4mm' }}>:</td><td>{financeRetensiForm.nomorSurat}</td></tr>
+                                                                    <tr><td style={{ padding: '1mm 0', verticalAlign: 'top' }}>Perihal</td><td style={{ verticalAlign: 'top' }}>:</td><td style={{ textDecoration: 'underline' }}>{financeRetensiForm.perihal}</td></tr>
+                                                                </tbody></table>
+                                                                <div style={{ fontSize: '10pt', lineHeight: 1.4 }}><p style={{ margin: '0 0 1mm' }}>Kepada YTH.</p><p style={{ margin: '0 0 1mm' }}>{financeRetensiForm.penerima}</p><p style={{ margin: '0 0 1mm' }}>{financeRetensiForm.bankTujuan}</p><p style={{ margin: 0 }}>{financeRetensiForm.alamatBank}</p></div>
+                                                            </div>
+
+                                                            <p style={{ margin: '0 0 3mm' }}>Dengan Hormat</p>
+                                                            <p style={{ margin: '0 0 1mm', textIndent: '12mm', textAlign: 'justify' }}>Sehubungan dengan telah diselesaikannya Pembangunan, Jalan, dan Sertifikat rumah di</p>
+                                                            <p style={{ margin: '0 0 2mm', textIndent: '12mm' }}>{financeRetensiForm.namaProyek} dengan rincian retensi :</p>
+                                                            <table style={{ width: '100%', borderCollapse: 'collapse', margin: '0 0 6mm', fontSize: '9.5pt' }}>
+                                                                <thead><tr style={{ background: '#c9e0ef', textAlign: 'center' }}>
+                                                                    {['No', 'Nama', 'Kavling', 'Retensi', 'Nilai Retensi'].map(head => <th key={head} style={{ border: '1px solid #111', padding: '1.1mm 1.5mm', fontWeight: 'bold' }}>{head}</th>)}
+                                                                </tr></thead>
+                                                                <tbody>{financeRetensiForm.rincianRetensi.map((row, index) => <tr key={row.id}>
+                                                                    <td style={{ border: '1px solid #111', padding: '1mm 1.5mm', textAlign: 'center', width: '9mm' }}>{index + 1}</td>
+                                                                    <td style={{ border: '1px solid #111', padding: '1mm 1.5mm' }}>{row.nama}</td>
+                                                                    <td style={{ border: '1px solid #111', padding: '1mm 1.5mm', textAlign: 'center' }}>{row.kavling}</td>
+                                                                    <td style={{ border: '1px solid #111', padding: '1mm 1.5mm', textAlign: 'center' }}>{row.retensi}</td>
+                                                                    <td style={{ border: '1px solid #111', padding: '1mm 1.5mm', whiteSpace: 'nowrap' }}>{formatFinanceRetensiAmount(row.nilai)}</td>
+                                                                </tr>)}</tbody>
+                                                            </table>
+
+                                                            <p style={{ margin: '0 0 1mm', textAlign: 'justify', textIndent: '12mm' }}>Yang Berlokasi di Perumahan {financeRetensiForm.namaProyek}, {financeRetensiForm.lokasiProyek}</p>
+                                                            <p style={{ margin: '0 0 1mm', textAlign: 'justify', textIndent: '12mm' }}>Maka Kami Mengajukan permohonan pencairan retensi dengan rincian terlampir, Dan harap pencairan tersebut disalurkan ke :</p>
+                                                            <table style={{ borderCollapse: 'collapse', margin: '1mm 0 2mm 12mm', fontSize: '10pt' }}><tbody>
+                                                                <tr><td style={{ minWidth: '34mm', padding: '0.7mm 0' }}>Nomor Rekening</td><td style={{ width: '5mm' }}>:</td><td>{financeRetensiForm.nomorRekening}</td></tr>
+                                                                <tr><td style={{ padding: '0.7mm 0' }}>Atas Nama</td><td>:</td><td>{financeRetensiForm.atasNama}</td></tr>
+                                                                <tr><td style={{ padding: '0.7mm 0' }}>Bank</td><td>:</td><td>{financeRetensiForm.bankPengirim}</td></tr>
+                                                            </tbody></table>
+                                                            <p style={{ margin: '0', textAlign: 'justify', textIndent: '12mm' }}>Demikian permohonan kami, atas bantuan dan kerjasama Bapak/Ibu kami mengucapkan banyak terima kasih.</p>
+
+                                                            <div style={{ width: '48%', margin: '16mm 0 0 auto', textAlign: 'center', fontSize: '10pt' }}>
+                                                                <p style={{ margin: '0 0 1mm' }}>{financeRetensiForm.tempatSurat}, {formatFinanceRetensiDate(financeRetensiForm.tanggalSurat)}</p>
+                                                                <p style={{ margin: 0 }}>{financeRetensiForm.salamPenutup}</p>
+                                                                <div style={{ height: '24mm' }}></div>
+                                                                <p style={{ margin: 0, fontWeight: 'bold', textDecoration: 'underline' }}>{financeRetensiForm.namaPenandatangan}</p>
+                                                                <p style={{ margin: 0, fontWeight: 'bold' }}>{financeRetensiForm.jabatanPenandatangan}</p>
+                                                            </div>
+                                                        </article>
+                                                    </section>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <section className="hud-frame glass-card rounded-3xl p-5 sm:p-6 space-y-2">
+                                                <p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">TEMPLATE DIPILIH</p>
+                                                <h3 className="text-lg font-black text-slate-900 dark:text-white">{FINANCE_ADMIN_TEMPLATES.find(item => item.key === financeSelectedTemplate)?.title}</h3>
+                                                <p className="text-sm text-slate-500 dark:text-slate-400">Format surat dan kartu input untuk template ini akan disusun mengikuti contoh dokumen yang kamu kirim.</p>
+                                                <button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="mt-2 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Kembali ke daftar template</button>
+                                            </section>
+                                        )
+                                    )}
+                                </div>
+                            )}
                         </main>
                     </div>
                 );
