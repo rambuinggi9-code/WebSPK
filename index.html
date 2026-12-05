@@ -2303,16 +2303,17 @@
                 return Array.from(map.values());
             };
 
-            const findOrCreateDriveDbFile = async (token) => {
+            const findOrCreateDriveDbFile = async (token, createIfMissing = true) => {
                 const searchRes = await fetch(
-                    `https://www.googleapis.com/drive/v3/files?q=name='BCA_Portal_Database.json' and trashed=false&fields=files(id,name,modifiedTime)&spaces=drive`,
-                    { headers: { Authorization: `Bearer ${token}` } }
+                    `https://www.googleapis.com/drive/v3/files?q=name='BCA_Portal_Database.json' and trashed=false&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc&spaces=drive`,
+                    { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' }
                 );
                 if (!searchRes.ok) throw new Error(`Gagal mencari database Drive (${searchRes.status})`);
                 const searchData = await searchRes.json();
                 if (searchData.files && searchData.files.length > 0) {
                     return searchData.files[0].id;
                 }
+                if (!createIfMissing) throw new Error('File BCA_Portal_Database.json tidak ditemukan di Google Drive.');
                 const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
                     method: 'POST',
                     headers: {
@@ -2456,6 +2457,71 @@
                     console.error("Drive pull/merge error:", err);
                     setDriveSyncStatus('error');
                     throw err;
+                }
+            };
+
+            const handleRefreshGoogleDrive = async () => {
+                if (!driveAccessToken) {
+                    showToast('Hubungkan Google Drive terlebih dahulu untuk memuat ulang data.', 'warning');
+                    return;
+                }
+                setDriveSyncStatus('syncing');
+                setDriveModalStatus({ type: 'info', text: 'Sedang memuat ulang data terbaru dari Google Drive...' });
+                try {
+                    const latestFileId = await findOrCreateDriveDbFile(driveAccessToken, false);
+                    const response = await fetch(`https://www.googleapis.com/drive/v3/files/${latestFileId}?alt=media`, {
+                        headers: { Authorization: `Bearer ${driveAccessToken}` },
+                        cache: 'no-store'
+                    });
+                    if (response.status === 401) {
+                        setDriveAccessToken('');
+                        sessionStorage.removeItem('BCA_DRIVE_TOKEN');
+                        throw new Error('Sesi Google Drive sudah berakhir. Hubungkan kembali Drive.');
+                    }
+                    if (!response.ok) throw new Error(`Gagal membaca file database (${response.status})`);
+
+                    const rawText = await response.text();
+                    if (!rawText.trim().startsWith('{')) throw new Error('File database di Drive kosong atau format JSON tidak valid.');
+                    const extracted = extractBackupCollections(JSON.parse(rawText));
+                    if (!extracted) throw new Error('Isi file database di Drive tidak dikenali.');
+
+                    setDaftarSpk(extracted.spkUmum);
+                    setT30DaftarSpk(extracted.spkTipe30);
+                    setPoDaftar(extracted.poBata);
+                    setPopDaftar(extracted.poPaving);
+                    setSinDaftar(extracted.suratIn);
+                    if (extracted.externalLinks) setExternalLinks(extracted.externalLinks);
+                    setDriveFileId(latestFileId);
+                    try {
+                        localStorage.setItem('BCA_DRIVE_FILE_ID', latestFileId);
+                        if (driveCloudOnly) {
+                            localStorage.removeItem('BCA_DAFTAR_SPK');
+                            localStorage.removeItem('BCA_DAFTAR_SPK_T30');
+                            localStorage.removeItem('BCA_DAFTAR_PO_BATA');
+                            localStorage.removeItem('BCA_DAFTAR_PO_PAVING');
+                            localStorage.removeItem('BCA_DAFTAR_SURAT_IN');
+                        } else {
+                            localStorage.setItem('BCA_DAFTAR_SPK', JSON.stringify(extracted.spkUmum));
+                            localStorage.setItem('BCA_DAFTAR_SPK_T30', JSON.stringify(extracted.spkTipe30));
+                            localStorage.setItem('BCA_DAFTAR_PO_BATA', JSON.stringify(extracted.poBata));
+                            localStorage.setItem('BCA_DAFTAR_PO_PAVING', JSON.stringify(extracted.poPaving));
+                            localStorage.setItem('BCA_DAFTAR_SURAT_IN', JSON.stringify(extracted.suratIn));
+                        }
+                        if (extracted.externalLinks) localStorage.setItem('BCA_EXTERNAL_LINKS', JSON.stringify(extracted.externalLinks));
+                    } catch (storageError) { console.warn('Gagal memperbarui cache lokal setelah refresh Drive:', storageError); }
+
+                    const stamp = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                    setDriveLastSync(stamp);
+                    try { localStorage.setItem('BCA_DRIVE_LAST_SYNC', stamp); } catch (e) {}
+                    refreshStorageSize();
+                    setDriveSyncStatus('synced');
+                    setDriveModalStatus({ type: 'success', text: `Data terbaru berhasil dimuat dari Google Drive (${stamp}).` });
+                    showToast('Data terbaru Google Drive berhasil dimuat.', 'success');
+                } catch (err) {
+                    console.error('Drive refresh error:', err);
+                    setDriveSyncStatus('error');
+                    setDriveModalStatus({ type: 'error', text: `Gagal memuat ulang: ${err.message}` });
+                    showToast(`Gagal memuat ulang Google Drive: ${err.message}`, 'error');
                 }
             };
 
@@ -3394,12 +3460,18 @@
                                 )}
 
                                 {driveAccessToken && (
-                                    <div className="flex items-center justify-between p-3 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs">
                                         <div>
                                             <p className="font-bold text-emerald-800 dark:text-emerald-300">Terhubung: {driveUserEmail || 'Akun Google Drive'}</p>
                                             <p className="text-[10.5px] text-emerald-600 dark:text-emerald-400">File Database: BCA_Portal_Database.json {driveLastSync ? `• Sinkron ${driveLastSync}` : ''}</p>
                                         </div>
-                                        <button onClick={handleDisconnectGoogleDrive} className="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-[11px] font-bold">Putuskan</button>
+                                        <div className="flex items-center gap-1.5">
+                                            <button type="button" onClick={handleRefreshGoogleDrive} disabled={driveSyncStatus === 'syncing'} title="Muat ulang data terbaru dari Google Drive" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-cyan-700 border border-cyan-200 hover:bg-cyan-50 disabled:opacity-60 disabled:cursor-wait text-[11px] font-bold transition">
+                                                <LucideIcon name="refresh-cw" className={`w-3.5 h-3.5 ${driveSyncStatus === 'syncing' ? 'animate-spin' : ''}`} />
+                                                {driveSyncStatus === 'syncing' ? 'Memuat...' : 'Refresh'}
+                                            </button>
+                                            <button onClick={handleDisconnectGoogleDrive} className="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-[11px] font-bold">Putuskan</button>
+                                        </div>
                                     </div>
                                 )}
 
