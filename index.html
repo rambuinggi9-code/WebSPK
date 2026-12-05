@@ -1670,6 +1670,12 @@
                 nopPbb: '35.07.180.004.001-0123.0',
                 pajakStempelLbr: false,
                 pajakStempelGpk: false,
+                kesanggupanPoinKelebihanTanah: false,
+                kesanggupanPoinHook: false,
+                kesanggupanTanahJumlah: '',
+                kesanggupanHookJumlah: '',
+                kesanggupanTambahanAngsuranMin: '1000000',
+                kesanggupanTambahanJatuhTempo: '',
                 kesanggupanSisaDp: '',
                 kesanggupanAngsuranMin: '',
                 kesanggupanBiayaKeterangan: '',
@@ -3168,6 +3174,13 @@
             // ==========================================================================
             const updateSinField = (field, value) => {
                 setSinForm(prev => ({ ...prev, [field]: value }));
+            };
+
+            const getKesanggupanTambahanJumlah = () => {
+                const tanah = String(sinForm.kesanggupanTanahJumlah ?? '').trim();
+                const hook = String(sinForm.kesanggupanHookJumlah ?? '').trim();
+                if (!tanah && !hook) return '';
+                return formatAngkaSaja((Number(tanah) || 0) + (Number(hook) || 0));
             };
 
             const handleSwitchSinTemplate = (tplKey) => {
@@ -4796,6 +4809,31 @@
 
                                                 {sinActiveTemplate === 'surat_kesanggupan' && (
                                                     <div className="space-y-2.5">
+                                                        <div className="space-y-2">
+                                                            <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3 dark:border-rose-900 dark:bg-rose-950/30">
+                                                                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                                                    <input type="checkbox" checked={Boolean(sinForm.kesanggupanPoinKelebihanTanah)} onChange={e => updateSinField('kesanggupanPoinKelebihanTanah', e.target.checked)} className="rounded text-rose-600" />
+                                                                    <span>Kelebihan tanah</span>
+                                                                </label>
+                                                                {sinForm.kesanggupanPoinKelebihanTanah && <input type="number" value={sinForm.kesanggupanTanahJumlah} onChange={e => updateSinField('kesanggupanTanahJumlah', e.target.value)} placeholder="Nominal kelebihan tanah (Rp)" aria-label="Nominal kelebihan tanah" className="mt-2 w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />}
+                                                            </div>
+                                                            <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3 dark:border-rose-900 dark:bg-rose-950/30">
+                                                                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                                                    <input type="checkbox" checked={Boolean(sinForm.kesanggupanPoinHook)} onChange={e => updateSinField('kesanggupanPoinHook', e.target.checked)} className="rounded text-rose-600" />
+                                                                    <span>Pojok (posisi hook)</span>
+                                                                </label>
+                                                                {sinForm.kesanggupanPoinHook && <input type="number" value={sinForm.kesanggupanHookJumlah} onChange={e => updateSinField('kesanggupanHookJumlah', e.target.value)} placeholder="Nominal pojok (posisi hook) (Rp)" aria-label="Nominal pojok posisi hook" className="mt-2 w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />}
+                                                            </div>
+                                                        </div>
+                                                        {(sinForm.kesanggupanPoinKelebihanTanah || sinForm.kesanggupanPoinHook) && <div className="space-y-2 rounded-xl border border-rose-200/80 bg-white/70 p-3 dark:border-rose-900/70 dark:bg-slate-950/40">
+                                                            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Ketentuan pembayaran untuk opsi yang diaktifkan</p>
+                                                            <input type="number" value={sinForm.kesanggupanTambahanAngsuranMin} onChange={e => updateSinField('kesanggupanTambahanAngsuranMin', e.target.value)} placeholder="Angsuran minimal per bulan (Rp)" aria-label="Angsuran minimal poin tambahan" className="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                            <label className="relative flex items-center justify-between px-3 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer">
+                                                                <span>{sinForm.kesanggupanTambahanJatuhTempo ? formatDateIndo(sinForm.kesanggupanTambahanJatuhTempo) : 'Jatuh tempo pelunasan - klik untuk memilih'}</span>
+                                                                <svg className="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+                                                                <input type="date" value={sinForm.kesanggupanTambahanJatuhTempo} onChange={e => updateSinField('kesanggupanTambahanJatuhTempo', e.target.value)} onClick={e => e.currentTarget.showPicker?.()} aria-label="Tanggal jatuh tempo poin tambahan" title="Klik untuk membuka kalender" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                                                            </label>
+                                                        </div>}
                                                         <div className="grid grid-cols-2 gap-2">
                                                             <input type="number" value={sinForm.kesanggupanSisaDp} onChange={e => updateSinField('kesanggupanSisaDp', e.target.value)} placeholder="Sisa kekurangan DP (Rp)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                                             <input type="number" value={sinForm.kesanggupanAngsuranMin} onChange={e => updateSinField('kesanggupanAngsuranMin', e.target.value)} placeholder="Angsuran minimal (Rp)" className="px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
@@ -5341,6 +5379,7 @@
                                                 <ol className="kesanggupan-poin">
                                                     <li>Saya sanggup melunasi sisa pembayaran kekurangan DP (penambahan kualitas bangunan) Rp {String(sinForm.kesanggupanSisaDp ?? '').trim() ? formatAngkaSaja(sinForm.kesanggupanSisaDp) : ''} dengan ketentuan setiap bulan <strong>diwajibkan</strong> masuk angsuran minimal Rp {String(sinForm.kesanggupanAngsuranMin ?? '').trim() ? formatAngkaSaja(sinForm.kesanggupanAngsuranMin) : ''},- dan dilunasi sebelum jatuh tempo <strong>tanggal/bulan/tahun</strong>.</li>
                                                     <li>Saya sanggup melunasi biaya <strong>{sinForm.kesanggupanBiayaKeterangan}</strong> Rp. {String(sinForm.kesanggupanBphtb ?? '').trim() ? formatAngkaSaja(sinForm.kesanggupanBphtb) : ''},- dan dilunasi maksimal {sinForm.kesanggupanBatasBphtbBulan} bulan setelah akad (jatuh tempo <strong>{sinForm.kesanggupanJatuhTempo}</strong>). Apabila pembayaran <strong>{sinForm.kesanggupanBiayaKeterangan}</strong> tidak sesuai tempo yang berlaku dan terdapat kenaikan pajak di kemudian hari maka saya akan menanggung biaya kenaikan tersebut.</li>
+                                                    {(sinForm.kesanggupanPoinKelebihanTanah || sinForm.kesanggupanPoinHook) && <li>Saya sanggup melunasi pembayaran {sinForm.kesanggupanPoinKelebihanTanah && sinForm.kesanggupanPoinHook ? 'kelebihan tanah dan pojok (posisi hook)' : sinForm.kesanggupanPoinKelebihanTanah ? 'kelebihan tanah' : 'pojok (posisi hook)'} Rp {getKesanggupanTambahanJumlah()},- dengan ketentuan setiap bulan <strong>diwajibkan</strong> masuk angsuran minimal Rp {String(sinForm.kesanggupanTambahanAngsuranMin ?? '').trim() ? formatAngkaSaja(sinForm.kesanggupanTambahanAngsuranMin) : ''},- dan dilunasi sebelum jatuh tempo <strong>{sinForm.kesanggupanTambahanJatuhTempo ? formatDateIndo(sinForm.kesanggupanTambahanJatuhTempo) : 'tanggal/bulan/tahun'}</strong>.</li>}
                                                     <li>Jika saya melakukan keterlambatan pembayaran angsuran, maka akan saya bayar double di bulan berikutnya maksimal 2 bulan berturut-turut serta saya wajib melakukan konfirmasi kepada administrasi (jatuh tempo pembayaran setiap bulan maksimal di tanggal 20) terkait pembayaran dan bukti bayar.</li>
                                                     <li>Semua sisa tanggungan pada poin di atas wajib saya lunasi apabila ingin melakukan renovasi unit (selain wilayah dapur) sesuai dengan unit standar yang tertera di surat pemesanan rumah.</li>
                                                     <li>Apabila saya melanggar kesepakatan tersebut, setelah musyawarah dan tidak ada itikad baik untuk menyelesaikan kewajiban, maka saya selaku <strong>{sinForm.namaKonsumen || 'Nama Tertera'}</strong> bersedia dikenai sanksi berupa rumah disegel, air dicabut, dan fasilitas unit diputus.</li>
