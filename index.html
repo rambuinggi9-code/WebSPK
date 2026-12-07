@@ -2035,6 +2035,51 @@
                 logoProyek: null,
                 rincianRetensi: []
             }));
+            const [financeDataRetensiForm, setFinanceDataRetensiForm] = useState(() => ({
+                nomorSurat: '010.10/M-26/BCA-LBR/I/2026',
+                perihal: 'Permintaan Data Retensi',
+                penerima: 'Bapak/Ibu Pimpinan',
+                bankTujuan: 'Bank Syariah Nasional Malang',
+                alamatBank: 'Jalan Jaksa Agung, Kota Malang',
+                namaProyek: 'Lembah Bunder Regency',
+                alamatProyek: 'Jl. Wisanggeni, Kelurahan Sidorahayu, Kecamatan Wagir, Kab. Malang',
+                emailTujuan: 'pt.banguncintaalam@gmail.com',
+                alamatKantor: 'Kantor Pusat: Jl. Langsep No. 78 (Perum. Puri Firdaus Blok J1) Pendem - Kota Batu',
+                kontakKantor: 'Telp. 0341461366 Email: pt.banguncintaalam@gmail.com',
+                tempatSurat: 'Malang',
+                tanggalSurat: '2026-01-21',
+                salamPenutup: 'Hormat Kami',
+                namaPenandatangan: 'Reiza faisal',
+                jabatanPenandatangan: 'Direktur',
+                logoPerusahaan: null,
+                logoProyek: null
+            }));
+            const [financeKygForm, setFinanceKygForm] = useState(() => ({
+                nomorSurat: '025.25/M-26/BCA-LBR/XI/2026',
+                tempatSurat: 'Malang',
+                tanggalSurat: '2026-11-09',
+                perihal: 'Surat Permohonan Pencairan Pembiayaan BSN Yasa Griya',
+                penerima: 'Bank Syariah Nasional KC Malang',
+                alamatBank: 'Jl. Jaksa Agung Suprapto No. 87',
+                diLabel: 'Di',
+                kotaTujuan: 'Malang',
+                namaProyek: 'Perumahan Lembah Bunder Regency',
+                jumlahUnit: '258',
+                lokasiProyek: 'Dusun Bunder, Desa Sidorahayu, Kecamatan Wagir, Kabupaten Malang',
+                nominal: '1400000000',
+                nominalTerbilang: 'Satu Miliar Empat Ratus Juta Rupiah',
+                bankRekening: 'Bank Syariah Nasional',
+                nomorRekening: '7291000328',
+                atasNama: 'PT. Bangun Cinta Alam',
+                alamatKop: 'Jl. Langsep No. 78 (Perum. Puri Firdaus Blok J1) Pendem – Kota Batu',
+                teleponKop: '0341461366',
+                emailKop: 'pt.banguncintaalam@gmail.com',
+                salamPenutup: 'Hormat kami,',
+                namaPerusahaan: 'PT. BANGUN CINTA ALAM',
+                namaPenandatangan: 'Reiza Faisal',
+                jabatanPenandatangan: 'Direktur',
+                logoPerusahaan: null
+            }));
             const [darkMode, setDarkMode] = useState(() => localStorage.getItem('BCA_DARK_MODE') === 'true');
             const [isScrolled, setIsScrolled] = useState(false);
             const [toasts, setToasts] = useState([]);
@@ -4297,7 +4342,7 @@
                                                     <input type="date" value={sinForm.tanggalSurat} onChange={e => updateSinField('tanggalSurat', e.target.value)} className="w-full px-2.5 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                                 </div>
                                             </div>
-                                        ) : (
+) : (
                                             <div className="grid grid-cols-3 gap-2">
                                                 <input
                                                     type="text"
@@ -5806,6 +5851,22 @@
                 };
 
                 const updateFinanceRetensiField = (field, value) => setFinanceRetensiForm(prev => ({ ...prev, [field]: value }));
+                const updateFinanceDataRetensiField = (field, value) => setFinanceDataRetensiForm(prev => ({ ...prev, [field]: value }));
+                const updateFinanceKygField = (field, value) => setFinanceKygForm(prev => ({ ...prev, [field]: value }));
+                const renderFinanceKygField = (label, field, hint, type = 'text') => (
+                    <label className="block space-y-1.5">
+                        <span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">{label}</span>
+                        <input type={type} value={financeKygForm[field]} onChange={e => updateFinanceKygField(field, e.target.value)} placeholder={hint} className="w-full rounded-xl px-3 py-2.5 text-xs bg-white/90 dark:bg-slate-950 outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                        <span className="block text-[10px] leading-relaxed text-slate-400">Petunjuk: {hint}</span>
+                    </label>
+                );
+                const renderFinanceDataRetensiField = (label, field, hint, type = 'text') => (
+                    <label className="block space-y-1.5">
+                        <span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">{label}</span>
+                        {type === 'textarea' ? <textarea rows={2} value={financeDataRetensiForm[field]} onChange={e => updateFinanceDataRetensiField(field, e.target.value)} placeholder={hint} className="w-full rounded-xl px-3 py-2.5 text-xs bg-white/90 dark:bg-slate-950 outline-none focus:ring-2 focus:ring-emerald-500/30 resize-y" /> : <input type={type} value={financeDataRetensiForm[field]} onChange={e => updateFinanceDataRetensiField(field, e.target.value)} placeholder={hint} className="w-full rounded-xl px-3 py-2.5 text-xs bg-white/90 dark:bg-slate-950 outline-none focus:ring-2 focus:ring-emerald-500/30" />}
+                        <span className="block text-[10px] leading-relaxed text-slate-400">Petunjuk: {hint}</span>
+                    </label>
+                );
                 const updateFinanceRetensiRow = (rowId, field, value) => setFinanceRetensiForm(prev => ({
                     ...prev,
                     rincianRetensi: prev.rincianRetensi.map(row => row.id === rowId ? { ...row, [field]: value } : row)
@@ -5991,9 +6052,9 @@
                                                             <p className="text-xs font-bold text-slate-500">Preview surat A4</p>
                                                             <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button>
                                                         </div>
-                                                        <article className="paper-preview finance-retensi-preview text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '14mm 15mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '10.5pt', lineHeight: 1.27 }}>
-                                                            <header style={{ display: 'grid', gridTemplateColumns: '25mm 1fr 25mm', alignItems: 'center', gap: '3mm', paddingBottom: '2.5mm', marginBottom: '1.5mm', textAlign: 'center' }}>
-                                                                <div style={{ width: '24mm', height: '20mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed #999', padding: '1mm', boxSizing: 'border-box' }}>
+                                                        <article className="paper-preview finance-retensi-preview text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '14mm 15mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '10.5pt', lineHeight: 1.3 }}>
+                                                            <header style={{ display: 'grid', gridTemplateColumns: '25mm minmax(0, 1fr) 25mm', alignItems: 'center', gap: '3mm', paddingBottom: '2.5mm', marginBottom: '1.5mm', textAlign: 'center' }}>
+                                                                <div style={{ width: '24mm', height: '20mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: financeRetensiForm.logoPerusahaan ? 'none' : '1px dashed #999', padding: financeRetensiForm.logoPerusahaan ? 0 : '1mm', boxSizing: 'border-box' }}>
                                                                     {financeRetensiForm.logoPerusahaan ? <img src={financeRetensiForm.logoPerusahaan} alt="Logo PT" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ fontSize: '7pt', fontWeight: 'bold', lineHeight: 1.1 }}>PT. BANGUN<br />CINTA ALAM</span>}
                                                                 </div>
                                                                 <div>
@@ -6001,25 +6062,26 @@
                                                                     <p style={{ margin: '2mm 0 0', color: '#666', fontSize: '9pt' }}>{financeRetensiForm.alamatKantor}</p>
                                                                     <p style={{ margin: '1mm 0 0', color: '#666', fontSize: '9pt', textDecoration: 'underline' }}>{financeRetensiForm.kontakKantor}</p>
                                                                 </div>
-                                                                <div style={{ width: '24mm', height: '20mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px dashed #999', padding: '1mm', boxSizing: 'border-box' }}>
+                                                                <div style={{ width: '24mm', height: '20mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: financeRetensiForm.logoProyek ? 'none' : '1px dashed #999', padding: financeRetensiForm.logoProyek ? 0 : '1mm', boxSizing: 'border-box' }}>
                                                                     {financeRetensiForm.logoProyek ? <img src={financeRetensiForm.logoProyek} alt="Logo Perumahan" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ fontSize: '7pt', color: '#777', lineHeight: 1.1 }}>Lembah Bunder<br />Regency</span>}
                                                                 </div>
                                                             </header>
                                                             <div style={{ borderTop: '1px solid #111', marginBottom: '0.5mm' }}></div>
                                                             <div style={{ borderTop: '3px solid #111', marginBottom: '5mm' }}></div>
 
-                                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.95fr', gap: '8mm', marginBottom: '6mm' }}>
-                                                                <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: '10pt' }}><tbody>
+                                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.95fr', alignItems: 'start', gap: '8mm', marginBottom: '5mm' }}>
+                                                                <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', fontSize: '10pt', lineHeight: 1.35 }}><colgroup><col style={{ width: '20mm' }} /><col style={{ width: '4mm' }} /><col /></colgroup><tbody>
                                                                     <tr><td style={{ width: '20mm', padding: '1mm 0' }}>Nomor</td><td style={{ width: '4mm' }}>:</td><td>{financeRetensiForm.nomorSurat}</td></tr>
                                                                     <tr><td style={{ padding: '1mm 0', verticalAlign: 'top' }}>Perihal</td><td style={{ verticalAlign: 'top' }}>:</td><td style={{ textDecoration: 'underline' }}>{financeRetensiForm.perihal}</td></tr>
                                                                 </tbody></table>
-                                                                <div style={{ fontSize: '10pt', lineHeight: 1.4 }}><p style={{ margin: '0 0 1mm' }}>Kepada YTH.</p><p style={{ margin: '0 0 1mm' }}>{financeRetensiForm.penerima}</p><p style={{ margin: '0 0 1mm' }}>{financeRetensiForm.bankTujuan}</p><p style={{ margin: 0 }}>{financeRetensiForm.alamatBank}</p></div>
+                                                                <div style={{ fontSize: '10pt', lineHeight: 1.35 }}><p style={{ margin: '0 0 1mm' }}>Kepada YTH.</p><p style={{ margin: '0 0 1mm' }}>{financeRetensiForm.penerima}</p><p style={{ margin: '0 0 1mm' }}>{financeRetensiForm.bankTujuan}</p><p style={{ margin: 0 }}>{financeRetensiForm.alamatBank}</p></div>
                                                             </div>
 
                                                             <p style={{ margin: '0 0 3mm' }}>Dengan Hormat</p>
                                                             <p style={{ margin: '0 0 1mm', textIndent: '12mm', textAlign: 'justify' }}>Sehubungan dengan telah diselesaikannya Pembangunan, Jalan, dan Sertifikat rumah di</p>
                                                             <p style={{ margin: '0 0 2mm', textIndent: '12mm' }}>{financeRetensiForm.namaProyek} dengan rincian retensi :</p>
-                                                            <table style={{ width: '100%', borderCollapse: 'collapse', margin: '0 0 6mm', fontSize: '9.5pt' }}>
+                                                            <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', margin: '0 0 6mm', fontSize: '9.5pt', lineHeight: 1.25 }}>
+                                                                <colgroup><col style={{ width: '10%' }} /><col style={{ width: '17%' }} /><col style={{ width: '21%' }} /><col style={{ width: '20%' }} /><col style={{ width: '32%' }} /></colgroup>
                                                                 <thead><tr style={{ background: '#c9e0ef', textAlign: 'center' }}>
                                                                     {['No', 'Nama', 'Kavling', 'Retensi', 'Nilai Retensi'].map(head => <th key={head} style={{ border: '1px solid #111', padding: '1.1mm 1.5mm', fontWeight: 'bold' }}>{head}</th>)}
                                                                 </tr></thead>
@@ -6034,8 +6096,8 @@
 
                                                             <p style={{ margin: '0 0 1mm', textAlign: 'justify', textIndent: '12mm' }}>Yang Berlokasi di Perumahan {financeRetensiForm.namaProyek}, {financeRetensiForm.lokasiProyek}</p>
                                                             <p style={{ margin: '0 0 1mm', textAlign: 'justify', textIndent: '12mm' }}>Maka Kami Mengajukan permohonan pencairan retensi dengan rincian terlampir, Dan harap pencairan tersebut disalurkan ke :</p>
-                                                            <table style={{ borderCollapse: 'collapse', margin: '1mm 0 2mm 12mm', fontSize: '10pt' }}><tbody>
-                                                                <tr><td style={{ minWidth: '34mm', padding: '0.7mm 0' }}>Nomor Rekening</td><td style={{ width: '5mm' }}>:</td><td>{financeRetensiForm.nomorRekening}</td></tr>
+                                                            <table style={{ borderCollapse: 'collapse', margin: '1mm 0 2mm 12mm', fontSize: '10pt', lineHeight: 1.3 }}><colgroup><col style={{ width: '34mm' }} /><col style={{ width: '5mm' }} /><col /></colgroup><tbody>
+                                                                <tr><td style={{ padding: '0.7mm 0' }}>Nomor Rekening</td><td>:</td><td>{financeRetensiForm.nomorRekening}</td></tr>
                                                                 <tr><td style={{ padding: '0.7mm 0' }}>Atas Nama</td><td>:</td><td>{financeRetensiForm.atasNama}</td></tr>
                                                                 <tr><td style={{ padding: '0.7mm 0' }}>Bank</td><td>:</td><td>{financeRetensiForm.bankPengirim}</td></tr>
                                                             </tbody></table>
@@ -6048,6 +6110,121 @@
                                                                 <p style={{ margin: 0, fontWeight: 'bold', textDecoration: 'underline' }}>{financeRetensiForm.namaPenandatangan}</p>
                                                                 <p style={{ margin: 0, fontWeight: 'bold' }}>{financeRetensiForm.jabatanPenandatangan}</p>
                                                             </div>
+                                                        </article>
+                                                    </section>
+                                                </div>
+                                            </>
+                                        ) : financeSelectedTemplate === 'retensi_data' ? (
+                                            <>
+                                                <style>{`@media print { @page { size: A4; margin: 10mm; } .finance-retensi-admin-page { max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; } .finance-retensi-admin-page > .space-y-5 { display: block !important; } .finance-retensi-no-print, .finance-data-retensi-editor, .finance-data-retensi-toolbar { display: none !important; } .finance-data-retensi-layout { display: block !important; margin: 0 !important; padding: 0 !important; } .finance-data-retensi-preview-container { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; } .finance-data-retensi-preview { width: 100% !important; max-width: 100% !important; min-height: auto !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.35 !important; } }`}</style>
+                                                <div className="finance-data-retensi-layout finance-retensi-layout grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                                                    <section className="finance-data-retensi-editor finance-retensi-editor xl:col-span-5 hud-frame glass-card rounded-3xl p-5 space-y-4">
+                                                        <div className="flex items-start justify-between gap-3">
+                                                            <div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Surat Permintaan Data Retensi</h3><p className="mt-1 text-[11px] text-slate-500">Field contoh sudah terisi dan seluruh isinya tetap bisa diedit.</p></div>
+                                                            <button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Daftar Template</button>
+                                                        </div>
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                            {renderFinanceDataRetensiField('Nomor surat', 'nomorSurat', 'Contoh: 010.10/M-26/BCA-LBR/I/2026')}
+                                                            {renderFinanceDataRetensiField('Perihal', 'perihal', 'Permintaan Data Retensi')}
+                                                            {renderFinanceDataRetensiField('Penerima', 'penerima', 'Bapak/Ibu Pimpinan')}
+                                                            {renderFinanceDataRetensiField('Bank tujuan', 'bankTujuan', 'Nama bank dan kota')}
+                                                            {renderFinanceDataRetensiField('Alamat bank', 'alamatBank', 'Jalan dan kota alamat bank')}
+                                                            {renderFinanceDataRetensiField('Nama perumahan / proyek', 'namaProyek', 'Nama proyek pada isi surat')}
+                                                            {renderFinanceDataRetensiField('Alamat proyek', 'alamatProyek', 'Alamat lengkap proyek')}
+                                                            {renderFinanceDataRetensiField('Email penerima data', 'emailTujuan', 'Alamat email pengiriman soft copy')}
+                                                            {renderFinanceDataRetensiField('Alamat kantor pada kop', 'alamatKantor', 'Alamat kantor pusat perusahaan', 'textarea')}
+                                                            {renderFinanceDataRetensiField('Kontak pada kop', 'kontakKantor', 'Nomor telepon dan email perusahaan')}
+                                                            {renderFinanceDataRetensiField('Kota surat', 'tempatSurat', 'Contoh: Malang')}
+                                                            {renderFinanceDataRetensiField('Tanggal surat', 'tanggalSurat', 'Pilih tanggal surat', 'date')}
+                                                            {renderFinanceDataRetensiField('Salam penutup', 'salamPenutup', 'Contoh: Hormat Kami')}
+                                                            {renderFinanceDataRetensiField('Nama penandatangan', 'namaPenandatangan', 'Nama direktur yang menandatangani')}
+                                                            {renderFinanceDataRetensiField('Jabatan penandatangan', 'jabatanPenandatangan', 'Contoh: Direktur')}
+                                                        </div>
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                            <label className="block rounded-2xl p-3 bg-white/70 dark:bg-slate-950/50 space-y-2"><span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Logo PT (kiri)</span>{financeDataRetensiForm.logoPerusahaan && <img src={financeDataRetensiForm.logoPerusahaan} alt="Logo PT Bangun Cinta Alam" className="h-14 max-w-full object-contain" />}<input type="file" accept="image/*" onChange={async e => { const file = e.target.files?.[0]; if (file) updateFinanceDataRetensiField('logoPerusahaan', await compressImageFile(file, 550, 350)); e.target.value = ''; }} className="block w-full text-[10px] text-slate-500" /><span className="block text-[10px] text-slate-400">Petunjuk: unggah logo PT Bangun Cinta Alam.</span></label>
+                                                            <label className="block rounded-2xl p-3 bg-white/70 dark:bg-slate-950/50 space-y-2"><span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Logo perumahan (kanan)</span>{financeDataRetensiForm.logoProyek && <img src={financeDataRetensiForm.logoProyek} alt="Logo perumahan" className="h-14 max-w-full object-contain" />}<input type="file" accept="image/*" onChange={async e => { const file = e.target.files?.[0]; if (file) updateFinanceDataRetensiField('logoProyek', await compressImageFile(file, 550, 350)); e.target.value = ''; }} className="block w-full text-[10px] text-slate-500" /><span className="block text-[10px] text-slate-400">Petunjuk: unggah logo Lembah Bunder Regency.</span></label>
+                                                        </div>
+                                                    </section>
+                                                    <section className="finance-data-retensi-preview-container finance-retensi-preview-container xl:col-span-7 space-y-3">
+                                                        <div className="finance-data-retensi-toolbar finance-retensi-toolbar flex flex-wrap justify-between items-center gap-2 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
+                                                        <article className="paper-preview finance-data-retensi-preview finance-retensi-preview text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '14mm 15mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '10pt', lineHeight: 1.35 }}>
+                                                            <header style={{ display: 'grid', gridTemplateColumns: '25mm minmax(0, 1fr) 25mm', alignItems: 'center', gap: '3mm', paddingBottom: '2.5mm', marginBottom: '1.5mm', textAlign: 'center' }}>
+                                                                <div style={{ width: '24mm', height: '20mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: financeDataRetensiForm.logoPerusahaan ? 'none' : '1px dashed #999', padding: financeDataRetensiForm.logoPerusahaan ? 0 : '1mm', boxSizing: 'border-box' }}>{financeDataRetensiForm.logoPerusahaan ? <img src={financeDataRetensiForm.logoPerusahaan} alt="Logo PT" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ fontSize: '7pt', fontWeight: 'bold', lineHeight: 1.1 }}>PT. BANGUN<br />CINTA ALAM</span>}</div>
+                                                                <div><h2 style={{ margin: 0, color: '#666', fontSize: '15pt', fontWeight: 'bold', letterSpacing: '.3px' }}>PT. BANGUN CINTA ALAM</h2><p style={{ margin: '2mm 0 0', color: '#666', fontSize: '9pt', whiteSpace: 'pre-line' }}>{financeDataRetensiForm.alamatKantor}</p><p style={{ margin: '1mm 0 0', color: '#666', fontSize: '9pt', textDecoration: 'underline' }}>{financeDataRetensiForm.kontakKantor}</p></div>
+                                                                <div style={{ width: '24mm', height: '20mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: financeDataRetensiForm.logoProyek ? 'none' : '1px dashed #999', padding: financeDataRetensiForm.logoProyek ? 0 : '1mm', boxSizing: 'border-box' }}>{financeDataRetensiForm.logoProyek ? <img src={financeDataRetensiForm.logoProyek} alt="Logo Perumahan" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ fontSize: '7pt', color: '#777', lineHeight: 1.1 }}>Lembah Bunder<br />Regency</span>}</div>
+                                                            </header>
+                                                            <div style={{ borderTop: '1px solid #111', marginBottom: '0.5mm' }}></div><div style={{ borderTop: '3px solid #111', marginBottom: '5mm' }}></div>
+                                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 0.95fr', alignItems: 'start', gap: '8mm', marginBottom: '12mm' }}>
+                                                                <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', fontSize: '10pt', lineHeight: 1.35 }}><colgroup><col style={{ width: '20mm' }} /><col style={{ width: '4mm' }} /><col /></colgroup><tbody><tr><td style={{ padding: '1mm 0' }}>Nomor</td><td>:</td><td>{financeDataRetensiForm.nomorSurat}</td></tr><tr><td style={{ padding: '1mm 0', verticalAlign: 'top' }}>Perihal</td><td style={{ verticalAlign: 'top' }}>:</td><td style={{ textDecoration: 'underline' }}>{financeDataRetensiForm.perihal}</td></tr></tbody></table>
+                                                                <div style={{ fontSize: '10pt', lineHeight: 1.55 }}><p style={{ margin: '0 0 1mm' }}>Kepada YTH.</p><p style={{ margin: '0 0 1mm' }}>{financeDataRetensiForm.penerima}</p><p style={{ margin: '0 0 1mm' }}>{financeDataRetensiForm.bankTujuan}</p><p style={{ margin: 0 }}>{financeDataRetensiForm.alamatBank}</p></div>
+                                                            </div>
+                                                            <p style={{ margin: '0 0 5mm', fontSize: '10pt' }}>Dengan Hormat,</p>
+                                                            <p style={{ margin: 0, textIndent: '12mm', textAlign: 'justify', fontSize: '10pt', lineHeight: 2 }}>Sehubungan telah dilakukannya realisasi KPR Perumahan {financeDataRetensiForm.namaProyek} yang beralamatkan di {financeDataRetensiForm.alamatProyek} dengan ini kami selaku Pimpinan PT. Bangun Cinta Alam memohon untuk pengajuan permintaan data retensi seluruh user yang telah melakukan akad KPR berupa soft copy dikirim ke alamat email <a href={`mailto:${financeDataRetensiForm.emailTujuan}`} style={{ color: '#0563c1', textDecoration: 'underline' }}>{financeDataRetensiForm.emailTujuan}</a>.</p>
+                                                            <div style={{ width: '48%', margin: '50mm 0 0 auto', textAlign: 'center', fontSize: '10pt', lineHeight: 1.4 }}><p style={{ margin: '0 0 1mm', fontWeight: 'bold' }}>{financeDataRetensiForm.tempatSurat}, {formatFinanceRetensiDate(financeDataRetensiForm.tanggalSurat)}</p><p style={{ margin: 0 }}>{financeDataRetensiForm.salamPenutup}</p><div style={{ height: '23mm' }}></div><p style={{ margin: 0 }}>{financeDataRetensiForm.namaPenandatangan}</p><p style={{ margin: 0 }}>{financeDataRetensiForm.jabatanPenandatangan}</p></div>
+                                                        </article>
+                                                    </section>
+                                                </div>
+                                            </>
+                                        ) : financeSelectedTemplate === 'kyg_cair' ? (
+                                            <>
+                                                <style>{`@media print { @page { size: A4; margin: 10mm; } .finance-retensi-admin-page { max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; } .finance-retensi-admin-page > .space-y-5 { display: block !important; } .finance-retensi-no-print, .finance-kyg-editor, .finance-kyg-toolbar { display: none !important; } .finance-kyg-layout { display: block !important; margin: 0 !important; padding: 0 !important; } .finance-kyg-preview-container { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; } .finance-kyg-preview { width: 100% !important; max-width: 100% !important; min-height: auto !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.45 !important; } }`}</style>
+                                                <div className="finance-kyg-layout grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                                                    <section className="finance-kyg-editor xl:col-span-5 hud-frame glass-card rounded-3xl p-5 space-y-4">
+                                                        <div className="flex items-start justify-between gap-3">
+                                                            <div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Surat Permohonan Pencairan KYG</h3><p className="mt-1 text-[11px] text-slate-500">Data contoh terisi dan tetap bisa diedit.</p></div>
+                                                            <button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Daftar Template</button>
+                                                        </div>
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                            {renderFinanceKygField('Nomor surat', 'nomorSurat', 'Contoh: 025.25/M-26/BCA-LBR/XI/2026')}
+                                                            {renderFinanceKygField('Tanggal surat', 'tanggalSurat', 'Pilih tanggal surat', 'date')}
+                                                            {renderFinanceKygField('Kota surat', 'tempatSurat', 'Contoh: Malang')}
+                                                            {renderFinanceKygField('Perihal', 'perihal', 'Surat Permohonan Pencairan Pembiayaan BSN Yasa Griya')}
+                                                            {renderFinanceKygField('Penerima', 'penerima', 'Bank Syariah Nasional KC Malang')}
+                                                            {renderFinanceKygField('Alamat bank', 'alamatBank', 'Jl. Jaksa Agung Suprapto No. 87')}
+                                                            {renderFinanceKygField('Label tujuan', 'diLabel', 'Di')}
+                                                            {renderFinanceKygField('Kota tujuan', 'kotaTujuan', 'Malang')}
+                                                            {renderFinanceKygField('Nama perumahan / proyek', 'namaProyek', 'Nama proyek dan perumahan')}
+                                                            {renderFinanceKygField('Jumlah unit', 'jumlahUnit', 'Jumlah unit yang dibiayai', 'number')}
+                                                            {renderFinanceKygField('Lokasi proyek', 'lokasiProyek', 'Dusun, desa, kecamatan, kabupaten')}
+                                                            {renderFinanceKygField('Nominal pencairan (Rp)', 'nominal', 'Nominal angka tanpa titik', 'number')}
+                                                            {renderFinanceKygField('Nominal terbilang', 'nominalTerbilang', 'Contoh: Satu Miliar Empat Ratus Juta Rupiah')}
+                                                            {renderFinanceKygField('Bank rekening tujuan', 'bankRekening', 'Bank penerima pencairan')}
+                                                            {renderFinanceKygField('Nomor rekening tujuan', 'nomorRekening', 'Nomor rekening perusahaan')}
+                                                            {renderFinanceKygField('Atas nama rekening', 'atasNama', 'Nama pemilik rekening')}
+                                                            {renderFinanceKygField('Alamat pada kop', 'alamatKop', 'Alamat kantor pusat perusahaan')}
+                                                            {renderFinanceKygField('Nomor telepon pada kop', 'teleponKop', 'Nomor telepon kantor')}
+                                                            {renderFinanceKygField('Email pada kop', 'emailKop', 'Email perusahaan')}
+                                                            {renderFinanceKygField('Salam penutup', 'salamPenutup', 'Contoh: Hormat kami,')}
+                                                            {renderFinanceKygField('Nama perusahaan penutup', 'namaPerusahaan', 'Nama perusahaan')}
+                                                            {renderFinanceKygField('Nama penandatangan', 'namaPenandatangan', 'Nama direktur')}
+                                                            {renderFinanceKygField('Jabatan penandatangan', 'jabatanPenandatangan', 'Contoh: Direktur')}
+                                                        </div>
+                                                        <label className="block rounded-2xl p-3 bg-white/70 dark:bg-slate-950/50 space-y-2">
+                                                            <span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Logo PT (kiri)</span>
+                                                            {financeKygForm.logoPerusahaan && <img src={financeKygForm.logoPerusahaan} alt="Logo PT Bangun Cinta Alam" className="h-14 max-w-full object-contain" />}
+                                                            <input type="file" accept="image/*" onChange={async e => { const file = e.target.files?.[0]; if (file) updateFinanceKygField('logoPerusahaan', await compressImageFile(file, 550, 350)); e.target.value = ''; }} className="block w-full text-[10px] text-slate-500" />
+                                                            <span className="block text-[10px] text-slate-400">Petunjuk: unggah logo PT Bangun Cinta Alam.</span>
+                                                        </label>
+                                                    </section>
+                                                    <section className="finance-kyg-preview-container xl:col-span-7 space-y-3">
+                                                        <div className="finance-kyg-toolbar flex flex-wrap justify-between items-center gap-2 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
+                                                        <article className="paper-preview finance-kyg-preview text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '14mm 15mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '10pt', lineHeight: 1.45 }}>
+                                                            <header style={{ display: 'grid', gridTemplateColumns: '27mm minmax(0, 1fr) 27mm', alignItems: 'center', gap: '3mm', paddingBottom: '2.5mm', marginBottom: '1.5mm', textAlign: 'center' }}>
+                                                                <div style={{ width: '26mm', height: '24mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: financeKygForm.logoPerusahaan ? 'none' : '1px dashed #999', padding: financeKygForm.logoPerusahaan ? 0 : '1mm', boxSizing: 'border-box' }}>{financeKygForm.logoPerusahaan ? <img src={financeKygForm.logoPerusahaan} alt="Logo PT Bangun Cinta Alam" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ fontSize: '7pt', fontWeight: 'bold', lineHeight: 1.1 }}>PT. BANGUN<br />CINTA ALAM</span>}</div>
+                                                                <div><h2 style={{ margin: 0, color: '#111', fontSize: '15pt', fontWeight: 'bold' }}>PT. BANGUN CINTA ALAM</h2><p style={{ margin: '2mm 0 0', fontSize: '9pt' }}>{financeKygForm.alamatKop}</p><p style={{ margin: '1mm 0 0', fontSize: '9pt' }}>Telp. {financeKygForm.teleponKop} Email : <a href={`mailto:${financeKygForm.emailKop}`} style={{ color: '#0563c1', textDecoration: 'underline' }}>{financeKygForm.emailKop}</a></p></div>
+                                                                <div style={{ width: '26mm', height: '24mm' }}></div>
+                                                            </header>
+                                                            <div style={{ borderTop: '1px solid #111', marginBottom: '0.5mm' }}></div><div style={{ borderTop: '3px solid #111', marginBottom: '4mm' }}></div>
+                                                            <p style={{ margin: '0 0 2mm', textAlign: 'right', fontSize: '10pt' }}>{financeKygForm.tempatSurat}, {formatFinanceRetensiDate(financeKygForm.tanggalSurat)}</p>
+                                                            <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', fontSize: '10pt', lineHeight: 1.4, marginBottom: '10mm' }}><colgroup><col style={{ width: '25mm' }} /><col style={{ width: '4mm' }} /><col /></colgroup><tbody><tr><td style={{ padding: '0.7mm 0' }}>Nomor</td><td>:</td><td>{financeKygForm.nomorSurat}</td></tr><tr><td style={{ padding: '0.7mm 0', verticalAlign: 'top' }}>Perihal</td><td style={{ verticalAlign: 'top' }}>:</td><td style={{ fontWeight: 'bold', textDecoration: 'underline' }}>{financeKygForm.perihal}</td></tr></tbody></table>
+                                                            <div style={{ fontSize: '10pt', lineHeight: 1.8, marginBottom: '25mm' }}><p style={{ margin: '0 0 1mm' }}>Kepada Yth :</p><p style={{ margin: '0 0 1mm' }}>{financeKygForm.penerima}</p><p style={{ margin: '0 0 1mm' }}>{financeKygForm.alamatBank}</p><p style={{ margin: '0 0 1mm' }}>{financeKygForm.diLabel}</p><p style={{ margin: 0, paddingLeft: '5mm' }}>{financeKygForm.kotaTujuan}</p></div>
+                                                            <div style={{ fontSize: '10pt', lineHeight: 1.7, textAlign: 'justify' }}>
+                                                                <p style={{ margin: '0 0 1.5mm' }}>Dengan hormat,</p>
+                                                                <p style={{ margin: '0 0 1.5mm', textIndent: '5mm' }}>Sehubungan dengan telah ditandatangani kesepakatan Permohonan Pencairan Pembiayaan BSN Yasa Griya untuk pembiayaan proyek {financeKygForm.namaProyek} sebanyak {financeKygForm.jumlahUnit} unit yang terletak di {financeKygForm.lokasiProyek}. Maka dengan ini kami selaku Pimpinan PT. Bangun Cinta Alam mohon untuk dapat dicairkan sisa Pembiayaan BSN Yasa Griya sebesar <strong>Rp. {formatAngkaSaja(financeKygForm.nominal)},-</strong> (<em>{financeKygForm.nominalTerbilang}</em>).</p>
+                                                                <p style={{ margin: '0 0 1.5mm', textIndent: '5mm' }}>Adapun untuk Proses Pencairan dana dapat dibayarkan / disalurkan ke rekening kami di {financeKygForm.bankRekening} dengan nomor rekening : <strong>{financeKygForm.nomorRekening}</strong> atas nama&nbsp; <strong>{financeKygForm.atasNama}</strong>.</p>
+                                                                <p style={{ margin: 0, textIndent: '5mm' }}>Demikian permohonan kami, atas bantuan dan kerjasama Bapak/Ibu kami mengucapkan banyak terima kasih.</p>
+                                                            </div>
+                                                            <div style={{ width: '48%', margin: '10mm 0 0 auto', textAlign: 'center', fontSize: '10pt', lineHeight: 1.45 }}><p style={{ margin: '0 0 1mm' }}>{financeKygForm.salamPenutup}</p><p style={{ margin: 0 }}>{financeKygForm.namaPerusahaan}</p><div style={{ height: '25mm' }}></div><p style={{ margin: 0, fontWeight: 'bold', textDecoration: 'underline' }}>{financeKygForm.namaPenandatangan}</p><p style={{ margin: 0, fontWeight: 'bold' }}>{financeKygForm.jabatanPenandatangan}</p></div>
                                                         </article>
                                                     </section>
                                                 </div>
