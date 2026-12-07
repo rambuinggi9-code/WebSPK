@@ -1388,6 +1388,7 @@
                 tanggalPembuatan: toSafeStr(doc.tanggalPembuatan),
                 namaProyek: toSafeStr(doc.namaProyek, inferT30ProyekName(lokDetail)),
                 namaPemborong: toSafeStr(doc.namaPemborong),
+                penanggungJawabNama: toSafeStr(doc.penanggungJawabNama, "Busro Khufidon"),
                 hpPemborong: toSafeStr(doc.hpPemborong),
                 alamatPemborong: toSafeStr(doc.alamatPemborong),
                 detailPekerjaanOpsional: toSafeStr(doc.detailPekerjaanOpsional),
@@ -2140,6 +2141,7 @@
             const [t30TanggalPembuatan, setT30TanggalPembuatan] = useState(() => formatDateIndo(getLocalDateString()));
             const [t30NamaProyek, setT30NamaProyek] = useState("Proyek Lembah Bunder Regency");
             const [t30NamaPemborong, setT30NamaPemborong] = useState("");
+            const [t30PenanggungJawabNama, setT30PenanggungJawabNama] = useState("Busro Khufidon");
             const [t30HpPemborong, setT30HpPemborong] = useState("");
             const [t30AlamatPemborong, setT30AlamatPemborong] = useState("");
             const [t30BlokHuruf, setT30BlokHuruf] = useState("I");
@@ -2983,6 +2985,7 @@
             const handleResetT30 = () => {
                 setT30ActiveSpkId(null);
                 setT30NamaPemborong("");
+                setT30PenanggungJawabNama("Busro Khufidon");
                 setT30HpPemborong("");
                 setT30AlamatPemborong("");
                 setT30MultiLokasi([]);
@@ -3006,6 +3009,7 @@
                     tanggalPembuatan: t30TanggalPembuatan,
                     namaProyek: t30NamaProyek,
                     namaPemborong: t30NamaPemborong,
+                    penanggungJawabNama: t30PenanggungJawabNama,
                     hpPemborong: t30HpPemborong,
                     alamatPemborong: t30AlamatPemborong,
                     multiLokasi: t30MultiLokasi,
@@ -3048,6 +3052,7 @@
                 setT30TanggalPembuatan(clean.tanggalPembuatan);
                 setT30NamaProyek(clean.namaProyek);
                 setT30NamaPemborong(clean.namaPemborong);
+                setT30PenanggungJawabNama(clean.penanggungJawabNama);
                 setT30HpPemborong(clean.hpPemborong);
                 setT30AlamatPemborong(clean.alamatPemborong);
                 setT30MultiLokasi(clean.multiLokasi);
@@ -6944,6 +6949,10 @@
                                     </div>
 
                                     <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                                        <div>
+                                            <label className="block text-[10.5px] font-bold mb-1">Nama Penanggung Jawab</label>
+                                            <input type="text" value={t30PenanggungJawabNama} onChange={e => setT30PenanggungJawabNama(e.target.value)} placeholder="Busro Khufidon" className="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                        </div>
                                         <div className="flex items-center justify-between">
                                             <span className="text-[11px] font-bold">TTD Pihak Pertama (Perusahaan):</span>
                                             <div className="flex items-center gap-1.5">
@@ -7088,7 +7097,7 @@
                                                 <div className="h-20 flex items-center justify-center">
                                                     {pjSignatureImage && <img src={pjSignatureImage} alt="TTD Penanggungjawab" className="max-h-20 max-w-full object-contain signature-img" />}
                                                 </div>
-                                                <p className="font-bold underline break-words">{selectedPj ? selectedPj.nama : (legacyPjNama || "....................")}</p>
+                                                <p className="font-bold underline break-words">{t30PenanggungJawabNama || "...................."}</p>
                                             </div>
                                             <div className="min-w-0">
                                                 <p className="font-bold min-h-[2.2em]">Pemberi Tugas,</p>
