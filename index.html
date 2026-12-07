@@ -2080,6 +2080,29 @@
                 jabatanPenandatangan: 'Direktur',
                 logoPerusahaan: null
             }));
+            const [financeStandingFeeForm, setFinanceStandingFeeForm] = useState(() => ({
+                nama: 'Reiza Faisal', nik: '3579032610780002',
+                alamat: 'Perum Puri Firdaus Blok J no.1, Junrejo, Kota Batu',
+                nomorHp: '0812-3313-9313', jabatan: 'Direktur Utama PT Bangun Cinta Alam',
+                bulanReward: 'Agustus', tahunReward: '2026',
+                bankTujuan: 'BTN Kantor Cabang Syariah Malang',
+                nomorRekening: '7291000328', atasNama: 'PT. Bangun Cinta Alam', bank: 'Bank Syariah Nasional',
+                bankPenutup: 'Bank BSN KCS Malang',
+                alamatKop: 'Kantor Pusat: Jl. Langsep No. 78 (Perum. Puri Firdaus Blok J1) Pendem - Kota Batu',
+                kontakKop: 'Telp. 0341461366 Email: pt.banguncintaalam@gmail.com',
+                tempatSurat: 'Malang', tanggalSurat: '2026-09-15', namaPenandatangan: 'Reiza Faisal'
+            }));
+            const [financePayrollForm, setFinancePayrollForm] = useState(() => ({
+                nomorSurat: '018.8/S-09/BCA-LBR/XII/2026', tanggalSurat: '2026-12-02',
+                perihal: 'Surat Perintah Transfer Payroll Karyawan PT. Bangun Cinta Alam',
+                penerima: 'Bank Syariah Nasional KC Malang', alamatBank: 'Jl. Jaksa Agung Suprapto No. 87', kotaTujuan: 'Malang',
+                tanggalPayroll: '2026-12-04', namaSumber: 'PT Bangun Cinta Alam', rekeningSumber: '7291000328',
+                jumlahPenerima: '19 orang', totalNominal: '19500000', detailPenerima: 'Terlampir dalam berkas daftar lampiran / file softcopy data payroll (terenkripsi) yang merupakan satu kesatuan tidak terpisahkan dari surat ini.',
+                tanggalProses: '2026-12-03', tanggalEfektif: '2026-12-04',
+                namaDirektur: 'Reiza Faisal', namaKomisaris: 'Busro Khufidon',
+                alamatKop: 'Kantor Pusat: Jl. Langsep No. 78 (Perum. Puri Firdaus Blok J1) Pendem - Kota Batu',
+                kontakKop: 'Telp. 0341461366 Email: pt.banguncintaalam@gmail.com', logoPerusahaan: null
+            }));
             const [darkMode, setDarkMode] = useState(() => localStorage.getItem('BCA_DARK_MODE') === 'true');
             const [isScrolled, setIsScrolled] = useState(false);
             const [toasts, setToasts] = useState([]);
@@ -5853,10 +5876,26 @@
                 const updateFinanceRetensiField = (field, value) => setFinanceRetensiForm(prev => ({ ...prev, [field]: value }));
                 const updateFinanceDataRetensiField = (field, value) => setFinanceDataRetensiForm(prev => ({ ...prev, [field]: value }));
                 const updateFinanceKygField = (field, value) => setFinanceKygForm(prev => ({ ...prev, [field]: value }));
+                const updateFinanceStandingFeeField = (field, value) => setFinanceStandingFeeForm(prev => ({ ...prev, [field]: value }));
+                const updateFinancePayrollField = (field, value) => setFinancePayrollForm(prev => ({ ...prev, [field]: value }));
                 const renderFinanceKygField = (label, field, hint, type = 'text') => (
                     <label className="block space-y-1.5">
                         <span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">{label}</span>
                         <input type={type} value={financeKygForm[field]} onChange={e => updateFinanceKygField(field, e.target.value)} placeholder={hint} className="w-full rounded-xl px-3 py-2.5 text-xs bg-white/90 dark:bg-slate-950 outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                        <span className="block text-[10px] leading-relaxed text-slate-400">Petunjuk: {hint}</span>
+                    </label>
+                );
+                const renderFinanceStandingFeeField = (label, field, hint, type = 'text') => (
+                    <label className="block space-y-1.5">
+                        <span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">{label}</span>
+                        <input type={type} value={financeStandingFeeForm[field]} onChange={e => updateFinanceStandingFeeField(field, e.target.value)} placeholder={hint} className="w-full rounded-xl px-3 py-2.5 text-xs bg-white/90 dark:bg-slate-950 outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                        <span className="block text-[10px] leading-relaxed text-slate-400">Petunjuk: {hint}</span>
+                    </label>
+                );
+                const renderFinancePayrollField = (label, field, hint, type = 'text') => (
+                    <label className="block space-y-1.5">
+                        <span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">{label}</span>
+                        <input type={type} value={financePayrollForm[field]} onChange={e => updateFinancePayrollField(field, e.target.value)} placeholder={hint} className="w-full rounded-xl px-3 py-2.5 text-xs bg-white/90 dark:bg-slate-950 outline-none focus:ring-2 focus:ring-emerald-500/30" />
                         <span className="block text-[10px] leading-relaxed text-slate-400">Petunjuk: {hint}</span>
                     </label>
                 );
@@ -6217,7 +6256,7 @@
                                                             <div style={{ borderTop: '1px solid #111', marginBottom: '0.5mm' }}></div><div style={{ borderTop: '3px solid #111', marginBottom: '4mm' }}></div>
                                                             <p style={{ margin: '0 0 2mm', textAlign: 'right', fontSize: '10pt' }}>{financeKygForm.tempatSurat}, {formatFinanceRetensiDate(financeKygForm.tanggalSurat)}</p>
                                                             <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', fontSize: '10pt', lineHeight: 1.4, marginBottom: '10mm' }}><colgroup><col style={{ width: '25mm' }} /><col style={{ width: '4mm' }} /><col /></colgroup><tbody><tr><td style={{ padding: '0.7mm 0' }}>Nomor</td><td>:</td><td>{financeKygForm.nomorSurat}</td></tr><tr><td style={{ padding: '0.7mm 0', verticalAlign: 'top' }}>Perihal</td><td style={{ verticalAlign: 'top' }}>:</td><td style={{ fontWeight: 'bold', textDecoration: 'underline' }}>{financeKygForm.perihal}</td></tr></tbody></table>
-                                                            <div style={{ fontSize: '10pt', lineHeight: 1.8, marginBottom: '25mm' }}><p style={{ margin: '0 0 1mm' }}>Kepada Yth :</p><p style={{ margin: '0 0 1mm' }}>{financeKygForm.penerima}</p><p style={{ margin: '0 0 1mm' }}>{financeKygForm.alamatBank}</p><p style={{ margin: '0 0 1mm' }}>{financeKygForm.diLabel}</p><p style={{ margin: 0, paddingLeft: '5mm' }}>{financeKygForm.kotaTujuan}</p></div>
+                                                            <div style={{ fontSize: '10pt', lineHeight: 1.8, marginBottom: '6mm' }}><p style={{ margin: '0 0 1mm' }}>Kepada Yth :</p><p style={{ margin: '0 0 1mm' }}>{financeKygForm.penerima}</p><p style={{ margin: '0 0 1mm' }}>{financeKygForm.alamatBank}</p><p style={{ margin: 0 }}>{financeKygForm.diLabel} {financeKygForm.kotaTujuan}</p></div>
                                                             <div style={{ fontSize: '10pt', lineHeight: 1.7, textAlign: 'justify' }}>
                                                                 <p style={{ margin: '0 0 1.5mm' }}>Dengan hormat,</p>
                                                                 <p style={{ margin: '0 0 1.5mm', textIndent: '5mm' }}>Sehubungan dengan telah ditandatangani kesepakatan Permohonan Pencairan Pembiayaan BSN Yasa Griya untuk pembiayaan proyek {financeKygForm.namaProyek} sebanyak {financeKygForm.jumlahUnit} unit yang terletak di {financeKygForm.lokasiProyek}. Maka dengan ini kami selaku Pimpinan PT. Bangun Cinta Alam mohon untuk dapat dicairkan sisa Pembiayaan BSN Yasa Griya sebesar <strong>Rp. {formatAngkaSaja(financeKygForm.nominal)},-</strong> (<em>{financeKygForm.nominalTerbilang}</em>).</p>
@@ -6225,6 +6264,105 @@
                                                                 <p style={{ margin: 0, textIndent: '5mm' }}>Demikian permohonan kami, atas bantuan dan kerjasama Bapak/Ibu kami mengucapkan banyak terima kasih.</p>
                                                             </div>
                                                             <div style={{ width: '48%', margin: '10mm 0 0 auto', textAlign: 'center', fontSize: '10pt', lineHeight: 1.45 }}><p style={{ margin: '0 0 1mm' }}>{financeKygForm.salamPenutup}</p><p style={{ margin: 0 }}>{financeKygForm.namaPerusahaan}</p><div style={{ height: '25mm' }}></div><p style={{ margin: 0, fontWeight: 'bold', textDecoration: 'underline' }}>{financeKygForm.namaPenandatangan}</p><p style={{ margin: 0, fontWeight: 'bold' }}>{financeKygForm.jabatanPenandatangan}</p></div>
+                                                        </article>
+                                                    </section>
+                                                </div>
+                                            </>
+                                        ) : financeSelectedTemplate === 'standing_fee_bank' ? (
+                                            <>
+                                                <style>{`@media print { @page { size: A4; margin: 10mm; } .finance-retensi-admin-page { max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; } .finance-retensi-admin-page > .space-y-5 { display: block !important; } .finance-retensi-no-print, .finance-fee-editor, .finance-fee-toolbar { display: none !important; } .finance-fee-layout { display: block !important; margin: 0 !important; padding: 0 !important; } .finance-fee-preview-container { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; } .finance-fee-preview { width: 100% !important; max-width: 100% !important; min-height: auto !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.4 !important; } }`}</style>
+                                                <div className="finance-fee-layout grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                                                    <section className="finance-fee-editor xl:col-span-5 hud-frame glass-card rounded-3xl p-5 space-y-4">
+                                                        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Standing Instruction (Fee Bank)</h3><p className="mt-1 text-[11px] text-slate-500">Data contoh sudah terisi dan tetap bisa diedit.</p></div><button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Daftar Template</button></div>
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                            {renderFinanceStandingFeeField('Nama', 'nama', 'Nama pemberi perintah')}
+                                                            {renderFinanceStandingFeeField('Nomor KTP/SIM', 'nik', 'Nomor identitas')}
+                                                            {renderFinanceStandingFeeField('Alamat', 'alamat', 'Alamat lengkap')}
+                                                            {renderFinanceStandingFeeField('Nomor HP', 'nomorHp', 'Nomor telepon aktif')}
+                                                            {renderFinanceStandingFeeField('Jabatan / Selaku', 'jabatan', 'Jabatan di perusahaan')}
+                                                            {renderFinanceStandingFeeField('Bulan reward', 'bulanReward', 'Bulan reward pembiayaan')}
+                                                            {renderFinanceStandingFeeField('Tahun reward', 'tahunReward', 'Tahun reward pembiayaan')}
+                                                            {renderFinanceStandingFeeField('Bank / kantor tujuan', 'bankTujuan', 'Bank tujuan pencairan Fee Marketing')}
+                                                            {renderFinanceStandingFeeField('Nomor rekening', 'nomorRekening', 'Rekening tujuan pencairan')}
+                                                            {renderFinanceStandingFeeField('Atas nama', 'atasNama', 'Pemilik rekening')}
+                                                            {renderFinanceStandingFeeField('Bank rekening', 'bank', 'Nama bank rekening tujuan')}
+                                                            {renderFinanceStandingFeeField('Bank pada paragraf penutup', 'bankPenutup', 'Nama bank yang disebut pada tanggung jawab')}
+                                                            {renderFinanceStandingFeeField('Alamat pada kop', 'alamatKop', 'Format alamat kop seperti template retensi')}
+                                                            {renderFinanceStandingFeeField('Kontak pada kop', 'kontakKop', 'Telepon dan email kantor')}
+                                                            {renderFinanceStandingFeeField('Kota tanda tangan', 'tempatSurat', 'Contoh: Malang')}
+                                                            {renderFinanceStandingFeeField('Tanggal tanda tangan', 'tanggalSurat', 'Pilih tanggal surat', 'date')}
+                                                            {renderFinanceStandingFeeField('Nama penandatangan', 'namaPenandatangan', 'Nama di bagian tanda tangan')}
+                                                        </div>
+                                                    </section>
+                                                    <section className="finance-fee-preview-container xl:col-span-7 space-y-3">
+                                                        <div className="finance-preview-toolbar finance-fee-toolbar flex flex-wrap justify-between items-center gap-2 pb-3 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
+                                                        <article className="paper-preview finance-fee-preview text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '12mm 15mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '10pt', lineHeight: 1.42 }}>
+                                                            <header style={{ display: 'grid', gridTemplateColumns: '25mm minmax(0, 1fr) 25mm', alignItems: 'center', gap: '3mm', paddingBottom: '2.5mm', marginBottom: '1.5mm', textAlign: 'center' }}>
+                                                                <div style={{ width: '24mm', height: '20mm', border: '1px dashed #999', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '6.5pt', fontWeight: 'bold', lineHeight: 1.1 }}>PT. BANGUN<br />CINTA ALAM</div>
+                                                                <div><h2 style={{ margin: 0, color: '#666', fontSize: '15pt', fontWeight: 'bold', letterSpacing: '.3px' }}>PT. BANGUN CINTA ALAM</h2><p style={{ margin: '2mm 0 0', color: '#666', fontSize: '9pt' }}>{financeStandingFeeForm.alamatKop}</p><p style={{ margin: '1mm 0 0', color: '#666', fontSize: '9pt', textDecoration: 'underline' }}>{financeStandingFeeForm.kontakKop}</p></div>
+                                                                <div style={{ width: '24mm', height: '20mm', border: '1px dashed #999', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '6.5pt', color: '#777', lineHeight: 1.1 }}>Lembah Bunder<br />Regency</div>
+                                                            </header>
+                                                            <div style={{ borderTop: '1px solid #111', marginBottom: '0.5mm' }}></div><div style={{ borderTop: '3px solid #111', marginBottom: '5mm' }}></div>
+                                                            <h3 style={{ margin: '0 0 4mm', textAlign: 'center', fontSize: '11pt', fontWeight: 'bold' }}>STANDING INSTRUCTION</h3>
+                                                            <div style={{ padding: '0 5mm', fontSize: '10pt', lineHeight: 1.55 }}>
+                                                                <p style={{ margin: '0 0 1mm' }}>Yang bertanda tangan di bawah ini :</p>
+                                                                <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', marginBottom: '7mm' }}><colgroup><col style={{ width: '69mm' }} /><col style={{ width: '3mm' }} /><col /></colgroup><tbody><tr><td>Nama</td><td>:</td><td>{financeStandingFeeForm.nama}</td></tr><tr><td>No KTP/SIM</td><td>:</td><td>{financeStandingFeeForm.nik}</td></tr><tr><td>Alamat</td><td>:</td><td>{financeStandingFeeForm.alamat}</td></tr><tr><td>Nomor HP</td><td>:</td><td>{financeStandingFeeForm.nomorHp}</td></tr><tr><td>Selaku</td><td>:</td><td>{financeStandingFeeForm.jabatan}</td></tr></tbody></table>
+                                                                <p style={{ margin: '0 0 1mm', textAlign: 'justify' }}>Sehubungan atas Reward Pembiayaan KPR User PT.Bangun Cinta Alam Bulan <strong>{financeStandingFeeForm.bulanReward} {financeStandingFeeForm.tahunReward}</strong>, dengan ini kami meminta kepada pihak {financeStandingFeeForm.bankTujuan} agar pencairan dana Fee Marketing dibayarkan/disalurkan ke :</p>
+                                                                <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', marginBottom: '7mm' }}><colgroup><col style={{ width: '69mm' }} /><col style={{ width: '3mm' }} /><col /></colgroup><tbody><tr><td>Nomor Rekening</td><td>:</td><td><span style={{ textDecoration: 'underline' }}>{financeStandingFeeForm.nomorRekening}</span></td></tr><tr><td>Atas Nama</td><td>:</td><td>{financeStandingFeeForm.atasNama}</td></tr><tr><td>Bank</td><td>:</td><td>{financeStandingFeeForm.bank}</td></tr></tbody></table>
+                                                                <p style={{ margin: 0, textAlign: 'justify' }}>Demikian Surat Perintah Pencairan Dana Realisasi Pembiayaan ini saya buat dalam keadaan sehat badan dan pikiran tanpa ada paksaan dari siapapun agar dapat dipergunakan sebagaimana mestinya. Akibat apapun yang mungkin timbul dari pelaksanaan penyaluran dana oleh {financeStandingFeeForm.bankPenutup} berdasarkan Standing Instruction ini sepenuhnya tanggung jawab saya.</p>
+                                                            </div>
+                                                            <div style={{ width: '48%', margin: '16mm 0 0 auto', textAlign: 'center', fontSize: '10pt', lineHeight: 1.5 }}><p style={{ margin: 0 }}>{financeStandingFeeForm.tempatSurat}, {formatFinanceRetensiDate(financeStandingFeeForm.tanggalSurat)}</p><p style={{ margin: '1mm 0 0' }}>Yang Memberikan Perintah,</p><div style={{ width: '21mm', height: '14mm', border: '1px solid #111', margin: '5mm auto 12mm', display: 'flex', flexDirection: 'column', justifyContent: 'center', fontSize: '8pt', lineHeight: 1.15 }}>Materai<br />10.000</div><p style={{ margin: 0, fontWeight: 'bold' }}>{financeStandingFeeForm.namaPenandatangan}</p></div>
+                                                        </article>
+                                                    </section>
+                                                </div>
+                                            </>
+                                        ) : financeSelectedTemplate === 'transfer_payroll' ? (
+                                            <>
+                                                <style>{`@media print { @page { size: A4; margin: 10mm; } .finance-retensi-admin-page { max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; } .finance-retensi-admin-page > .space-y-5 { display: block !important; } .finance-retensi-no-print, .finance-payroll-editor, .finance-payroll-toolbar { display: none !important; } .finance-payroll-layout { display: block !important; margin: 0 !important; padding: 0 !important; } .finance-payroll-preview-container { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; } .finance-payroll-page { width: 100% !important; max-width: 100% !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font-family: "Times New Roman", Times, serif !important; font-size: 9pt !important; line-height: 1.2 !important; } }`}</style>
+                                                <div className="finance-payroll-layout grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                                                    <section className="finance-payroll-editor xl:col-span-5 hud-frame glass-card rounded-3xl p-5 space-y-4">
+                                                        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Surat Perintah Transfer Payroll</h3><p className="mt-1 text-[11px] text-slate-500">Data contoh mengikuti format yang dikirim dan bisa diedit.</p></div><button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Daftar Template</button></div>
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                            {renderFinancePayrollField('Nomor surat', 'nomorSurat', 'Nomor surat payroll')}
+                                                            {renderFinancePayrollField('Tanggal surat', 'tanggalSurat', 'Pilih tanggal surat', 'date')}
+                                                            {renderFinancePayrollField('Perihal', 'perihal', 'Perihal surat')}
+                                                            {renderFinancePayrollField('Bank penerima', 'penerima', 'Nama kantor cabang bank')}
+                                                            {renderFinancePayrollField('Alamat bank', 'alamatBank', 'Alamat bank penerima')}
+                                                            {renderFinancePayrollField('Kota tujuan', 'kotaTujuan', 'Contoh: Malang')}
+                                                            {renderFinancePayrollField('Tanggal pelaksanaan payroll', 'tanggalPayroll', 'Pilih tanggal payroll', 'date')}
+                                                            {renderFinancePayrollField('Rekening sumber / nama', 'namaSumber', 'Nama pemilik rekening sumber')}
+                                                            {renderFinancePayrollField('Nomor rekening sumber', 'rekeningSumber', 'Nomor rekening sumber')}
+                                                            {renderFinancePayrollField('Jumlah penerima', 'jumlahPenerima', 'Contoh: 19 orang')}
+                                                            {renderFinancePayrollField('Total nominal (Rp)', 'totalNominal', 'Nominal tanpa pemisah', 'number')}
+                                                            {renderFinancePayrollField('Keterangan data penerima', 'detailPenerima', 'Keterangan lampiran data payroll')}
+                                                            {renderFinancePayrollField('Tanggal proses transfer', 'tanggalProses', 'Pilih tanggal proses transfer', 'date')}
+                                                            {renderFinancePayrollField('Tanggal dana efektif', 'tanggalEfektif', 'Pilih tanggal dana efektif', 'date')}
+                                                            {renderFinancePayrollField('Nama Direktur', 'namaDirektur', 'Penandatangan Direktur')}
+                                                            {renderFinancePayrollField('Nama Komisaris', 'namaKomisaris', 'Penandatangan Komisaris')}
+                                                            {renderFinancePayrollField('Alamat pada kop', 'alamatKop', 'Format alamat kop template retensi')}
+                                                            {renderFinancePayrollField('Kontak pada kop', 'kontakKop', 'Telepon dan email kantor')}
+                                                        </div>
+                                                        <label className="block rounded-2xl p-3 bg-white/70 dark:bg-slate-950/50 space-y-2"><span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Logo perusahaan pada kop (kiri)</span>{financePayrollForm.logoPerusahaan && <img src={financePayrollForm.logoPerusahaan} alt="Logo PT Bangun Cinta Alam" className="h-14 max-w-full object-contain" />}<input type="file" accept="image/*" onChange={async e => { const file = e.target.files?.[0]; if (file) updateFinancePayrollField('logoPerusahaan', await compressImageFile(file, 550, 350)); e.target.value = ''; }} className="block w-full text-[10px] text-slate-500" /><span className="block text-[10px] text-slate-400">Petunjuk: unggah logo PT Bangun Cinta Alam untuk ditampilkan di sisi kiri kop.</span></label>
+                                                    </section>
+                                                    <section className="finance-payroll-preview-container xl:col-span-7 space-y-3">
+                                                        <div className="finance-preview-toolbar finance-payroll-toolbar flex flex-wrap justify-between items-center gap-2 pb-3 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4 (1 halaman)</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
+                                                        <article className="paper-preview finance-payroll-page text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '8mm 12mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '9.5pt', lineHeight: 1.22 }}>
+                                                            <header style={{ display: 'grid', gridTemplateColumns: '25mm minmax(0, 1fr)', alignItems: 'center', gap: '3mm', paddingBottom: '1.5mm', marginBottom: '1mm', textAlign: 'center' }}><div style={{ width: '24mm', height: '19mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: financePayrollForm.logoPerusahaan ? 'none' : '1px dashed #999', boxSizing: 'border-box', fontSize: '6.5pt', fontWeight: 'bold', lineHeight: 1.1 }}>{financePayrollForm.logoPerusahaan ? <img src={financePayrollForm.logoPerusahaan} alt="Logo PT Bangun Cinta Alam" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <>PT. BANGUN<br />CINTA ALAM</>}</div><div><h2 style={{ margin: 0, fontSize: '15pt', fontWeight: 'bold' }}>PT. BANGUN CINTA ALAM</h2><p style={{ margin: '1mm 0 0', fontSize: '9pt' }}>{financePayrollForm.alamatKop}</p><p style={{ margin: '0.5mm 0 0', fontSize: '9pt', textDecoration: 'underline' }}>{financePayrollForm.kontakKop}</p></div></header>
+                                                            <div style={{ borderTop: '1px solid #111', marginBottom: '0.5mm' }}></div><div style={{ borderTop: '3px solid #111', marginBottom: '4mm' }}></div>
+                                                            <p style={{ margin: '0 0 2mm', textAlign: 'right', fontWeight: 'bold' }}>Malang, {formatFinanceRetensiDate(financePayrollForm.tanggalSurat)}</p>
+                                                            <table style={{ borderCollapse: 'collapse', width: '100%', tableLayout: 'fixed', fontSize: '10pt', marginBottom: '7mm' }}><colgroup><col style={{ width: '25mm' }} /><col style={{ width: '4mm' }} /><col /></colgroup><tbody><tr><td>Nomor</td><td>:</td><td>{financePayrollForm.nomorSurat}</td></tr><tr><td>Perihal</td><td>:</td><td>{financePayrollForm.perihal}</td></tr></tbody></table>
+                                                            <div style={{ marginBottom: '3mm', lineHeight: 1.35 }}><p style={{ margin: '0 0 0.5mm' }}>Kepada Yth :</p><p style={{ margin: '0 0 0.5mm' }}>{financePayrollForm.penerima}</p><p style={{ margin: '0 0 0.5mm' }}>{financePayrollForm.alamatBank}</p><p style={{ margin: 0 }}>Di&nbsp; {financePayrollForm.kotaTujuan}</p></div>
+                                                            <p style={{ margin: '0 0 0.5mm' }}>Dengan hormat,</p><p style={{ margin: '0 0 2mm', textIndent: '10mm', textAlign: 'justify' }}>Sehubungan dengan kewajiban pembayaran gaji bulanan karyawan PT. Bangun Cinta Alam, bersama surat ini kami memberikan perintah dan kuasa penuh kepada Bank BSN untuk melaksanakan pemindahbukuan / transfer payroll dengan rincian jadwal dan ketentuan sebagai berikut:</p>
+                                                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '8.5pt', lineHeight: 1.2, marginBottom: '2mm' }}><tbody>
+                                                                <tr><th style={{ width: '34%', border: '1px solid #aaa', background: '#eaf1f6', padding: '1.2mm 2mm', textAlign: 'left', color: '#17486d' }}>Tanggal Pelaksanaan Payroll</th><td style={{ border: '1px solid #aaa', padding: '1.2mm 2mm' }}>{formatFinanceRetensiDate(financePayrollForm.tanggalPayroll)}</td></tr>
+                                                                <tr><th style={{ border: '1px solid #aaa', background: '#eaf1f6', padding: '1.2mm 2mm', textAlign: 'left', color: '#17486d' }}>Rekening Sumber / Debet</th><td style={{ border: '1px solid #aaa', padding: '1.2mm 2mm' }}>{financePayrollForm.namaSumber}<br />No. Rekening: {financePayrollForm.rekeningSumber}</td></tr>
+                                                                <tr><th style={{ border: '1px solid #aaa', background: '#eaf1f6', padding: '1.2mm 2mm', textAlign: 'left', color: '#17486d' }}>Jumlah Penerima &amp; Total Nominal</th><td style={{ border: '1px solid #aaa', padding: '1.2mm 2mm' }}>Total Karyawan: {financePayrollForm.jumlahPenerima}<br />Total Nominal: Rp {formatAngkaSaja(financePayrollForm.totalNominal)},-</td></tr>
+                                                                <tr><th style={{ border: '1px solid #aaa', background: '#eaf1f6', padding: '1.2mm 2mm', textAlign: 'left', color: '#17486d' }}>Data Detail Penerima</th><td style={{ border: '1px solid #aaa', padding: '1.2mm 2mm', textAlign: 'justify' }}>{financePayrollForm.detailPenerima}</td></tr>
+                                                            </tbody></table>
+                                                            <p style={{ margin: '0 0 1.5mm', textAlign: 'justify', textIndent: '10mm' }}>Kami mohon agar proses transfer dapat dilakukan pada jadwal operasional kliring / transfer otomatis pada tanggal {formatFinanceRetensiDate(financePayrollForm.tanggalProses)} pagi hari agar dana terdebet dan masuk ke rekening masing-masing karyawan secara efektif pada tanggal {formatFinanceRetensiDate(financePayrollForm.tanggalEfektif)}.</p>
+                                                            <p style={{ margin: '0 0 1.5mm', textAlign: 'justify', textIndent: '10mm' }}>Demikian surat perintah ini kami sampaikan. Atas perhatian, kerja sama, dan pemrosesan dari pihak bank BSN, kami ucapkan terima kasih.</p>
+                                                            <div style={{ width: '55%', margin: '4mm 0 0 auto', textAlign: 'center', lineHeight: 1.2 }}><p style={{ margin: 0 }}>Malang, {formatFinanceRetensiDate(financePayrollForm.tanggalSurat)}</p><p style={{ margin: 0, fontWeight: 'bold' }}>PT. Bangun Cinta Alam</p></div>
+                                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20mm', width: '72%', margin: '18mm 0 0 auto', textAlign: 'center', fontWeight: 'bold', lineHeight: 1.2 }}><div><p style={{ margin: '0 0 1mm', textDecoration: 'underline' }}>{financePayrollForm.namaDirektur}</p><p style={{ margin: 0 }}>Direktur</p></div><div><p style={{ margin: '0 0 1mm', textDecoration: 'underline' }}>{financePayrollForm.namaKomisaris}</p><p style={{ margin: 0 }}>Komisaris</p></div></div>
                                                         </article>
                                                     </section>
                                                 </div>
