@@ -5965,7 +5965,7 @@
                                         <h2 className="text-xl font-black text-slate-900 dark:text-white">Pilih Template Surat</h2>
                                         <p className="text-sm text-slate-500 dark:text-slate-400">Pilih salah satu template surat menyurat keuangan.</p>
                                     </section>
-                                    <div className="finance-retensi-no-print grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                                    <div className="finance-retensi-no-print grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
                                         {FINANCE_ADMIN_TEMPLATES.map((template, index) => (
                                             <button key={template.key} type="button" onClick={() => setFinanceSelectedTemplate(template.key)} aria-pressed={financeSelectedTemplate === template.key} className={`hud-frame glass-card rounded-2xl p-5 text-left flex items-start gap-4 transition-all duration-300 hover:-translate-y-1 ${financeSelectedTemplate === template.key ? 'bg-emerald-50/90 dark:bg-emerald-950/50 shadow-lg shadow-emerald-600/10' : 'bg-white/80 dark:bg-slate-900/70'}`} style={{ animationDelay: `${index * 70}ms` }}>
                                                 <span className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center shrink-0"><LucideIcon name={template.icon} className="w-5 h-5" /></span>
