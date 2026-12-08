@@ -2013,6 +2013,10 @@
             const [financePinInput, setFinancePinInput] = useState('');
             const [financePinError, setFinancePinError] = useState('');
             const [financeSelectedTemplate, setFinanceSelectedTemplate] = useState(null);
+            const [showFinanceArchives, setShowFinanceArchives] = useState(false);
+            const [financeAdminArchives, setFinanceAdminArchives] = useState(() => {
+                try { const value = JSON.parse(localStorage.getItem('BCA_FINANCE_ADMIN_ARCHIVES') || '[]'); return Array.isArray(value) ? value : []; } catch (e) { return []; }
+            });
             const [financeRetensiForm, setFinanceRetensiForm] = useState(() => ({
                 nomorSurat: '087.5/S-21/BCA-LBR/VII/2026',
                 perihal: 'Permohonan Pencairan Retensi',
@@ -2388,7 +2392,8 @@
                     poBata: overrides.poBata ?? poDaftar,
                     poPaving: overrides.poPaving ?? popDaftar,
                     suratIn: overrides.suratIn ?? sinDaftar,
-                    externalLinks: overrides.externalLinks ?? externalLinks
+                    externalLinks: overrides.externalLinks ?? externalLinks,
+                    financeArchives: overrides.financeArchives ?? financeAdminArchives
                 };
             };
 
@@ -2407,6 +2412,7 @@
                 const popRaw = parseMaybeJson(root.poPaving || root.BCA_DAFTAR_PO_PAVING || root.popDaftar);
                 const sinRaw = parseMaybeJson(root.suratIn || root.BCA_DAFTAR_SURAT_IN || root.sinDaftar);
                 const linksRaw = parseMaybeJson(root.externalLinks || root.BCA_EXTERNAL_LINKS);
+                const financeArchivesRaw = parseMaybeJson(root.financeArchives || root.BCA_FINANCE_ADMIN_ARCHIVES);
 
                 return {
                     spkUmum: Array.isArray(spkRaw) ? spkRaw.map(sanitizeSpkUmumDoc).filter(Boolean) : [],
@@ -2414,7 +2420,8 @@
                     poBata: Array.isArray(poRaw) ? poRaw.map(sanitizePoBataDoc).filter(Boolean) : [],
                     poPaving: Array.isArray(popRaw) ? popRaw.map(sanitizePoPavingDoc).filter(Boolean) : [],
                     suratIn: Array.isArray(sinRaw) ? sinRaw.map(sanitizeSuratInDoc).filter(Boolean) : [],
-                    externalLinks: Array.isArray(linksRaw) && linksRaw.length === 2 ? linksRaw : null
+                    externalLinks: Array.isArray(linksRaw) && linksRaw.length === 2 ? linksRaw : null,
+                    financeArchives: Array.isArray(financeArchivesRaw) ? financeArchivesRaw : null
                 };
             };
 
@@ -2520,6 +2527,7 @@
                     let mergedPop = popDaftar;
                     let mergedSin = sinDaftar;
                     let mergedLinks = externalLinks;
+                    let mergedFinanceArchives = financeAdminArchives;
 
                     if (dlRes.ok) {
                         const text = await dlRes.text();
@@ -2533,6 +2541,7 @@
                                 mergedPop = mergeById(popDaftar, extracted.poPaving);
                                 mergedSin = mergeById(sinDaftar, extracted.suratIn);
                                 if (extracted.externalLinks) mergedLinks = extracted.externalLinks;
+                                if (extracted.financeArchives) mergedFinanceArchives = mergeById(financeAdminArchives, extracted.financeArchives);
                             }
                         }
                     }
@@ -2543,6 +2552,7 @@
                     setPopDaftar(mergedPop);
                     setSinDaftar(mergedSin);
                     setExternalLinks(mergedLinks);
+                    setFinanceAdminArchives(mergedFinanceArchives);
 
                     const payload = buildMasterPayload({
                         spkUmum: mergedSpk,
@@ -2550,7 +2560,8 @@
                         poBata: mergedPo,
                         poPaving: mergedPop,
                         suratIn: mergedSin,
-                        externalLinks: mergedLinks
+                        externalLinks: mergedLinks,
+                        financeArchives: mergedFinanceArchives
                     });
 
                     await pushToGoogleDrive(token, fId, payload);
@@ -2562,6 +2573,7 @@
                             localStorage.removeItem('BCA_DAFTAR_PO_BATA');
                             localStorage.removeItem('BCA_DAFTAR_PO_PAVING');
                             localStorage.removeItem('BCA_DAFTAR_SURAT_IN');
+                            localStorage.removeItem('BCA_FINANCE_ADMIN_ARCHIVES');
                         } catch (e) {}
                     } else {
                         try {
@@ -2570,6 +2582,7 @@
                             localStorage.setItem('BCA_DAFTAR_PO_BATA', JSON.stringify(mergedPo));
                             localStorage.setItem('BCA_DAFTAR_PO_PAVING', JSON.stringify(mergedPop));
                             localStorage.setItem('BCA_DAFTAR_SURAT_IN', JSON.stringify(mergedSin));
+                            localStorage.setItem('BCA_FINANCE_ADMIN_ARCHIVES', JSON.stringify(mergedFinanceArchives));
                         } catch (e) {}
                     }
                     refreshStorageSize();
@@ -2613,6 +2626,7 @@
                     setPopDaftar(extracted.poPaving);
                     setSinDaftar(extracted.suratIn);
                     if (extracted.externalLinks) setExternalLinks(extracted.externalLinks);
+                    if (extracted.financeArchives) setFinanceAdminArchives(extracted.financeArchives);
                     setDriveFileId(latestFileId);
                     try {
                         localStorage.setItem('BCA_DRIVE_FILE_ID', latestFileId);
@@ -2622,12 +2636,14 @@
                             localStorage.removeItem('BCA_DAFTAR_PO_BATA');
                             localStorage.removeItem('BCA_DAFTAR_PO_PAVING');
                             localStorage.removeItem('BCA_DAFTAR_SURAT_IN');
+                            localStorage.removeItem('BCA_FINANCE_ADMIN_ARCHIVES');
                         } else {
                             localStorage.setItem('BCA_DAFTAR_SPK', JSON.stringify(extracted.spkUmum));
                             localStorage.setItem('BCA_DAFTAR_SPK_T30', JSON.stringify(extracted.spkTipe30));
                             localStorage.setItem('BCA_DAFTAR_PO_BATA', JSON.stringify(extracted.poBata));
                             localStorage.setItem('BCA_DAFTAR_PO_PAVING', JSON.stringify(extracted.poPaving));
                             localStorage.setItem('BCA_DAFTAR_SURAT_IN', JSON.stringify(extracted.suratIn));
+                            if (extracted.financeArchives) localStorage.setItem('BCA_FINANCE_ADMIN_ARCHIVES', JSON.stringify(extracted.financeArchives));
                         }
                         if (extracted.externalLinks) localStorage.setItem('BCA_EXTERNAL_LINKS', JSON.stringify(extracted.externalLinks));
                     } catch (storageError) { console.warn('Gagal memperbarui cache lokal setelah refresh Drive:', storageError); }
@@ -3660,6 +3676,8 @@
 
                             <QuickModuleNav activeView={activeView} onNavigate={setActiveView} />
 
+                            <RealtimeClock />
+
                             <div className="flex items-center gap-1.5 shrink-0 flex-nowrap" style={onDownloadWord ? { gap: '0.25rem' } : undefined}>
                                 <button
                                     onClick={openDriveModal}
@@ -3717,7 +3735,7 @@
                                         </div>
                                     </div>
 
-                                    <QuickModuleNav activeView={activeView} onNavigate={setActiveView} />
+                            <QuickModuleNav activeView={activeView} onNavigate={setActiveView} />
 
                                     <div className="flex items-center gap-2 shrink-0 flex-nowrap">
                                         <button
@@ -5870,6 +5888,7 @@
                     setFinancePinInput('');
                     setFinancePinError('');
                     setFinanceSelectedTemplate(null);
+                    setShowFinanceArchives(false);
                     setActiveView('dashboard');
                 };
 
@@ -5963,21 +5982,62 @@
                     return `${String(day).padStart(2, '0')} ${months[month - 1] || ''} ${year || ''}`.trim();
                 };
                 const formatFinanceRetensiAmount = (value) => String(value ?? '').trim() ? `Rp ${formatAngkaSaja(value)}` : 'Rp -';
+                const financeSelectedData = () => ({ retensi_cair: financeRetensiForm, retensi_data: financeDataRetensiForm, kyg_cair: financeKygForm, standing_fee_bank: financeStandingFeeForm, transfer_payroll: financePayrollForm }[financeSelectedTemplate]);
+                const handleSaveFinanceArchive = async () => {
+                    if (!financeSelectedTemplate) { showToast('Pilih template sebelum menyimpan ke arsip.', 'warning'); return; }
+                    const template = FINANCE_ADMIN_TEMPLATES.find(item => item.key === financeSelectedTemplate);
+                    const next = [{ id: `finance-${Date.now()}`, templateKey: financeSelectedTemplate, title: template?.title || 'Surat Keuangan', updatedAt: new Date().toISOString(), data: financeSelectedData() }, ...financeAdminArchives];
+                    setFinanceAdminArchives(next);
+                    try {
+                        if (driveAccessToken && driveCloudOnly) localStorage.removeItem('BCA_FINANCE_ADMIN_ARCHIVES');
+                        else localStorage.setItem('BCA_FINANCE_ADMIN_ARCHIVES', JSON.stringify(next));
+                        if (driveAccessToken && driveFileId) await pushToGoogleDrive(driveAccessToken, driveFileId, buildMasterPayload({ financeArchives: next }));
+                        refreshStorageSize(); showToast('Surat tersimpan di Arsip Admin Keuangan.', 'success');
+                    } catch (error) { showToast(`Gagal menyimpan arsip: ${error.message}`, 'warning'); }
+                };
+                const handleOpenFinanceArchive = (entry) => {
+                    if (!financeUnlocked || !entry?.data) return;
+                    const setters = { retensi_cair: setFinanceRetensiForm, retensi_data: setFinanceDataRetensiForm, kyg_cair: setFinanceKygForm, standing_fee_bank: setFinanceStandingFeeForm, transfer_payroll: setFinancePayrollForm };
+                    setters[entry.templateKey]?.(prev => ({ ...prev, ...entry.data }));
+                    setFinanceSelectedTemplate(entry.templateKey); setShowFinanceArchives(false); showToast('Surat arsip dibuka.', 'success');
+                };
+                const handleDeleteFinanceArchive = async (id) => {
+                    const next = financeAdminArchives.filter(item => item.id !== id); setFinanceAdminArchives(next);
+                    try { if (driveAccessToken && driveCloudOnly) localStorage.removeItem('BCA_FINANCE_ADMIN_ARCHIVES'); else localStorage.setItem('BCA_FINANCE_ADMIN_ARCHIVES', JSON.stringify(next)); if (driveAccessToken && driveFileId) await pushToGoogleDrive(driveAccessToken, driveFileId, buildMasterPayload({ financeArchives: next })); refreshStorageSize(); showToast('Arsip dihapus.', 'info'); }
+                    catch (error) { showToast(`Gagal memperbarui arsip: ${error.message}`, 'warning'); }
+                };
+                const handleResetFinanceTemplate = () => {
+                    if (!financeSelectedTemplate) { showToast('Pilih template yang ingin direset.', 'info'); return; }
+                    if (financeSelectedTemplate === 'retensi_cair') setFinanceRetensiForm({ nomorSurat: '087.5/S-21/BCA-LBR/VII/2026', perihal: 'Permohonan Pencairan Retensi', alamatKantor: 'Kantor Pusat: Jl. Langsep No. 78 (Perum. Puri Firdaus Blok J1) Pendem - Kota Batu', kontakKantor: 'Telp. 0341461366 Email: pt.banguncintaalam@gmail.com', penerima: 'Bapak/Ibu Pimpinan', bankTujuan: 'Bank Syariah Nasional KC Malang', alamatBank: 'Jl. Jaksa Agung Suprapto No. 87', namaProyek: 'Lembah Bunder Regency', lokasiProyek: 'Kelurahan Sidorahayu, Kecamatan Wagir, Kabupaten Malang.', nomorRekening: '7291000328', atasNama: 'PT. BANGUN CINTA ALAM', bankPengirim: 'Bank Syariah Nasional KC Malang', tempatSurat: 'Malang', tanggalSurat: '2026-07-03', salamPenutup: 'Hormat Kami', namaPenandatangan: 'Reiza Faisal', jabatanPenandatangan: 'Direktur', logoPerusahaan: null, logoProyek: null, rincianRetensi: [] });
+                    if (financeSelectedTemplate === 'retensi_data') setFinanceDataRetensiForm({ nomorSurat: '010.10/M-26/BCA-LBR/I/2026', perihal: 'Permintaan Data Retensi', penerima: 'Bapak/Ibu Pimpinan', bankTujuan: 'Bank Syariah Nasional Malang', alamatBank: 'Jalan Jaksa Agung, Kota Malang', namaProyek: 'Lembah Bunder Regency', alamatProyek: 'Jl. Wisanggeni, Kelurahan Sidorahayu, Kecamatan Wagir, Kab. Malang', emailTujuan: 'pt.banguncintaalam@gmail.com', alamatKantor: 'Kantor Pusat: Jl. Langsep No. 78 (Perum. Puri Firdaus Blok J1) Pendem - Kota Batu', kontakKantor: 'Telp. 0341461366 Email: pt.banguncintaalam@gmail.com', tempatSurat: 'Malang', tanggalSurat: '2026-01-21', salamPenutup: 'Hormat Kami', namaPenandatangan: 'Reiza faisal', jabatanPenandatangan: 'Direktur', logoPerusahaan: null, logoProyek: null });
+                    if (financeSelectedTemplate === 'kyg_cair') setFinanceKygForm({ nomorSurat: '025.25/M-26/BCA-LBR/XI/2026', tempatSurat: 'Malang', tanggalSurat: '2026-11-09', perihal: 'Surat Permohonan Pencairan Pembiayaan BSN Yasa Griya', penerima: 'Bank Syariah Nasional KC Malang', alamatBank: 'Jl. Jaksa Agung Suprapto No. 87', diLabel: 'Di', kotaTujuan: 'Malang', namaProyek: 'Perumahan Lembah Bunder Regency', jumlahUnit: '258', lokasiProyek: 'Dusun Bunder, Desa Sidorahayu, Kecamatan Wagir, Kabupaten Malang', nominal: '1400000000', nominalTerbilang: 'Satu Miliar Empat Ratus Juta Rupiah', bankRekening: 'Bank Syariah Nasional', nomorRekening: '7291000328', atasNama: 'PT. Bangun Cinta Alam', alamatKop: 'Jl. Langsep No. 78 (Perum. Puri Firdaus Blok J1) Pendem - Kota Batu', teleponKop: '0341461366', emailKop: 'pt.banguncintaalam@gmail.com', salamPenutup: 'Hormat kami,', namaPerusahaan: 'PT. BANGUN CINTA ALAM', namaPenandatangan: 'Reiza Faisal', jabatanPenandatangan: 'Direktur', logoPerusahaan: null });
+                    if (financeSelectedTemplate === 'standing_fee_bank') setFinanceStandingFeeForm({ nama: 'Reiza Faisal', nik: '3579032610780002', alamat: 'Perum Puri Firdaus Blok J no.1, Junrejo, Kota Batu', nomorHp: '0812-3313-9313', jabatan: 'Direktur Utama PT Bangun Cinta Alam', bulanReward: 'Agustus', tahunReward: '2026', bankTujuan: 'BTN Kantor Cabang Syariah Malang', nomorRekening: '7291000328', atasNama: 'PT. Bangun Cinta Alam', bank: 'Bank Syariah Nasional', bankPenutup: 'Bank BSN KCS Malang', alamatKop: 'Kantor Pusat: Jl. Langsep No. 78 (Perum. Puri Firdaus Blok J1) Pendem - Kota Batu', kontakKop: 'Telp. 0341461366 Email: pt.banguncintaalam@gmail.com', tempatSurat: 'Malang', tanggalSurat: '2026-09-15', namaPenandatangan: 'Reiza Faisal' });
+                    if (financeSelectedTemplate === 'transfer_payroll') setFinancePayrollForm({ nomorSurat: '018.8/S-09/BCA-LBR/XII/2026', tanggalSurat: '2026-12-02', perihal: 'Surat Perintah Transfer Payroll Karyawan PT. Bangun Cinta Alam', penerima: 'Bank Syariah Nasional KC Malang', alamatBank: 'Jl. Jaksa Agung Suprapto No. 87', kotaTujuan: 'Malang', tanggalPayroll: '2026-12-04', namaSumber: 'PT Bangun Cinta Alam', rekeningSumber: '7291000328', jumlahPenerima: '19 orang', totalNominal: '19500000', detailPenerima: 'Terlampir dalam berkas daftar lampiran / file softcopy data payroll (terenkripsi) yang merupakan satu kesatuan tidak terpisahkan dari surat ini.', tanggalProses: '2026-12-03', tanggalEfektif: '2026-12-04', namaDirektur: 'Reiza Faisal', namaKomisaris: 'Busro Khufidon', alamatKop: 'Kantor Pusat: Jl. Langsep No. 78 (Perum. Puri Firdaus Blok J1) Pendem - Kota Batu', kontakKop: 'Telp. 0341461366 Email: pt.banguncintaalam@gmail.com', logoPerusahaan: null });
+                    showToast('Form dikembalikan ke nilai contoh.', 'info');
+                };
 
                 return (
                     <div className="animate-view-enter min-h-screen">
                         {renderGlobalOverlays()}
                         <header className="app-menu-bar sticky top-0 z-[70] bg-white/75 dark:bg-slate-950/75 backdrop-blur-md shadow-sm print:hidden">
-                            <div className="max-w-[94rem] mx-auto px-4 sm:px-6">
-                                <div className="hud-header-dock rounded-2xl px-4 py-2 flex items-center justify-between gap-3">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950/80 text-emerald-600 flex items-center justify-center"><LucideIcon name="wallet-cards" className="w-5 h-5" /></div>
-                                        <div><p className="text-[9.5px] font-mono font-extrabold uppercase tracking-widest text-emerald-600">MODUL // 06</p><h1 className="text-sm font-black text-slate-900 dark:text-white">Surat Menyurat Admin Keuangan</h1></div>
+                            <div className="max-w-[94rem] mx-auto px-3 sm:px-5">
+                                <div className="hud-header-dock rounded-2xl px-3 py-2 flex items-center justify-between gap-2 flex-nowrap">
+                                    <div className="flex items-center gap-2 min-w-0 shrink-0">
+                                        <button type="button" onClick={returnToDashboard} className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200"><LucideIcon name="arrow-left" className="w-3.5 h-3.5 text-cyan-600" />Beranda</button>
+                                        <div className="min-w-0"><p className="text-[9px] font-mono font-black text-cyan-600">MOD // 06</p><h1 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">SURAT MENYURAT ADMIN KEUANGAN</h1></div>
                                     </div>
-                                    <button type="button" onClick={returnToDashboard} className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-600 dark:text-slate-200 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800">
-                                        <LucideIcon name={financeUnlocked ? 'lock-keyhole' : 'arrow-left'} className="w-3.5 h-3.5" />
-                                        {financeUnlocked ? 'Kunci & Kembali' : 'Beranda'}
-                                    </button>
+                                    <QuickModuleNav activeView={activeView} onNavigate={view => { setFinanceUnlocked(false); setShowFinanceArchives(false); setActiveView(view); }} />
+                                    <RealtimeClock />
+                                    <div className="flex items-center gap-1 shrink-0 flex-nowrap">
+                                        <button type="button" onClick={openDriveModal} className={`hidden sm:inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-bold whitespace-nowrap ${driveAccessToken ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}><LucideIcon name="cloud" className="w-3.5 h-3.5" />{driveAccessToken ? 'Drive: Aktif' : 'Drive'}</button>
+                                        {financeUnlocked && <>
+                                            <button type="button" onClick={handleResetFinanceTemplate} className="rounded-xl px-2.5 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200">Reset</button>
+                                            <button type="button" onClick={handleSaveFinanceArchive} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white"><LucideIcon name="save" className="w-3.5 h-3.5" />Simpan</button>
+                                            <button type="button" onClick={() => financeSelectedTemplate ? window.print() : showToast('Pilih template untuk mencetak.', 'info')} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold bg-blue-600 text-white"><LucideIcon name="printer" className="w-3.5 h-3.5" />Cetak A4</button>
+                                            <button type="button" onClick={() => { setShowFinanceArchives(value => !value); setFinanceSelectedTemplate(null); }} className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold ${showFinanceArchives ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200'}`}><LucideIcon name="archive" className="w-3.5 h-3.5" />Arsip ({financeAdminArchives.length})</button>
+                                            <button type="button" title="Kunci akses keuangan" onClick={returnToDashboard} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100"><LucideIcon name="lock-keyhole" className="w-4 h-4" /></button>
+                                        </>}
+                                    </div>
                                 </div>
                             </div>
                         </header>
@@ -6012,6 +6072,10 @@
                                             </button>
                                         ))}
                                     </div>
+                                    {showFinanceArchives && <section className="finance-retensi-no-print hud-frame glass-card rounded-3xl p-5 sm:p-6 space-y-3">
+                                        <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-amber-600">AKSES TERBATAS // ADMIN KEUANGAN</p><h2 className="text-lg font-black text-slate-900 dark:text-white">Arsip Surat Keuangan ({financeAdminArchives.length})</h2><p className="text-xs text-slate-500">Arsip ini hanya ditampilkan setelah PIN admin keuangan dibuka.</p></div><button type="button" onClick={() => setShowFinanceArchives(false)} className="rounded-xl px-3 py-2 text-xs font-bold bg-slate-100 dark:bg-slate-900">Tutup Arsip</button></div>
+                                        {financeAdminArchives.length ? <div className="space-y-2">{financeAdminArchives.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/70 dark:bg-slate-950/50 p-3"><div><p className="text-sm font-bold text-slate-800 dark:text-slate-100">{entry.title}</p><p className="text-[10px] text-slate-500">{new Date(entry.updatedAt).toLocaleString('id-ID')}</p></div><div className="flex items-center gap-2"><button type="button" onClick={() => handleOpenFinanceArchive(entry)} className="rounded-lg px-3 py-2 text-[11px] font-bold bg-emerald-600 text-white">Buka</button><button type="button" onClick={() => handleDeleteFinanceArchive(entry.id)} className="rounded-lg px-3 py-2 text-[11px] font-bold bg-rose-50 text-rose-600">Hapus</button></div></div>)}</div> : <p className="rounded-xl bg-white/60 p-4 text-xs italic text-slate-500">Belum ada arsip surat Admin Keuangan.</p>}
+                                    </section>}
                                     {financeSelectedTemplate && (
                                         financeSelectedTemplate === 'retensi_cair' ? (
                                             <>
