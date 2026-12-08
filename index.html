@@ -282,9 +282,13 @@
         @keyframes hudBootEnter {
             0% {
                 opacity: 0;
+                transform: translateY(10px) scale(0.995);
+                filter: blur(3px);
             }
             100% {
                 opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
             }
         }
 
@@ -442,6 +446,30 @@
                 animation-iteration-count: 1 !important;
                 transition-duration: 0.01ms !important;
             }
+        }
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+            .animate-view-enter .hud-frame.glass-card:not(.group):hover {
+                transform: translateY(-3px);
+                box-shadow: 0 20px 42px -18px rgba(14, 116, 144, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+                border-color: rgba(6, 182, 212, 0.42);
+            }
+            .dark .animate-view-enter .hud-frame.glass-card:not(.group):hover {
+                box-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.72), 0 0 20px -10px rgba(56, 189, 248, 0.35);
+                border-color: rgba(56, 189, 248, 0.42);
+            }
+            button:not(:disabled), a, input, textarea, select {
+                transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+            }
+            .animate-view-enter button:not(:disabled):hover {
+                transform: translateY(-1px);
+            }
+            button:not(:disabled):active {
+                transform: translateY(1px) scale(0.985);
+            }
+        }
+        :focus-visible {
+            outline: 2px solid rgba(6, 182, 212, 0.72);
+            outline-offset: 2px;
         }
         @media print {
             .animate-view-enter, .animate-view-enter .hud-frame.glass-card:not(.group), .animate-stagger-1, .animate-stagger-2, .animate-stagger-3, .animate-stagger-4, .animate-stagger-5 {
@@ -700,19 +728,6 @@
             }
         }
 
-        /* Antarmuka aplikasi tanpa garis border; isi dan garis dokumen preview tetap mengikuti template. */
-        @media screen {
-            body.fun-architecture :not(.paper-preview):not(.paper-preview *) {
-                border-color: transparent !important;
-            }
-            body.fun-architecture .paper-preview::before {
-                border-color: transparent !important;
-            }
-            body.fun-architecture .hud-frame::before,
-            body.fun-architecture .hud-frame::after {
-                border-color: transparent !important;
-            }
-        }
     </style>
 </head>
 <body class="fun-architecture architecture-bg text-slate-800 dark:text-slate-100 font-sans antialiased pb-8 print:p-0 print:bg-white print:text-black transition-colors duration-300">
@@ -6020,11 +6035,11 @@
                     <div className="animate-view-enter min-h-screen">
                         {renderGlobalOverlays()}
                         <header className="app-menu-bar sticky top-0 z-[70] bg-white/75 dark:bg-slate-950/75 backdrop-blur-md shadow-sm print:hidden">
-                            <div className="max-w-[94rem] mx-auto px-3 sm:px-5">
-                                <div className="hud-header-dock rounded-2xl px-3 py-2 flex items-center justify-between gap-2 flex-nowrap">
+                            <div className="max-w-[90rem] mx-auto px-4 md:px-6">
+                                <div className="hud-header-dock rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 flex-nowrap">
                                     <div className="flex items-center gap-2 min-w-0 shrink-0">
-                                        <button type="button" onClick={returnToDashboard} className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-900 hover:bg-slate-200"><LucideIcon name="arrow-left" className="w-3.5 h-3.5 text-cyan-600" />Beranda</button>
-                                        <div className="min-w-0"><p className="text-[9px] font-mono font-black text-cyan-600">MOD // 06</p><h1 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">SURAT MENYURAT ADMIN KEUANGAN</h1></div>
+                                        <button type="button" onClick={returnToDashboard} className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-900 hover:bg-cyan-50 dark:hover:bg-cyan-950 border border-slate-200 dark:border-slate-800"><LucideIcon name="arrow-left" className="w-3.5 h-3.5 text-cyan-600" />Beranda</button>
+                                        <div className="min-w-0"><p className="text-[9.5px] font-mono font-black text-cyan-600 dark:text-cyan-400">MOD // 06</p><h1 className="text-xs sm:text-sm font-black tracking-tight text-slate-900 dark:text-white truncate">SURAT MENYURAT ADMIN KEUANGAN</h1></div>
                                     </div>
                                     <QuickModuleNav activeView={activeView} onNavigate={view => { setFinanceUnlocked(false); setShowFinanceArchives(false); setActiveView(view); }} />
                                     <RealtimeClock />
@@ -6042,38 +6057,38 @@
                             </div>
                         </header>
 
-                        <main className="app-page-shell finance-retensi-admin-page max-w-[94rem] mx-auto px-4 sm:px-6 pt-5 pb-10">
+                        <main className="app-page-shell finance-retensi-admin-page max-w-[90rem] mx-auto px-4 md:px-6 pt-3 pb-10">
                             {!financeUnlocked ? (
-                                <section className="max-w-md mx-auto mt-8 hud-frame glass-card rounded-3xl p-7 sm:p-9 text-center space-y-5">
-                                    <div className="mx-auto w-16 h-16 rounded-3xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center"><LucideIcon name="lock-keyhole" className="w-8 h-8" /></div>
+                                <section className="max-w-md mx-auto mt-8 hud-frame glass-card rounded-3xl p-7 sm:p-9 border border-cyan-500/20 text-center space-y-5">
+                                    <div className="mx-auto w-16 h-16 rounded-3xl bg-cyan-50 dark:bg-cyan-950 text-cyan-600 flex items-center justify-center"><LucideIcon name="lock-keyhole" className="w-8 h-8" /></div>
                                     <div className="space-y-1.5">
                                         <h2 className="text-xl font-black text-slate-900 dark:text-white">Akses Admin Keuangan</h2>
                                         <p className="text-sm text-slate-500 dark:text-slate-400">Masukkan PIN untuk membuka menu surat keuangan.</p>
                                     </div>
                                     <form onSubmit={handleFinanceUnlock} className="space-y-3">
-                                        <input type="password" inputMode="numeric" autoComplete="current-password" maxLength="6" value={financePinInput} onChange={e => { setFinancePinInput(e.target.value.replace(/\D/g, '').slice(0, 6)); setFinancePinError(''); }} placeholder="PIN admin keuangan" aria-label="PIN admin keuangan" className="w-full rounded-2xl px-4 py-3 text-center text-lg tracking-[0.45em] font-mono bg-slate-50 dark:bg-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/40" />
+                                        <input type="password" inputMode="numeric" autoComplete="current-password" maxLength="6" value={financePinInput} onChange={e => { setFinancePinInput(e.target.value.replace(/\D/g, '').slice(0, 6)); setFinancePinError(''); }} placeholder="PIN admin keuangan" aria-label="PIN admin keuangan" className="w-full rounded-2xl px-4 py-3 text-center text-lg tracking-[0.45em] font-mono bg-slate-50 dark:bg-slate-900 outline-none focus:ring-2 focus:ring-cyan-500/40" />
                                         {financePinError && <p className="text-xs font-bold text-rose-600">{financePinError}</p>}
-                                        <button type="submit" className="w-full rounded-2xl px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-lg shadow-emerald-600/20">Masuk</button>
+                                        <button type="submit" className="w-full rounded-2xl px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-black shadow-lg shadow-cyan-600/20">Masuk</button>
                                     </form>
                                     <p className="text-[10px] leading-relaxed text-slate-400">PIN ini membatasi akses dari tampilan aplikasi. Untuk perlindungan data yang kuat diperlukan autentikasi di server.</p>
                                 </section>
                             ) : (
                                 <div className="space-y-5">
-                                    <section className="finance-retensi-no-print hud-frame glass-card rounded-3xl p-5 sm:p-6 space-y-2">
-                                        <p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">AREA TERKUNCI // ADMIN KEUANGAN</p>
+                                    <section className="finance-retensi-no-print hud-frame glass-card rounded-3xl p-5 sm:p-6 border border-cyan-500/20 space-y-2">
+                                        <p className="text-[10px] font-mono font-black uppercase tracking-widest text-cyan-700 dark:text-cyan-300">MODUL // 06 · ADMIN KEUANGAN</p>
                                         <h2 className="text-xl font-black text-slate-900 dark:text-white">Pilih Template Surat</h2>
                                         <p className="text-sm text-slate-500 dark:text-slate-400">Pilih salah satu template surat menyurat keuangan.</p>
                                     </section>
                                     <div className="finance-retensi-no-print grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
                                         {FINANCE_ADMIN_TEMPLATES.map((template, index) => (
-                                            <button key={template.key} type="button" onClick={() => setFinanceSelectedTemplate(template.key)} aria-pressed={financeSelectedTemplate === template.key} className={`hud-frame glass-card rounded-2xl p-5 text-left flex items-start gap-4 transition-all duration-300 hover:-translate-y-1 ${financeSelectedTemplate === template.key ? 'bg-emerald-50/90 dark:bg-emerald-950/50 shadow-lg shadow-emerald-600/10' : 'bg-white/80 dark:bg-slate-900/70'}`} style={{ animationDelay: `${index * 70}ms` }}>
-                                                <span className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center shrink-0"><LucideIcon name={template.icon} className="w-5 h-5" /></span>
-                                                <span><span className="block text-[9px] font-mono font-black uppercase tracking-widest text-emerald-600">TEMPLATE 0{index + 1}</span><span className="block mt-1 text-sm font-black leading-snug text-slate-900 dark:text-white">{template.title}</span></span>
+                                            <button key={template.key} type="button" onClick={() => setFinanceSelectedTemplate(template.key)} aria-pressed={financeSelectedTemplate === template.key} className={`hud-frame glass-card rounded-2xl p-5 text-left flex items-start gap-4 transition-all duration-300 hover:-translate-y-1 ${financeSelectedTemplate === template.key ? 'bg-cyan-50/90 dark:bg-cyan-950/50 shadow-lg shadow-cyan-600/10' : 'bg-white/80 dark:bg-slate-900/70'}`} style={{ animationDelay: `${index * 70}ms` }}>
+                                                <span className="w-11 h-11 rounded-2xl bg-cyan-50 dark:bg-cyan-950 text-cyan-600 flex items-center justify-center shrink-0"><LucideIcon name={template.icon} className="w-5 h-5" /></span>
+                                                <span><span className="block text-[9px] font-mono font-black uppercase tracking-widest text-cyan-600">TEMPLATE 0{index + 1}</span><span className="block mt-1 text-sm font-black leading-snug text-slate-900 dark:text-white">{template.title}</span></span>
                                             </button>
                                         ))}
                                     </div>
-                                    <section className="finance-retensi-no-print hud-frame glass-card rounded-3xl p-5 sm:p-6 space-y-3">
-                                        <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-amber-600">AKSES TERBATAS // ADMIN KEUANGAN</p><h2 className="text-lg font-black text-slate-900 dark:text-white">Arsip Surat Keuangan ({financeAdminArchives.length})</h2><p className="text-xs text-slate-500">Arsip ini hanya dapat dilihat setelah akses Admin Keuangan dibuka dengan PIN.</p></div></div>
+                                    <section className="finance-retensi-no-print hud-frame glass-card rounded-3xl p-5 sm:p-6 border border-cyan-500/20 space-y-3">
+                                        <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-cyan-700">AKSES TERBATAS // ADMIN KEUANGAN</p><h2 className="text-lg font-black text-slate-900 dark:text-white">Arsip Surat Keuangan ({financeAdminArchives.length})</h2><p className="text-xs text-slate-500">Arsip ini hanya dapat dilihat setelah akses Admin Keuangan dibuka dengan PIN.</p></div></div>
                                         {financeAdminArchives.length ? <div className="space-y-2">{financeAdminArchives.map(entry => <div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white/70 dark:bg-slate-950/50 p-3"><div><p className="text-sm font-bold text-slate-800 dark:text-slate-100">{entry.title}</p><p className="text-[10px] text-slate-500">{new Date(entry.updatedAt).toLocaleString('id-ID')}</p></div><div className="flex items-center gap-2"><button type="button" onClick={() => handleOpenFinanceArchive(entry)} className="rounded-lg px-3 py-2 text-[11px] font-bold bg-emerald-600 text-white">Buka</button><button type="button" onClick={() => handleDeleteFinanceArchive(entry.id)} className="rounded-lg px-3 py-2 text-[11px] font-bold bg-rose-50 text-rose-600">Hapus</button></div></div>)}</div> : <p className="rounded-xl bg-white/60 p-4 text-xs italic text-slate-500">Belum ada arsip surat Admin Keuangan.</p>}
                                     </section>
                                     {financeSelectedTemplate && (
@@ -6084,7 +6099,7 @@
                                                     <section className="finance-retensi-editor xl:col-span-5 hud-frame glass-card rounded-3xl p-5 space-y-4">
                                                         <div className="flex items-start justify-between gap-3">
                                                             <div>
-                                                                <p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">KARTU INPUT</p>
+                                                                <p className="text-[10px] font-mono font-black uppercase tracking-widest text-cyan-600">KARTU INPUT</p>
                                                                 <h3 className="text-base font-black text-slate-900 dark:text-white">Surat Permohonan Pencairan Retensi</h3>
                                                                 <p className="mt-1 text-[11px] text-slate-500">Contoh sudah diisi dan seluruh datanya bisa diedit.</p>
                                                             </div>
@@ -6133,17 +6148,17 @@
                                                             </div>
                                                             <label className="block space-y-1.5">
                                                                 <span className="block text-[10px] font-bold text-slate-500">Tempel data spreadsheet</span>
-                                                                <textarea rows={3} onPaste={e => { const pasted = e.clipboardData?.getData('text/plain'); if (pasted?.includes('\t') || pasted?.includes('\n')) { e.preventDefault(); importFinanceRetensiClipboard(pasted); } }} placeholder={'Klik di sini, lalu Ctrl+V dari Excel/Google Sheets\nUrutan kolom: Nama    Kavling    Retensi    Nilai\nBaris judul boleh ikut disalin.'} className="w-full rounded-xl px-3 py-2.5 text-xs bg-white/90 dark:bg-slate-950 outline-none focus:ring-2 focus:ring-emerald-500/30 resize-y" />
+                                                                <textarea rows={3} onPaste={e => { const pasted = e.clipboardData?.getData('text/plain'); if (pasted?.includes('\t') || pasted?.includes('\n')) { e.preventDefault(); importFinanceRetensiClipboard(pasted); } }} placeholder={'Klik di sini, lalu Ctrl+V dari Excel/Google Sheets\nUrutan kolom: Nama    Kavling    Retensi    Nilai\nBaris judul boleh ikut disalin.'} className="w-full rounded-xl px-3 py-2.5 text-xs bg-white/90 dark:bg-slate-950 outline-none focus:ring-2 focus:ring-cyan-500/30 resize-y" />
                                                                 <span className="block text-[10px] leading-relaxed text-slate-400">Data yang ditempel akan mengganti rincian yang tampil sekarang. Setelah masuk, setiap sel tetap bisa diedit atau barisnya ditambah/dihapus.</span>
                                                             </label>
                                                             {financeRetensiForm.rincianRetensi.map((row, index) => (
                                                                 <div key={row.id} className="rounded-2xl p-3 bg-white/70 dark:bg-slate-950/50 space-y-2.5">
                                                                     <div className="flex items-center justify-between"><span className="text-[11px] font-black text-slate-700 dark:text-slate-200">Rincian {index + 1}</span><button type="button" onClick={() => removeFinanceRetensiRow(row.id)} className="text-[10px] font-bold text-rose-600">Hapus</button></div>
                                                                     <div className="grid grid-cols-2 gap-2">
-                                                                        <label className="text-[10px] font-bold text-slate-500">Nama penerima<input value={row.nama} onChange={e => updateFinanceRetensiRow(row.id, 'nama', e.target.value)} placeholder="Nama penerima retensi" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30" /></label>
-                                                                        <label className="text-[10px] font-bold text-slate-500">Kavling<input value={row.kavling} onChange={e => updateFinanceRetensiRow(row.id, 'kavling', e.target.value)} placeholder="Contoh: P-16" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30" /></label>
-                                                                        <label className="text-[10px] font-bold text-slate-500">Jenis retensi<input value={row.retensi} onChange={e => updateFinanceRetensiRow(row.id, 'retensi', e.target.value)} placeholder="Contoh: Listrik / Air / Sertifikat" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30" /></label>
-                                                                        <label className="text-[10px] font-bold text-slate-500">Nilai retensi (Rp)<input type="number" value={row.nilai} onChange={e => updateFinanceRetensiRow(row.id, 'nilai', e.target.value)} placeholder="Nominal rupiah" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/30" /></label>
+                                                                        <label className="text-[10px] font-bold text-slate-500">Nama penerima<input value={row.nama} onChange={e => updateFinanceRetensiRow(row.id, 'nama', e.target.value)} placeholder="Nama penerima retensi" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-cyan-500/30" /></label>
+                                                                        <label className="text-[10px] font-bold text-slate-500">Kavling<input value={row.kavling} onChange={e => updateFinanceRetensiRow(row.id, 'kavling', e.target.value)} placeholder="Contoh: P-16" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-cyan-500/30" /></label>
+                                                                        <label className="text-[10px] font-bold text-slate-500">Jenis retensi<input value={row.retensi} onChange={e => updateFinanceRetensiRow(row.id, 'retensi', e.target.value)} placeholder="Contoh: Listrik / Air / Sertifikat" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-cyan-500/30" /></label>
+                                                                        <label className="text-[10px] font-bold text-slate-500">Nilai retensi (Rp)<input type="number" value={row.nilai} onChange={e => updateFinanceRetensiRow(row.id, 'nilai', e.target.value)} placeholder="Nominal rupiah" className="mt-1 w-full rounded-lg px-2.5 py-2 text-xs bg-white dark:bg-slate-900 outline-none focus:ring-2 focus:ring-cyan-500/30" /></label>
                                                                     </div>
                                                                 </div>
                                                             ))}
@@ -6153,7 +6168,7 @@
                                                     <section className="finance-retensi-preview-container xl:col-span-7 space-y-3">
 <div className="finance-preview-toolbar finance-retensi-toolbar flex flex-wrap justify-between items-center gap-2 pb-3 print:hidden">
                                                             <p className="text-xs font-bold text-slate-500">Preview surat A4</p>
-                                                            <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button>
+                                                            <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-cyan-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button>
                                                         </div>
                                                         <article className="paper-preview finance-retensi-preview text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '14mm 15mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '10.5pt', lineHeight: 1.3 }}>
                                                             <header style={{ display: 'grid', gridTemplateColumns: '25mm minmax(0, 1fr) 25mm', alignItems: 'center', gap: '3mm', paddingBottom: '2.5mm', marginBottom: '1.5mm', textAlign: 'center' }}>
@@ -6223,7 +6238,7 @@
                                                 <div className="finance-data-retensi-layout finance-retensi-layout grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
                                                     <section className="finance-data-retensi-editor finance-retensi-editor xl:col-span-5 hud-frame glass-card rounded-3xl p-5 space-y-4">
                                                         <div className="flex items-start justify-between gap-3">
-                                                            <div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Surat Permintaan Data Retensi</h3><p className="mt-1 text-[11px] text-slate-500">Field contoh sudah terisi dan seluruh isinya tetap bisa diedit.</p></div>
+                                                            <div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-cyan-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Surat Permintaan Data Retensi</h3><p className="mt-1 text-[11px] text-slate-500">Field contoh sudah terisi dan seluruh isinya tetap bisa diedit.</p></div>
                                                             <button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Daftar Template</button>
                                                         </div>
                                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -6249,7 +6264,7 @@
                                                         </div>
                                                     </section>
                                                     <section className="finance-data-retensi-preview-container finance-retensi-preview-container xl:col-span-7 space-y-3">
-<div className="finance-preview-toolbar finance-data-retensi-toolbar finance-retensi-toolbar flex flex-wrap justify-between items-center gap-2 pb-3 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
+<div className="finance-preview-toolbar finance-data-retensi-toolbar finance-retensi-toolbar flex flex-wrap justify-between items-center gap-2 pb-3 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-cyan-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
                                                         <article className="paper-preview finance-data-retensi-preview finance-retensi-preview text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '14mm 15mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '10pt', lineHeight: 1.35 }}>
                                                             <header style={{ display: 'grid', gridTemplateColumns: '25mm minmax(0, 1fr) 25mm', alignItems: 'center', gap: '3mm', paddingBottom: '2.5mm', marginBottom: '1.5mm', textAlign: 'center' }}>
                                                                 <div style={{ width: '24mm', height: '20mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: financeDataRetensiForm.logoPerusahaan ? 'none' : '1px dashed #999', padding: financeDataRetensiForm.logoPerusahaan ? 0 : '1mm', boxSizing: 'border-box' }}>{financeDataRetensiForm.logoPerusahaan ? <img src={financeDataRetensiForm.logoPerusahaan} alt="Logo PT" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ fontSize: '7pt', fontWeight: 'bold', lineHeight: 1.1 }}>PT. BANGUN<br />CINTA ALAM</span>}</div>
@@ -6274,7 +6289,7 @@
                                                 <div className="finance-kyg-layout grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
                                                     <section className="finance-kyg-editor xl:col-span-5 hud-frame glass-card rounded-3xl p-5 space-y-4">
                                                         <div className="flex items-start justify-between gap-3">
-                                                            <div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Surat Permohonan Pencairan KYG</h3><p className="mt-1 text-[11px] text-slate-500">Data contoh terisi dan tetap bisa diedit.</p></div>
+                                                            <div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-cyan-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Surat Permohonan Pencairan KYG</h3><p className="mt-1 text-[11px] text-slate-500">Data contoh terisi dan tetap bisa diedit.</p></div>
                                                             <button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Daftar Template</button>
                                                         </div>
                                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -6310,7 +6325,7 @@
                                                         </label>
                                                     </section>
                                                     <section className="finance-kyg-preview-container xl:col-span-7 space-y-3">
-<div className="finance-preview-toolbar finance-kyg-toolbar flex flex-wrap justify-between items-center gap-2 pb-3 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
+<div className="finance-preview-toolbar finance-kyg-toolbar flex flex-wrap justify-between items-center gap-2 pb-3 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-cyan-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
                                                         <article className="paper-preview finance-kyg-preview text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '14mm 15mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '10pt', lineHeight: 1.45 }}>
                                                             <header style={{ display: 'grid', gridTemplateColumns: '27mm minmax(0, 1fr) 27mm', alignItems: 'center', gap: '3mm', paddingBottom: '2.5mm', marginBottom: '1.5mm', textAlign: 'center' }}>
                                                                 <div style={{ width: '26mm', height: '24mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: financeKygForm.logoPerusahaan ? 'none' : '1px dashed #999', padding: financeKygForm.logoPerusahaan ? 0 : '1mm', boxSizing: 'border-box' }}>{financeKygForm.logoPerusahaan ? <img src={financeKygForm.logoPerusahaan} alt="Logo PT Bangun Cinta Alam" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <span style={{ fontSize: '7pt', fontWeight: 'bold', lineHeight: 1.1 }}>PT. BANGUN<br />CINTA ALAM</span>}</div>
@@ -6337,7 +6352,7 @@
                                                 <style>{`@media print { @page { size: A4; margin: 10mm; } .finance-retensi-admin-page { max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; } .finance-retensi-admin-page > .space-y-5 { display: block !important; } .finance-retensi-no-print, .finance-fee-editor, .finance-fee-toolbar { display: none !important; } .finance-fee-layout { display: block !important; margin: 0 !important; padding: 0 !important; } .finance-fee-preview-container { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; } .finance-fee-preview { width: 100% !important; max-width: 100% !important; min-height: auto !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font-family: "Times New Roman", Times, serif !important; font-size: 10pt !important; line-height: 1.4 !important; } }`}</style>
                                                 <div className="finance-fee-layout grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
                                                     <section className="finance-fee-editor xl:col-span-5 hud-frame glass-card rounded-3xl p-5 space-y-4">
-                                                        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Standing Instruction (Fee Bank)</h3><p className="mt-1 text-[11px] text-slate-500">Data contoh sudah terisi dan tetap bisa diedit.</p></div><button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Daftar Template</button></div>
+                                                        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-cyan-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Standing Instruction (Fee Bank)</h3><p className="mt-1 text-[11px] text-slate-500">Data contoh sudah terisi dan tetap bisa diedit.</p></div><button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Daftar Template</button></div>
                                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                             {renderFinanceStandingFeeField('Nama', 'nama', 'Nama pemberi perintah')}
                                                             {renderFinanceStandingFeeField('Nomor KTP/SIM', 'nik', 'Nomor identitas')}
@@ -6359,7 +6374,7 @@
                                                         </div>
                                                     </section>
                                                     <section className="finance-fee-preview-container xl:col-span-7 space-y-3">
-                                                        <div className="finance-preview-toolbar finance-fee-toolbar flex flex-wrap justify-between items-center gap-2 pb-3 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
+                                                        <div className="finance-preview-toolbar finance-fee-toolbar flex flex-wrap justify-between items-center gap-2 pb-3 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-cyan-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
                                                         <article className="paper-preview finance-fee-preview text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '12mm 15mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '10pt', lineHeight: 1.42 }}>
                                                             <header style={{ display: 'grid', gridTemplateColumns: '25mm minmax(0, 1fr) 25mm', alignItems: 'center', gap: '3mm', paddingBottom: '2.5mm', marginBottom: '1.5mm', textAlign: 'center' }}>
                                                                 <div style={{ width: '24mm', height: '20mm', border: '1px dashed #999', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '6.5pt', fontWeight: 'bold', lineHeight: 1.1 }}>PT. BANGUN<br />CINTA ALAM</div>
@@ -6385,7 +6400,7 @@
                                                 <style>{`@media print { @page { size: A4; margin: 10mm; } .finance-retensi-admin-page { max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; } .finance-retensi-admin-page > .space-y-5 { display: block !important; } .finance-retensi-no-print, .finance-payroll-editor, .finance-payroll-toolbar { display: none !important; } .finance-payroll-layout { display: block !important; margin: 0 !important; padding: 0 !important; } .finance-payroll-preview-container { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; } .finance-payroll-page { width: 100% !important; max-width: 100% !important; min-height: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; font-family: "Times New Roman", Times, serif !important; font-size: 9pt !important; line-height: 1.2 !important; } }`}</style>
                                                 <div className="finance-payroll-layout grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
                                                     <section className="finance-payroll-editor xl:col-span-5 hud-frame glass-card rounded-3xl p-5 space-y-4">
-                                                        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Surat Perintah Transfer Payroll</h3><p className="mt-1 text-[11px] text-slate-500">Data contoh mengikuti format yang dikirim dan bisa diedit.</p></div><button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Daftar Template</button></div>
+                                                        <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-cyan-600">KARTU INPUT</p><h3 className="text-base font-black text-slate-900 dark:text-white">Surat Perintah Transfer Payroll</h3><p className="mt-1 text-[11px] text-slate-500">Data contoh mengikuti format yang dikirim dan bisa diedit.</p></div><button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Daftar Template</button></div>
                                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                             {renderFinancePayrollField('Nomor surat', 'nomorSurat', 'Nomor surat payroll')}
                                                             {renderFinancePayrollField('Tanggal surat', 'tanggalSurat', 'Pilih tanggal surat', 'date')}
@@ -6409,7 +6424,7 @@
                                                         <label className="block rounded-2xl p-3 bg-white/70 dark:bg-slate-950/50 space-y-2"><span className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">Logo perusahaan pada kop (kiri)</span>{financePayrollForm.logoPerusahaan && <img src={financePayrollForm.logoPerusahaan} alt="Logo PT Bangun Cinta Alam" className="h-14 max-w-full object-contain" />}<input type="file" accept="image/*" onChange={async e => { const file = e.target.files?.[0]; if (file) updateFinancePayrollField('logoPerusahaan', await compressImageFile(file, 550, 350)); e.target.value = ''; }} className="block w-full text-[10px] text-slate-500" /><span className="block text-[10px] text-slate-400">Petunjuk: unggah logo PT Bangun Cinta Alam untuk ditampilkan di sisi kiri kop.</span></label>
                                                     </section>
                                                     <section className="finance-payroll-preview-container xl:col-span-7 space-y-3">
-                                                        <div className="finance-preview-toolbar finance-payroll-toolbar flex flex-wrap justify-between items-center gap-2 pb-3 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4 (1 halaman)</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
+                                                        <div className="finance-preview-toolbar finance-payroll-toolbar flex flex-wrap justify-between items-center gap-2 pb-3 print:hidden"><p className="text-xs font-bold text-slate-500">Preview surat A4 (1 halaman)</p><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 bg-emerald-600 hover:bg-cyan-700 text-white text-xs font-black"><LucideIcon name="printer" className="w-4 h-4" />Cetak A4</button></div>
                                                         <article className="paper-preview finance-payroll-page text-slate-900" style={{ width: '210mm', maxWidth: '100%', minHeight: '297mm', margin: '0 auto', padding: '8mm 12mm', boxSizing: 'border-box', background: '#fff', color: '#111', fontFamily: '"Times New Roman", Times, serif', fontSize: '9.5pt', lineHeight: 1.22 }}>
                                                             <header style={{ display: 'grid', gridTemplateColumns: '25mm minmax(0, 1fr)', alignItems: 'center', gap: '3mm', paddingBottom: '1.5mm', marginBottom: '1mm', textAlign: 'center' }}><div style={{ width: '24mm', height: '19mm', display: 'flex', alignItems: 'center', justifyContent: 'center', border: financePayrollForm.logoPerusahaan ? 'none' : '1px dashed #999', boxSizing: 'border-box', fontSize: '6.5pt', fontWeight: 'bold', lineHeight: 1.1 }}>{financePayrollForm.logoPerusahaan ? <img src={financePayrollForm.logoPerusahaan} alt="Logo PT Bangun Cinta Alam" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <>PT. BANGUN<br />CINTA ALAM</>}</div><div><h2 style={{ margin: 0, fontSize: '15pt', fontWeight: 'bold' }}>PT. BANGUN CINTA ALAM</h2><p style={{ margin: '1mm 0 0', fontSize: '9pt' }}>{financePayrollForm.alamatKop}</p><p style={{ margin: '0.5mm 0 0', fontSize: '9pt', textDecoration: 'underline' }}>{financePayrollForm.kontakKop}</p></div></header>
                                                             <div style={{ borderTop: '1px solid #111', marginBottom: '0.5mm' }}></div><div style={{ borderTop: '3px solid #111', marginBottom: '4mm' }}></div>
@@ -6433,7 +6448,7 @@
                                             </>
                                         ) : (
                                             <section className="hud-frame glass-card rounded-3xl p-5 sm:p-6 space-y-2">
-                                                <p className="text-[10px] font-mono font-black uppercase tracking-widest text-emerald-600">TEMPLATE DIPILIH</p>
+                                                <p className="text-[10px] font-mono font-black uppercase tracking-widest text-cyan-600">TEMPLATE DIPILIH</p>
                                                 <h3 className="text-lg font-black text-slate-900 dark:text-white">{FINANCE_ADMIN_TEMPLATES.find(item => item.key === financeSelectedTemplate)?.title}</h3>
                                                 <p className="text-sm text-slate-500 dark:text-slate-400">Format surat dan kartu input untuk template ini akan disusun mengikuti contoh dokumen yang kamu kirim.</p>
                                                 <button type="button" onClick={() => setFinanceSelectedTemplate(null)} className="mt-2 rounded-xl px-3 py-2 text-[11px] font-bold bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-200">Kembali ke daftar template</button>
