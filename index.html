@@ -6034,7 +6034,7 @@
                                             <button type="button" onClick={handleResetFinanceTemplate} className="rounded-xl px-2.5 py-1.5 text-xs font-bold bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200">Reset</button>
                                             <button type="button" onClick={handleSaveFinanceArchive} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold bg-emerald-600 text-white"><LucideIcon name="save" className="w-3.5 h-3.5" />Simpan</button>
                                             <button type="button" onClick={() => financeSelectedTemplate ? window.print() : showToast('Pilih template untuk mencetak.', 'info')} className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold bg-blue-600 text-white"><LucideIcon name="printer" className="w-3.5 h-3.5" />Cetak A4</button>
-                                            <button type="button" onClick={() => { setShowFinanceArchives(value => !value); setFinanceSelectedTemplate(null); }} className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold ${showFinanceArchives ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200'}`}><LucideIcon name="archive" className="w-3.5 h-3.5" />Arsip ({financeAdminArchives.length})</button>
+
                                             <button type="button" title="Kunci akses keuangan" onClick={returnToDashboard} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100"><LucideIcon name="lock-keyhole" className="w-4 h-4" /></button>
                                         </>}
                                     </div>
@@ -6071,6 +6071,9 @@
                                                 <span><span className="block text-[9px] font-mono font-black uppercase tracking-widest text-emerald-600">TEMPLATE 0{index + 1}</span><span className="block mt-1 text-sm font-black leading-snug text-slate-900 dark:text-white">{template.title}</span></span>
                                             </button>
                                         ))}
+                                    </div>
+                                    <div className="finance-retensi-no-print flex justify-center">
+                                        <button type="button" onClick={() => { setShowFinanceArchives(value => !value); setFinanceSelectedTemplate(null); }} className={`inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-black shadow-sm transition-colors ${showFinanceArchives ? 'bg-amber-100 text-amber-800' : 'bg-white/80 text-slate-700 hover:bg-white'}`}><LucideIcon name="archive" className="w-4 h-4" />Arsip Surat Keuangan ({financeAdminArchives.length})</button>
                                     </div>
                                     {showFinanceArchives && <section className="finance-retensi-no-print hud-frame glass-card rounded-3xl p-5 sm:p-6 space-y-3">
                                         <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-amber-600">AKSES TERBATAS // ADMIN KEUANGAN</p><h2 className="text-lg font-black text-slate-900 dark:text-white">Arsip Surat Keuangan ({financeAdminArchives.length})</h2><p className="text-xs text-slate-500">Arsip ini hanya ditampilkan setelah PIN admin keuangan dibuka.</p></div><button type="button" onClick={() => setShowFinanceArchives(false)} className="rounded-xl px-3 py-2 text-xs font-bold bg-slate-100 dark:bg-slate-900">Tutup Arsip</button></div>
