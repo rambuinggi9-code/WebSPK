@@ -660,13 +660,13 @@
                 z-index: 1;
             }
 
-            .fun-architecture .app-menu-bar {
+            .app-menu-bar {
                 position: fixed !important;
                 top: 0 !important;
                 right: 0;
                 left: 0;
                 width: 100%;
-                z-index: 60 !important;
+                z-index: 100 !important;
                 padding: 0.6rem 0;
                 background: transparent !important;
                 box-shadow: none !important;
@@ -6036,7 +6036,9 @@
                         {renderGlobalOverlays()}
                         <header className="app-menu-bar sticky top-0 z-[70] bg-white/75 dark:bg-slate-950/75 backdrop-blur-md shadow-sm print:hidden">
                             <div className="max-w-[90rem] mx-auto px-4 md:px-6">
-                                <div className="hud-header-dock rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 flex-nowrap">
+                                <div className={`hud-header-dock rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 flex-nowrap ${isScrolled ? 'is-scrolled' : ''}`}>
+                                    <div className="hud-header-beam"></div>
+
                                     <div className="flex items-center gap-2 min-w-0 shrink-0">
                                         <button type="button" onClick={returnToDashboard} className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-900 hover:bg-cyan-50 dark:hover:bg-cyan-950 border border-slate-200 dark:border-slate-800"><LucideIcon name="arrow-left" className="w-3.5 h-3.5 text-cyan-600" />Beranda</button>
                                         <div className="min-w-0"><p className="text-[9.5px] font-mono font-black text-cyan-600 dark:text-cyan-400">MOD // 06</p><h1 className="text-xs sm:text-sm font-black tracking-tight text-slate-900 dark:text-white truncate">SURAT MENYURAT ADMIN KEUANGAN</h1></div>
