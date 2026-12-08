@@ -282,14 +282,15 @@
         @keyframes hudBootEnter {
             0% {
                 opacity: 0;
-                transform: translateY(10px) scale(0.995);
-                filter: blur(3px);
             }
             100% {
                 opacity: 1;
-                transform: translateY(0) scale(1);
-                filter: blur(0);
             }
+        }
+
+        @keyframes contentEnter {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes cardCascade {
@@ -391,6 +392,10 @@
 
         .animate-view-enter {
             animation: hudBootEnter 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .animate-view-enter > .app-page-shell {
+            animation: contentEnter 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         .animate-toast {
@@ -6081,13 +6086,15 @@
                                         <h2 className="text-xl font-black text-slate-900 dark:text-white">Pilih Template Surat</h2>
                                         <p className="text-sm text-slate-500 dark:text-slate-400">Pilih salah satu template surat menyurat keuangan.</p>
                                     </section>
-                                    <div className="finance-retensi-no-print grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+                                    <div className="finance-retensi-no-print sticky top-[5.25rem] z-[55] rounded-2xl border border-cyan-200/80 dark:border-cyan-800/70 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl shadow-lg shadow-cyan-950/5 p-2">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
                                         {FINANCE_ADMIN_TEMPLATES.map((template, index) => (
                                             <button key={template.key} type="button" onClick={() => setFinanceSelectedTemplate(template.key)} aria-pressed={financeSelectedTemplate === template.key} className={`hud-frame glass-card rounded-2xl p-5 text-left flex items-start gap-4 transition-all duration-300 hover:-translate-y-1 ${financeSelectedTemplate === template.key ? 'bg-cyan-50/90 dark:bg-cyan-950/50 shadow-lg shadow-cyan-600/10' : 'bg-white/80 dark:bg-slate-900/70'}`} style={{ animationDelay: `${index * 70}ms` }}>
                                                 <span className="w-11 h-11 rounded-2xl bg-cyan-50 dark:bg-cyan-950 text-cyan-600 flex items-center justify-center shrink-0"><LucideIcon name={template.icon} className="w-5 h-5" /></span>
                                                 <span><span className="block text-[9px] font-mono font-black uppercase tracking-widest text-cyan-600">TEMPLATE 0{index + 1}</span><span className="block mt-1 text-sm font-black leading-snug text-slate-900 dark:text-white">{template.title}</span></span>
                                             </button>
                                         ))}
+                                    </div>
                                     </div>
                                     <section className="finance-retensi-no-print hud-frame glass-card rounded-3xl p-5 sm:p-6 border border-cyan-500/20 space-y-3">
                                         <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-mono font-black uppercase tracking-widest text-cyan-700">AKSES TERBATAS // ADMIN KEUANGAN</p><h2 className="text-lg font-black text-slate-900 dark:text-white">Arsip Surat Keuangan ({financeAdminArchives.length})</h2><p className="text-xs text-slate-500">Arsip ini hanya dapat dilihat setelah akses Admin Keuangan dibuka dengan PIN.</p></div></div>
