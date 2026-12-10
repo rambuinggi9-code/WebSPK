@@ -1096,34 +1096,34 @@
         // ==============================================================================
         const normalizeRuangLingkupList = (raw) => {
             if (!raw) return [];
-            if (typeof raw === 'string') {
-                return raw.split('\n').map(s => s.trim()).filter(Boolean).map((uraian, idx) => ({
-                    id: `scope-${Date.now()}-${idx}`,
-                    uraian,
-                    volume: "",
-                    satuan: ""
-                }));
-            }
-            if (!Array.isArray(raw)) return [];
-            return raw.map((item, idx) => {
+            const normalizeSub = (item, parentIdx, idx) => {
                 if (typeof item === 'string' || typeof item === 'number') {
-                    return {
-                        id: `scope-${Date.now()}-${idx}`,
-                        uraian: String(item),
-                        volume: "",
-                        satuan: ""
-                    };
+                    return { id: `sub-${Date.now()}-${parentIdx}-${idx}`, uraian: String(item), volume: "", satuan: "" };
                 }
-                if (item && typeof item === 'object') {
-                    return {
-                        id: item.id ? String(item.id) : `scope-${Date.now()}-${idx}`,
-                        uraian: toSafeStr(item.uraian || item.text || item.deskripsi || item.pekerjaan || item.nama || item.item || ""),
-                        volume: toSafeStr(item.volume ?? item.qty ?? item.jumlah ?? ""),
-                        satuan: toSafeStr(item.satuan || item.unit || "")
-                    };
+                if (!item || typeof item !== 'object') return null;
+                return {
+                    id: item.id ? String(item.id) : `sub-${Date.now()}-${parentIdx}-${idx}`,
+                    uraian: toSafeStr(item.uraian || item.text || item.deskripsi || item.pekerjaan || item.nama || item.item || ""),
+                    volume: toSafeStr(item.volume ?? item.qty ?? item.jumlah ?? ""),
+                    satuan: toSafeStr(item.satuan || item.unit || "")
+                };
+            };
+            const normalizeMain = (item, idx) => {
+                if (typeof item === 'string' || typeof item === 'number') {
+                    return { id: `main-${Date.now()}-${idx}`, uraian: String(item), volume: "", satuan: "", subPekerjaan: [] };
                 }
-                return null;
-            }).filter(Boolean);
+                if (!item || typeof item !== 'object') return null;
+                const nested = item.subPekerjaan || item.subPekerjaans || item.subPekerjaanList || item.subworks || [];
+                return {
+                    id: item.id ? String(item.id) : `main-${Date.now()}-${idx}`,
+                    uraian: toSafeStr(item.uraian || item.text || item.deskripsi || item.pekerjaan || item.nama || item.item || ""),
+                    volume: toSafeStr(item.volume ?? item.qty ?? item.jumlah ?? ""),
+                    satuan: toSafeStr(item.satuan || item.unit || ""),
+                    subPekerjaan: Array.isArray(nested) ? nested.map((sub, subIdx) => normalizeSub(sub, idx, subIdx)).filter(Boolean) : []
+                };
+            };
+            const list = typeof raw === 'string' ? raw.split('\n').map(s => s.trim()).filter(Boolean) : raw;
+            return Array.isArray(list) ? list.map(normalizeMain).filter(Boolean) : [];
         };
 
         const normalizeMaterialsList = (raw) => {
@@ -6701,41 +6701,97 @@
                                 <div className="hud-frame glass-card rounded-3xl p-5 border border-cyan-500/20 space-y-3">
                                     <div className="flex items-center justify-between">
                                         <h2 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100">B. Ruang Lingkup Pekerjaan</h2>
-                                        <button onClick={() => setRuangLingkup([...ruangLingkup, { id: `scope-${Date.now()}`, uraian: "", volume: "", satuan: "" }])} className="px-2.5 py-1 rounded-lg bg-cyan-600 text-white text-[11px] font-bold">+ Tambah Sub Pekerjaan</button>
+                                        <button onClick={() => setRuangLingkup([...ruangLingkup, { id: `main-${Date.now()}`, uraian: "", volume: "", satuan: "", subPekerjaan: [] }])} className="px-2.5 py-1 rounded-lg bg-cyan-600 text-white text-[11px] font-bold">+ Tambah Pekerjaan Utama</button>
                                     </div>
                                     {ruangLingkup.map((item, idx) => (
-                                        <div key={item.id || idx} className="grid grid-cols-12 gap-2 items-end rounded-xl border border-slate-200 dark:border-slate-800 p-2.5">
-                                            <span className="col-span-12 text-[10px] font-black uppercase text-cyan-700 dark:text-cyan-300">Sub Pekerjaan {idx + 1}</span>
-                                            <div className="col-span-12">
-                                                <label className="block text-[10px] font-bold mb-1">Uraian Pekerjaan</label>
+                                        <div key={item.id || idx} className="rounded-xl border border-cyan-200 dark:border-cyan-900/70 bg-cyan-50/40 dark:bg-cyan-950/20 p-3 space-y-2.5">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <span className="text-[10px] font-black uppercase text-cyan-700 dark:text-cyan-300">Pekerjaan Utama {idx + 1}</span>
+                                                <button type="button" title="Hapus pekerjaan utama" aria-label="Hapus pekerjaan utama" onClick={() => setRuangLingkup(ruangLingkup.filter((_, i) => i !== idx))} className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg">
+                                                    <LucideIcon name="trash-2" className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] font-bold mb-1">Uraian Pekerjaan Utama</label>
                                                 <input type="text" value={toSafeStr(item.uraian)} onChange={e => {
                                                     const copy = [...ruangLingkup];
                                                     copy[idx] = { ...copy[idx], uraian: e.target.value };
                                                     setRuangLingkup(copy);
-                                                }} placeholder="Contoh: Pasang bata ringan..." className="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                }} placeholder="Contoh: Pekerjaan dinding..." className="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
                                             </div>
-                                            <div className="col-span-5">
-                                                <label className="block text-[10px] font-bold mb-1">Volume Pekerjaan</label>
-                                                <input type="number" min="0" step="any" value={toSafeStr(item.volume)} onChange={e => {
-                                                    const copy = [...ruangLingkup];
-                                                    copy[idx] = { ...copy[idx], volume: e.target.value };
-                                                    setRuangLingkup(copy);
-                                                }} placeholder="Contoh: 12" className="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <div>
+                                                    <label className="block text-[10px] font-bold mb-1">Volume Pekerjaan Utama</label>
+                                                    <input type="number" min="0" step="any" value={toSafeStr(item.volume)} onChange={e => {
+                                                        const copy = [...ruangLingkup];
+                                                        copy[idx] = { ...copy[idx], volume: e.target.value };
+                                                        setRuangLingkup(copy);
+                                                    }} placeholder="Volume (opsional)" className="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-[10px] font-bold mb-1">Satuan</label>
+                                                    <input type="text" value={toSafeStr(item.satuan)} onChange={e => {
+                                                        const copy = [...ruangLingkup];
+                                                        copy[idx] = { ...copy[idx], satuan: e.target.value };
+                                                        setRuangLingkup(copy);
+                                                    }} placeholder="m2, m, unit, titik" className="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                </div>
                                             </div>
-                                            <div className="col-span-5">
-                                                <label className="block text-[10px] font-bold mb-1">Satuan</label>
-                                                <input type="text" value={toSafeStr(item.satuan)} onChange={e => {
-                                                    const copy = [...ruangLingkup];
-                                                    copy[idx] = { ...copy[idx], satuan: e.target.value };
-                                                    setRuangLingkup(copy);
-                                                }} placeholder="m2, m, unit, titik" className="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                            <div className="ml-2 border-l-2 border-cyan-200 dark:border-cyan-800 pl-3 space-y-2">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">Sub Pekerjaan</span>
+                                                    <button type="button" onClick={() => {
+                                                        const copy = [...ruangLingkup];
+                                                        const subs = Array.isArray(copy[idx].subPekerjaan) ? copy[idx].subPekerjaan : [];
+                                                        copy[idx] = { ...copy[idx], subPekerjaan: [...subs, { id: `sub-${Date.now()}`, uraian: "", volume: "", satuan: "" }] };
+                                                        setRuangLingkup(copy);
+                                                    }} className="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-cyan-200 dark:border-cyan-800 text-cyan-700 dark:text-cyan-300 text-[10px] font-bold">+ Tambah Sub Pekerjaan</button>
+                                                </div>
+                                                {(item.subPekerjaan || []).map((sub, subIdx) => (
+                                                    <div key={sub.id || subIdx} className="grid grid-cols-12 gap-2 items-end rounded-lg bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-2">
+                                                        <div className="col-span-12">
+                                                            <label className="block text-[10px] font-bold mb-1">Uraian Sub Pekerjaan {subIdx + 1}</label>
+                                                            <input type="text" value={toSafeStr(sub.uraian)} onChange={e => {
+                                                                const copy = [...ruangLingkup];
+                                                                const subs = [...(copy[idx].subPekerjaan || [])];
+                                                                subs[subIdx] = { ...subs[subIdx], uraian: e.target.value };
+                                                                copy[idx] = { ...copy[idx], subPekerjaan: subs };
+                                                                setRuangLingkup(copy);
+                                                            }} placeholder="Contoh: Pasang bata ringan..." className="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        </div>
+                                                        <div className="col-span-5">
+                                                            <label className="block text-[10px] font-bold mb-1">Volume</label>
+                                                            <input type="number" min="0" step="any" value={toSafeStr(sub.volume)} onChange={e => {
+                                                                const copy = [...ruangLingkup];
+                                                                const subs = [...(copy[idx].subPekerjaan || [])];
+                                                                subs[subIdx] = { ...subs[subIdx], volume: e.target.value };
+                                                                copy[idx] = { ...copy[idx], subPekerjaan: subs };
+                                                                setRuangLingkup(copy);
+                                                            }} placeholder="Contoh: 12" className="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        </div>
+                                                        <div className="col-span-5">
+                                                            <label className="block text-[10px] font-bold mb-1">Satuan</label>
+                                                            <input type="text" value={toSafeStr(sub.satuan)} onChange={e => {
+                                                                const copy = [...ruangLingkup];
+                                                                const subs = [...(copy[idx].subPekerjaan || [])];
+                                                                subs[subIdx] = { ...subs[subIdx], satuan: e.target.value };
+                                                                copy[idx] = { ...copy[idx], subPekerjaan: subs };
+                                                                setRuangLingkup(copy);
+                                                            }} placeholder="m2, m, unit" className="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800" />
+                                                        </div>
+                                                        <button type="button" title="Hapus sub pekerjaan" aria-label="Hapus sub pekerjaan" onClick={() => {
+                                                            const copy = [...ruangLingkup];
+                                                            copy[idx] = { ...copy[idx], subPekerjaan: copy[idx].subPekerjaan.filter((_, i) => i !== subIdx) };
+                                                            setRuangLingkup(copy);
+                                                        }} className="col-span-2 h-[30px] flex items-center justify-center text-rose-500 hover:bg-rose-50 rounded-lg">
+                                                            <LucideIcon name="trash-2" className="w-3.5 h-3.5" />
+                                                        </button>
+                                                    </div>
+                                                ))}
                                             </div>
-                                            <button type="button" title="Hapus sub pekerjaan" aria-label="Hapus sub pekerjaan" onClick={() => setRuangLingkup(ruangLingkup.filter((_, i) => i !== idx))} className="col-span-2 h-[30px] flex items-center justify-center text-rose-500 hover:bg-rose-50 rounded-lg">
-                                                <LucideIcon name="trash-2" className="w-3.5 h-3.5" />
-                                            </button>
                                         </div>
                                     ))}
-                                    {ruangLingkup.length === 0 && <p className="text-[10px] italic text-slate-400">Belum ada sub pekerjaan. Klik “Tambah Sub Pekerjaan” untuk mengisi rincian.</p>}
+                                    {ruangLingkup.length === 0 && <p className="text-[10px] italic text-slate-400">Belum ada pekerjaan utama. Klik “Tambah Pekerjaan Utama” untuk mulai mengisi.</p>}
                                 </div>
 
                                 {/* C. Kebutuhan Material */}
@@ -6906,7 +6962,20 @@
                                             <ol className="list-decimal list-inside text-[9pt] space-y-0.5 px-1">
                                                 {ruangLingkup.map((r, i) => {
                                                     const volumeSatuan = [toSafeStr(r.volume), toSafeStr(r.satuan)].filter(Boolean).join(" ");
-                                                    return <li key={r.id || i}>{toSafeStr(r.uraian) || "-"}{volumeSatuan && <> — {volumeSatuan}</>}</li>;
+                                                    const subPekerjaan = Array.isArray(r.subPekerjaan) ? r.subPekerjaan : [];
+                                                    return (
+                                                        <li key={r.id || i}>
+                                                            {toSafeStr(r.uraian) || "-"}{volumeSatuan && <> — {volumeSatuan}</>}
+                                                            {subPekerjaan.length > 0 && (
+                                                                <ul className="list-disc list-inside ml-4 space-y-0.5">
+                                                                    {subPekerjaan.map((sub, subIdx) => {
+                                                                        const subVolumeSatuan = [toSafeStr(sub.volume), toSafeStr(sub.satuan)].filter(Boolean).join(" ");
+                                                                        return <li key={sub.id || subIdx}>{toSafeStr(sub.uraian) || "-"}{subVolumeSatuan && <> — {subVolumeSatuan}</>}</li>;
+                                                                    })}
+                                                                </ul>
+                                                            )}
+                                                        </li>
+                                                    );
                                                 })}
                                             </ol>
                                         )}
