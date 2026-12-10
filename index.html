@@ -6998,21 +6998,12 @@
                 return (
                     <div className="animate-view-enter min-h-screen">
                         <style>{`@media print {
-                            @page { size: A4; margin: 42mm 10mm 12mm; }
-                            .t30-kop-normal { display: none !important; }
-                            .t30-print-kop {
-                                display: flex !important;
-                                position: fixed !important;
-                                top: 10mm !important;
-                                left: 0 !important;
-                                right: 0 !important;
-                                height: 32mm !important;
-                                flex-direction: column !important;
-                                justify-content: flex-end !important;
-                                background: #fff !important;
-                                color: #000 !important;
-                                z-index: 99999 !important;
-                            }
+                            @page { size: A4; margin: 10mm; }
+                            .t30-repeat-table { width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important; }
+                            .t30-repeat-table thead { display: table-header-group !important; }
+                            .t30-repeat-table tbody { display: table-row-group !important; }
+                            .t30-repeat-table tbody, .t30-repeat-table tbody tr, .t30-repeat-table tbody td { break-inside: auto !important; page-break-inside: auto !important; }
+                            .t30-repeat-table th, .t30-repeat-table td { padding: 0 !important; border: 0 !important; vertical-align: top !important; }
                         }`}</style>
                         {renderGlobalOverlays()}
                         {renderModuleHeader({
@@ -7414,38 +7405,31 @@
 
                             {/* Pratinjau A4 SPK Tipe 30 (7 Col) — SESUAI FOTO DOKUMEN RESMI */}
                             <div className="lg:col-span-7" ref={previewRef}>
-                                <div className="t30-print-kop" style={{ display: 'none' }} aria-hidden="true">
-                                    <div className="flex items-center justify-between gap-4 pb-1">
-                                        <div className="w-28 h-28 flex items-center justify-center shrink-0">
-                                            {t30LogoKiri && <img src={t30LogoKiri} alt="" className="max-w-full max-h-full object-contain" />}
-                                        </div>
-                                        <div className="text-center flex-1">
-                                            <h2 className="text-lg font-black uppercase tracking-wide text-slate-900">{t30InstansiName}</h2>
-                                            <p className={`text-[8.5pt] text-slate-700 whitespace-pre-line leading-snug mt-0.5 ${getTextAlignClass(t30InstansiAddressAlign, 'text-center')}`}>{t30InstansiAddress}</p>
-                                        </div>
-                                        <div className="w-28 h-28 flex items-center justify-center shrink-0">
-                                            {t30LogoKanan && <img src={t30LogoKanan} alt="" className="max-w-full max-h-full object-contain" />}
-                                        </div>
-                                    </div>
-                                    <div className="t30-kop-normal border-t border-slate-900 mb-[2px]"></div>
-                                    <div className="t30-kop-normal border-t-[3px] border-slate-900"></div>
-                                </div>
                                 <div className="paper-preview p-6 sm:p-9 text-slate-900">
-                                    {/* Kop Surat dengan Logo Kiri & Kanan */}
-                                    <div className="t30-kop-normal flex items-center justify-between gap-4 pb-2.5">
-                                        <div className="w-28 h-28 flex items-center justify-center shrink-0">
-                                            {t30LogoKiri && <img src={t30LogoKiri} alt="Logo Kiri" className="max-w-full max-h-full object-contain" />}
-                                        </div>
-                                        <div className="text-center flex-1">
-                                            <h2 className="text-lg font-black uppercase tracking-wide text-slate-900">{t30InstansiName}</h2>
-                                            <p className={`text-[8.5pt] text-slate-700 whitespace-pre-line leading-snug mt-0.5 ${getTextAlignClass(t30InstansiAddressAlign, 'text-center')}`}>{t30InstansiAddress}</p>
-                                        </div>
-                                        <div className="w-28 h-28 flex items-center justify-center shrink-0">
-                                            {t30LogoKanan && <img src={t30LogoKanan} alt="Logo Kanan" className="max-w-full max-h-full object-contain" />}
-                                        </div>
-                                    </div>
-                                    <div className="border-t border-slate-900 mb-[2px]"></div>
-                                    <div className="border-t-[3px] border-slate-900"></div>
+                                    <table className="t30-repeat-table w-full">
+                                        <thead>
+                                            <tr>
+                                                <td>
+                                                    <div className="flex items-center justify-between gap-4 pb-2.5">
+                                                        <div className="w-28 h-28 flex items-center justify-center shrink-0">
+                                                            {t30LogoKiri && <img src={t30LogoKiri} alt="Logo Kiri" className="max-w-full max-h-full object-contain" />}
+                                                        </div>
+                                                        <div className="text-center flex-1">
+                                                            <h2 className="text-lg font-black uppercase tracking-wide text-slate-900">{t30InstansiName}</h2>
+                                                            <p className={`text-[8.5pt] text-slate-700 whitespace-pre-line leading-snug mt-0.5 ${getTextAlignClass(t30InstansiAddressAlign, 'text-center')}`}>{t30InstansiAddress}</p>
+                                                        </div>
+                                                        <div className="w-28 h-28 flex items-center justify-center shrink-0">
+                                                            {t30LogoKanan && <img src={t30LogoKanan} alt="Logo Kanan" className="max-w-full max-h-full object-contain" />}
+                                                        </div>
+                                                    </div>
+                                                    <div className="border-t border-slate-900 mb-[2px]"></div>
+                                                    <div className="border-t-[3px] border-slate-900"></div>
+                                                </td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
 
                                     {/* Judul Dokumen */}
                                     <div className="text-center my-5">
@@ -7576,6 +7560,10 @@
                                             <img src={t30LampiranImage} alt="Lampiran SPK" className="max-w-full max-h-[230mm] object-contain mx-auto border border-slate-300" />
                                         </div>
                                     )}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </main>
