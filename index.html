@@ -6954,30 +6954,43 @@
                                         </table>
                                     </div>
 
-                                    <div className="print-avoid-break mb-3">
+                                    <div className="mb-3">
                                         <div className="bg-slate-100 border border-slate-300 px-2.5 py-1 font-bold text-[9pt] uppercase mb-1.5">B. RUANG LINGKUP PEKERJAAN</div>
                                         {ruangLingkup.length === 0 ? (
                                             <p className="text-[8.5pt] italic text-slate-500 px-2">Sesuai gambar kerja dan arahan pengawas lapangan.</p>
                                         ) : (
-                                            <ol className="list-decimal list-inside text-[9pt] space-y-0.5 px-1">
-                                                {ruangLingkup.map((r, i) => {
-                                                    const volumeSatuan = [toSafeStr(r.volume), toSafeStr(r.satuan)].filter(Boolean).join(" ");
-                                                    const subPekerjaan = Array.isArray(r.subPekerjaan) ? r.subPekerjaan : [];
-                                                    return (
-                                                        <li key={r.id || i}>
-                                                            {toSafeStr(r.uraian) || "-"}{volumeSatuan && <> — {volumeSatuan}</>}
-                                                            {subPekerjaan.length > 0 && (
-                                                                <ul className="list-disc list-inside ml-4 space-y-0.5">
-                                                                    {subPekerjaan.map((sub, subIdx) => {
-                                                                        const subVolumeSatuan = [toSafeStr(sub.volume), toSafeStr(sub.satuan)].filter(Boolean).join(" ");
-                                                                        return <li key={sub.id || subIdx}>{toSafeStr(sub.uraian) || "-"}{subVolumeSatuan && <> — {subVolumeSatuan}</>}</li>;
-                                                                    })}
-                                                                </ul>
-                                                            )}
-                                                        </li>
-                                                    );
-                                                })}
-                                            </ol>
+                                            <table className="w-full border-collapse border border-slate-400 text-[8.2pt]">
+                                                <thead>
+                                                    <tr className="bg-slate-200/80">
+                                                        <th className="border border-slate-400 px-1.5 py-1 text-center w-10">No</th>
+                                                        <th className="border border-slate-400 px-1.5 py-1 text-left">Uraian Pekerjaan</th>
+                                                        <th className="border border-slate-400 px-1.5 py-1 text-center w-16">Volume</th>
+                                                        <th className="border border-slate-400 px-1.5 py-1 text-center w-16">Satuan</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {ruangLingkup.flatMap((r, i) => {
+                                                        const mainNo = i + 1;
+                                                        const subPekerjaan = Array.isArray(r.subPekerjaan) ? r.subPekerjaan : [];
+                                                        return [
+                                                            <tr key={r.id || `main-${i}`}>
+                                                                <td className="border border-slate-400 px-1.5 py-1 text-center font-semibold">{mainNo}</td>
+                                                                <td className="border border-slate-400 px-1.5 py-1 font-bold">{toSafeStr(r.uraian) || "-"}</td>
+                                                                <td className="border border-slate-400 px-1.5 py-1 text-center">{toSafeStr(r.volume) || "-"}</td>
+                                                                <td className="border border-slate-400 px-1.5 py-1 text-center">{toSafeStr(r.satuan) || "-"}</td>
+                                                            </tr>,
+                                                            ...subPekerjaan.map((sub, subIdx) => (
+                                                                <tr key={sub.id || `sub-${i}-${subIdx}`}>
+                                                                    <td className="border border-slate-400 px-1.5 py-1 text-center">{mainNo}.{subIdx + 1}</td>
+                                                                    <td className="border border-slate-400 px-1.5 py-1"><span className="inline-block ml-4">{toSafeStr(sub.uraian) || "-"}</span></td>
+                                                                    <td className="border border-slate-400 px-1.5 py-1 text-center">{toSafeStr(sub.volume) || "-"}</td>
+                                                                    <td className="border border-slate-400 px-1.5 py-1 text-center">{toSafeStr(sub.satuan) || "-"}</td>
+                                                                </tr>
+                                                            ))
+                                                        ];
+                                                    })}
+                                                </tbody>
+                                            </table>
                                         )}
                                     </div>
 
