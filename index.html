@@ -2300,6 +2300,7 @@
             const [driveFileId, setDriveFileId] = useState(() => localStorage.getItem('BCA_DRIVE_FILE_ID') || '');
             const [driveSyncStatus, setDriveSyncStatus] = useState('idle');
             const [driveLastSync, setDriveLastSync] = useState(() => localStorage.getItem('BCA_DRIVE_LAST_SYNC') || '');
+            const driveStartupSyncStarted = useRef(false);
             const [isDriveModalOpen, setIsDriveModalOpen] = useState(false);
             const [driveModalStatus, setDriveModalStatus] = useState(null);
             const [tempClientId, setTempClientId] = useState('');
@@ -2571,6 +2572,16 @@
                     }
                     return v;
                 };
+                const knownCollectionKeys = [
+                    'spkUmum', 'BCA_DAFTAR_SPK', 'daftarSpk',
+                    'spkTipe30', 'BCA_DAFTAR_SPK_T30', 't30DaftarSpk',
+                    'poBata', 'BCA_DAFTAR_PO_BATA', 'poDaftar',
+                    'poPaving', 'BCA_DAFTAR_PO_PAVING', 'popDaftar',
+                    'suratIn', 'BCA_DAFTAR_SURAT_IN', 'sinDaftar',
+                    'externalLinks', 'BCA_EXTERNAL_LINKS',
+                    'financeArchives', 'BCA_FINANCE_ADMIN_ARCHIVES'
+                ];
+                if (!knownCollectionKeys.some(key => Object.prototype.hasOwnProperty.call(root, key))) return null;
                 const spkRaw = parseMaybeJson(root.spkUmum || root.BCA_DAFTAR_SPK || root.daftarSpk);
                 const t30Raw = parseMaybeJson(root.spkTipe30 || root.BCA_DAFTAR_SPK_T30 || root.t30DaftarSpk);
                 const poRaw = parseMaybeJson(root.poBata || root.BCA_DAFTAR_PO_BATA || root.poDaftar);
@@ -2622,6 +2633,25 @@
                 if (!createRes.ok) throw new Error(`Gagal membuat file database di Drive (${createRes.status})`);
                 const created = await createRes.json();
                 return created.id;
+            };
+
+            const resolveDriveDbFile = async (token, preferredId = driveFileId, createIfMissing = true) => {
+                if (preferredId) {
+                    const checkRes = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(preferredId)}?fields=id,name,trashed`, {
+                        headers: { Authorization: `Bearer ${token}` },
+                        cache: 'no-store'
+                    });
+                    if (checkRes.ok) {
+                        const file = await checkRes.json();
+                        if (!file.trashed) return file.id;
+                    } else if (checkRes.status !== 404) {
+                        throw new Error(`Gagal membuka file database Drive (${checkRes.status}).`);
+                    }
+                    // ID yang tersimpan tetapi sudah tidak tersedia jangan langsung
+                    // diganti dengan database kosong baru; cari file bernama sama dulu.
+                    return findOrCreateDriveDbFile(token, false);
+                }
+                return findOrCreateDriveDbFile(token, createIfMissing);
             };
 
             const pushToGoogleDrive = async (token, fileId, payloadObj) => {
@@ -2678,7 +2708,7 @@
                         }
                     }
 
-                    const fId = await findOrCreateDriveDbFile(token);
+                    const fId = await resolveDriveDbFile(token, driveFileId, true);
                     setDriveFileId(fId);
                     try { localStorage.setItem('BCA_DRIVE_FILE_ID', fId); } catch (e) {}
 
@@ -2694,21 +2724,21 @@
                     let mergedLinks = externalLinks;
                     let mergedFinanceArchives = financeAdminArchives;
 
-                    if (dlRes.ok) {
-                        const text = await dlRes.text();
-                        if (text && text.trim().startsWith('{')) {
-                            const remoteJson = JSON.parse(text);
-                            const extracted = extractBackupCollections(remoteJson);
-                            if (extracted) {
-                                mergedSpk = mergeById(daftarSpk, extracted.spkUmum);
-                                mergedT30 = mergeById(t30DaftarSpk, extracted.spkTipe30);
-                                mergedPo = mergeById(poDaftar, extracted.poBata);
-                                mergedPop = mergeById(popDaftar, extracted.poPaving);
-                                mergedSin = mergeById(sinDaftar, extracted.suratIn);
-                                if (extracted.externalLinks) mergedLinks = extracted.externalLinks;
-                                if (extracted.financeArchives) mergedFinanceArchives = mergeById(financeAdminArchives, extracted.financeArchives);
-                            }
-                        }
+                    if (!dlRes.ok) throw new Error(`Gagal membaca database Google Drive (${dlRes.status}).`);
+                    const driveText = await dlRes.text();
+                    if (driveText.trim()) {
+                        let remoteJson;
+                        try { remoteJson = JSON.parse(driveText); }
+                        catch (parseError) { throw new Error('File database Google Drive berisi JSON yang rusak. Data lokal tidak ditimpa.'); }
+                        const extracted = extractBackupCollections(remoteJson);
+                        if (!extracted) throw new Error('Struktur database Google Drive tidak dikenali. Data lokal tidak ditimpa.');
+                        mergedSpk = mergeById(daftarSpk, extracted.spkUmum);
+                        mergedT30 = mergeById(t30DaftarSpk, extracted.spkTipe30);
+                        mergedPo = mergeById(poDaftar, extracted.poBata);
+                        mergedPop = mergeById(popDaftar, extracted.poPaving);
+                        mergedSin = mergeById(sinDaftar, extracted.suratIn);
+                        if (extracted.externalLinks) mergedLinks = extracted.externalLinks;
+                        if (extracted.financeArchives) mergedFinanceArchives = mergeById(financeAdminArchives, extracted.financeArchives);
                     }
 
                     setDaftarSpk(mergedSpk);
@@ -2729,7 +2759,8 @@
                         financeArchives: mergedFinanceArchives
                     });
 
-                    await pushToGoogleDrive(token, fId, payload);
+                    const pushed = await pushToGoogleDrive(token, fId, payload);
+                    if (!pushed) throw new Error('Database berhasil dibaca, tetapi gagal disinkronkan kembali ke Drive. Periksa izin akses Drive lalu refresh lagi.');
 
                     if (explicitCloudOnly) {
                         try {
@@ -2768,7 +2799,7 @@
                 setDriveSyncStatus('syncing');
                 setDriveModalStatus({ type: 'info', text: 'Sedang memuat ulang data terbaru dari Google Drive...' });
                 try {
-                    const latestFileId = await findOrCreateDriveDbFile(driveAccessToken, false);
+                    const latestFileId = await resolveDriveDbFile(driveAccessToken, driveFileId, false);
                     const response = await fetch(`https://www.googleapis.com/drive/v3/files/${latestFileId}?alt=media`, {
                         headers: { Authorization: `Bearer ${driveAccessToken}` },
                         cache: 'no-store'
@@ -2818,8 +2849,8 @@
                     try { localStorage.setItem('BCA_DRIVE_LAST_SYNC', stamp); } catch (e) {}
                     refreshStorageSize();
                     setDriveSyncStatus('synced');
-                    setDriveModalStatus({ type: 'success', text: `Data terbaru berhasil dimuat dari Google Drive (${stamp}).` });
-                    showToast('Data terbaru Google Drive berhasil dimuat.', 'success');
+                    setDriveModalStatus({ type: 'success', text: `Data Google Drive dimuat (${stamp}). Arsip Surat.In: ${extracted.suratIn.length}; SPK Umum: ${extracted.spkUmum.length}; SPK Tipe 30: ${extracted.spkTipe30.length}.` });
+                    showToast(`Drive dimuat: ${extracted.suratIn.length} arsip Surat.In.`, 'success');
                 } catch (err) {
                     console.error('Drive refresh error:', err);
                     setDriveSyncStatus('error');
@@ -2837,6 +2868,7 @@
                         const token = params.get('access_token');
                         if (token) {
                             window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                            driveStartupSyncStarted.current = true;
                             setDriveAccessToken(token);
                             try { sessionStorage.setItem('BCA_DRIVE_TOKEN', token); } catch (e) {}
                             const savedCloudOnly = localStorage.getItem('BCA_DRIVE_CLOUD_ONLY') === 'true';
@@ -2846,6 +2878,18 @@
                         }
                     }
                 } catch (e) {}
+            }, []);
+
+            useEffect(() => {
+                if (driveStartupSyncStarted.current) return;
+                driveStartupSyncStarted.current = true;
+                const redirectIsCompleting = (window.location.hash || '').includes('access_token=');
+                if (!driveAccessToken || redirectIsCompleting) return;
+                pullAndMergeFromGoogleDrive(driveAccessToken, driveCloudOnly).catch(err => {
+                    console.error('Drive startup sync error:', err);
+                    setDriveSyncStatus('error');
+                    showToast(`Gagal memuat arsip Google Drive: ${err.message}`, 'error');
+                });
             }, []);
 
             // Simpan ke State + LocalStorage + Google Drive secara terpadu
@@ -2893,8 +2937,9 @@
                         poPaving: nextPop,
                         suratIn: nextSin
                     });
-                    await pushToGoogleDrive(driveAccessToken, driveFileId, payload);
+                    return await pushToGoogleDrive(driveAccessToken, driveFileId, payload);
                 }
+                return true;
             };
 
             const openDriveModal = () => {
@@ -3523,8 +3568,12 @@
                     ? sinDaftar.map(x => x.id === sinActiveId ? newDoc : x)
                     : [newDoc, ...sinDaftar];
                 setSinActiveId(docId);
-                await syncDatabases({ suratIn: nextList });
-                showToast("Dokumen Surat.In berhasil disimpan ke arsip!", "success");
+                const driveSaved = await syncDatabases({ suratIn: nextList });
+                if (driveAccessToken && !driveSaved) {
+                    showToast("Penyimpanan Google Drive gagal. Coba refresh atau hubungkan ulang Drive, lalu simpan kembali.", "error");
+                } else {
+                    showToast("Dokumen Surat.In berhasil disimpan ke arsip!", "success");
+                }
             };
 
             const handleLoadSin = (doc) => {
@@ -4480,8 +4529,9 @@
                                                         <button onClick={async () => {
                                                             const next = sinDaftar.filter(x => x.id !== item.id);
                                                             if (sinActiveId === item.id) setSinActiveId(null);
-                                                            await syncDatabases({ suratIn: next });
-                                                            showToast("Arsip Surat.In dihapus.", "info");
+                                                            const driveSaved = await syncDatabases({ suratIn: next });
+                                                            if (driveAccessToken && !driveSaved) showToast('Penghapusan belum tersinkron ke Google Drive. Refresh arsip Drive untuk memastikan statusnya.', 'error');
+                                                            else showToast("Arsip Surat.In dihapus.", "info");
                                                         }} className="p-1.5 text-rose-500 rounded-lg"><LucideIcon name="trash-2" className="w-3.5 h-3.5" /></button>
                                                     </div>
                                                 ))
