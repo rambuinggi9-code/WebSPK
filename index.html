@@ -2565,7 +2565,10 @@
 
             const extractBackupCollections = (rawObj) => {
                 if (!rawObj || typeof rawObj !== 'object') return null;
-                const root = (rawObj.data && typeof rawObj.data === 'object') ? rawObj.data : rawObj;
+                const roots = [
+                    ...(rawObj.data && typeof rawObj.data === 'object' ? [rawObj.data] : []),
+                    rawObj
+                ];
                 const parseMaybeJson = (v) => {
                     if (typeof v === 'string') {
                         try { return JSON.parse(v); } catch (e) { return null; }
@@ -2581,14 +2584,24 @@
                     'externalLinks', 'BCA_EXTERNAL_LINKS',
                     'financeArchives', 'BCA_FINANCE_ADMIN_ARCHIVES'
                 ];
-                if (!knownCollectionKeys.some(key => Object.prototype.hasOwnProperty.call(root, key))) return null;
-                const spkRaw = parseMaybeJson(root.spkUmum || root.BCA_DAFTAR_SPK || root.daftarSpk);
-                const t30Raw = parseMaybeJson(root.spkTipe30 || root.BCA_DAFTAR_SPK_T30 || root.t30DaftarSpk);
-                const poRaw = parseMaybeJson(root.poBata || root.BCA_DAFTAR_PO_BATA || root.poDaftar);
-                const popRaw = parseMaybeJson(root.poPaving || root.BCA_DAFTAR_PO_PAVING || root.popDaftar);
-                const sinRaw = parseMaybeJson(root.suratIn || root.BCA_DAFTAR_SURAT_IN || root.sinDaftar);
-                const linksRaw = parseMaybeJson(root.externalLinks || root.BCA_EXTERNAL_LINKS);
-                const financeArchivesRaw = parseMaybeJson(root.financeArchives || root.BCA_FINANCE_ADMIN_ARCHIVES);
+                if (!roots.some(root => knownCollectionKeys.some(key => Object.prototype.hasOwnProperty.call(root, key)))) return null;
+                const pickCollection = (...keys) => {
+                    const values = roots.flatMap(root => keys
+                        .filter(key => Object.prototype.hasOwnProperty.call(root, key))
+                        .map(key => parseMaybeJson(root[key])));
+                    return values.find(value => Array.isArray(value) && value.length > 0)
+                        || values.find(Array.isArray)
+                        || null;
+                };
+                // Prefer alias yang berisi arsip. Array kosong pada format baru
+                // tidak boleh menutupi data dari format lama di file yang sama.
+                const spkRaw = pickCollection('spkUmum', 'BCA_DAFTAR_SPK', 'daftarSpk');
+                const t30Raw = pickCollection('spkTipe30', 'BCA_DAFTAR_SPK_T30', 't30DaftarSpk');
+                const poRaw = pickCollection('poBata', 'BCA_DAFTAR_PO_BATA', 'poDaftar');
+                const popRaw = pickCollection('poPaving', 'BCA_DAFTAR_PO_PAVING', 'popDaftar');
+                const sinRaw = pickCollection('suratIn', 'BCA_DAFTAR_SURAT_IN', 'sinDaftar');
+                const linksRaw = pickCollection('externalLinks', 'BCA_EXTERNAL_LINKS');
+                const financeArchivesRaw = pickCollection('financeArchives', 'BCA_FINANCE_ADMIN_ARCHIVES');
 
                 return {
                     spkUmum: Array.isArray(spkRaw) ? spkRaw.map(sanitizeSpkUmumDoc).filter(Boolean) : [],
