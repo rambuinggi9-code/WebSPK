@@ -115,6 +115,23 @@
             align-items: end;
             padding: 0 2% 2.2mm 5%;
         }
+        .pajak-kop-logo-pair {
+            grid-template-columns: 25mm minmax(0, 1fr) 25mm;
+            gap: 3mm;
+            align-items: center;
+        }
+        .pajak-kop-logo-pair > div:first-child,
+        .pajak-kop-logo-pair > div:last-child {
+            width: 25mm;
+            height: 22mm;
+            display: flex;
+            align-items: center;
+        }
+        .pajak-kop-logo-pair > div:first-child { justify-content: flex-start; }
+        .pajak-kop-logo-pair > div:last-child { justify-content: flex-end; }
+        .pajak-kop-logo-pair img { width: 25mm; height: 22mm; max-height: 22mm; max-width: 25mm; object-fit: contain; }
+        .pajak-kop-logo-pair .pajak-kop-address { color: #111; font: 8.5pt/1.12 Arial, sans-serif; text-align: center; }
+        .pajak-kop-logo-pair .pajak-kop-address p:nth-child(n+3) { font: 8pt/1.2 "Times New Roman", serif; }
         .pajak-kop > div:first-child {
             height: 15.5mm;
             align-items: center;
@@ -4404,6 +4421,7 @@
                 const slipGajiBersih = slipTotalPendapatan - slipPotonganTotal;
                 const updateSlipRows = (field, updater) => setSinForm(prev => ({ ...prev, [field]: updater(Array.isArray(prev[field]) ? prev[field] : []) }));
                 const proyekPajak = isSuratPajak ? cariProyekPajak(sinForm.namaProyek) : null;
+                const suratPajakProjectLogo = proyekPajak ? SPR_BANK_LOGO_PROYEK[proyekPajak.kode] || null : null;
                 const pilihProyekPajak = (proyek) => {
                     setSinForm(prev => ({
                         ...prev,
@@ -4621,7 +4639,7 @@
                                             </div>
                                         )}
                                         <div className="grid grid-cols-2 gap-3">
-                                            {sinActiveTemplate === 'spr_bank' ? (
+                                            {sinActiveTemplate === 'spr_bank' || isSuratPajak ? (
                                                 <div className="col-span-2 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/20 px-3 py-2 text-center text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
                                                     Logo PT dan logo perumahan tampil otomatis sesuai proyek yang dipilih.
                                                 </div>
@@ -5423,10 +5441,10 @@
                                         {(sinActiveTemplate === 'lampiran_akad_1' || sinActiveTemplate === 'lampiran_akad_2' || sinActiveTemplate === 'lampiran_akad_3' || sinActiveTemplate === 'lampiran_akad_4' || sinActiveTemplate === 'surat_tunduk_aturan' || sinActiveTemplate === 'bast_jatim_syariah') ? null : isPerumahanKopTemplate ? (
                                             <>
                                                 {/* Kop Surat Perumahan (SPR Bank & Surat Pajak) dengan Garis Tipis & Tebal Seragam */}
-                                                <div className={isSuratPajak ? 'pajak-kop' : 'flex items-center justify-between gap-4 pb-2'}>
-                                                    <div className={`flex items-center justify-start shrink-0 ${sinActiveTemplate === 'spr_bank' ? 'w-[25mm] h-[22mm]' : 'h-16'}`}>
-                                                        {(sinActiveTemplate === 'spr_bank' ? SPR_BANK_LOGO_BCA : sinForm.logoKiri) ? (
-                                                            <img src={sinActiveTemplate === 'spr_bank' ? SPR_BANK_LOGO_BCA : sinForm.logoKiri} alt={sinActiveTemplate === 'spr_bank' ? 'Logo PT Bangun Cinta Alam' : 'Logo Perumahan'} className={sinActiveTemplate === 'spr_bank' ? 'max-w-[25mm] max-h-[22mm] object-contain' : 'max-h-16 object-contain'} />
+                                                <div className="flex items-center justify-between gap-4 pb-2">
+                                                    <div className={`flex items-center justify-start shrink-0 ${sinActiveTemplate === 'spr_bank' || isSuratPajak ? 'w-[25mm] h-[22mm]' : 'h-16'}`}>
+                                                        {(sinActiveTemplate === 'spr_bank' || isSuratPajak ? SPR_BANK_LOGO_BCA : sinForm.logoKiri) ? (
+                                                            <img src={sinActiveTemplate === 'spr_bank' || isSuratPajak ? SPR_BANK_LOGO_BCA : sinForm.logoKiri} alt={sinActiveTemplate === 'spr_bank' || isSuratPajak ? 'Logo PT Bangun Cinta Alam' : 'Logo Perumahan'} className={sinActiveTemplate === 'spr_bank' || isSuratPajak ? 'max-w-[25mm] max-h-[22mm] object-contain' : 'max-h-16 object-contain'} style={sinActiveTemplate === 'spr_bank' || isSuratPajak ? { width: '25mm', height: '22mm', objectFit: 'contain' } : undefined} />
                                                         ) : !isSuratPajak ? (() => {
                                                             const kopPreset = DAFTAR_KOP_PERUMAHAN.find(p => p.nama.toLowerCase() === (sinForm.namaProyek || '').trim().toLowerCase());
                                                             return (
@@ -5437,15 +5455,16 @@
                                                             );
                                                         })() : null}
                                                     </div>
-                                                    <div className={`flex-1 text-[8.5pt] leading-snug text-slate-800 ${sinActiveTemplate === 'spr_bank' ? 'text-center text-black' : getTextAlignClass(sinForm.instansiAddressAlign, 'text-right')}`}>
-                                                        {sinActiveTemplate === 'spr_bank' && <h2 className="text-[15pt] leading-tight font-black uppercase text-black mb-1">{sinForm.instansiName}</h2>}
+                                                    <div className={`flex-1 text-[8.5pt] leading-snug text-slate-800 ${sinActiveTemplate === 'spr_bank' || isSuratPajak ? 'text-center text-black' : getTextAlignClass(sinForm.instansiAddressAlign, 'text-right')}`}>
+                                                        {(sinActiveTemplate === 'spr_bank' || isSuratPajak) && <h2 className="text-[15pt] leading-tight font-black uppercase text-black mb-1">{sinForm.instansiName}</h2>}
                                                         {(sinForm.instansiAddress || '').split('\n').map((line, idx) => (
                                                             <p key={idx} className={idx < 2 ? 'font-bold' : ''}>{line}</p>
                                                         ))}
                                                     </div>
-                                                    {sinActiveTemplate === 'spr_bank' && (
+                                                    {(sinActiveTemplate === 'spr_bank' || isSuratPajak) && (
                                                         <div className="w-[25mm] h-[22mm] shrink-0 flex items-center justify-end">
-                                                            {sprBankProjectLogo && <img src={sprBankProjectLogo} alt={`Logo ${sinForm.namaProyek || 'proyek'}`} className="max-w-[25mm] max-h-[22mm] object-contain" />}
+                                                            {(isSuratPajak ? suratPajakProjectLogo : sprBankProjectLogo) && <img src={isSuratPajak ? suratPajakProjectLogo : sprBankProjectLogo} alt={`Logo ${sinForm.namaProyek || 'proyek'}`} className="max-w-[25mm] max-h-[22mm] object-contain" style={{ width: '25mm', height: '22mm', objectFit: 'contain' }} />}
+                                                            {isSuratPajak && !suratPajakProjectLogo && <span className="text-center text-[8pt] font-bold leading-tight text-slate-700">{proyekPajak?.nama || ''}</span>}
                                                         </div>
                                                     )}
                                                 </div>
